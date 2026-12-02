@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HotspotLink — Login & Sign Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: radial-gradient(circle at top right, #FEF3C7 0%, #F6F5F0 45%, #E0F2FE 100%);
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white/95 backdrop-blur-md w-full max-w-sm rounded-[32px] p-6 shadow-2xl border border-white space-y-5">
+    <div class="text-center">
+      <div class="text-3xl font-extrabold italic tracking-tight">
+        <span class="text-orange-500">Hotspot</span><span class="text-sky-600">Link</span>
+      </div>
+      <p class="text-xs text-slate-400 font-semibold mt-1">Commercial OpenWrt Wi-Fi Billing Platform</p>
+    </div>
+
+    <div class="bg-[#F3F2EC] rounded-2xl p-1 flex text-xs font-bold">
+      <button onclick="setMode('login')" id="btn-m-login" class="flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900">Login</button>
+      <button onclick="setMode('register')" id="btn-m-reg" class="flex-1 py-2.5 rounded-xl text-slate-500">Create Account</button>
+    </div>
+
+    <div class="space-y-2.5">
+      <input id="u-user" type="text" placeholder="Username (e.g. shohel)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-400" />
+      <div id="reg-fields" class="hidden space-y-2.5">
+        <input id="u-name" type="text" placeholder="Business / Brand Name" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none" />
+        <input id="u-rid" type="text" placeholder="First Router ID (e.g. myshop)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none" />
+      </div>
+      <input id="u-pass" type="password" placeholder="Password" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-400" />
+    </div>
+
+    <div id="auth-err" class="text-xs font-bold text-rose-600 text-center hidden bg-rose-50 py-2 rounded-xl"></div>
+
+    <button onclick="submitAuth()" id="auth-submit" class="w-full bg-[#16171B] text-white py-3.5 rounded-2xl font-bold text-sm shadow-lg active:scale-95 transition">
+      Sign In to Dashboard
+    </button>
+
+    <button onclick="quickOwnerLogin()" class="w-full bg-gradient-to-r from-[#F6DC84] to-[#E9BE4B] text-neutral-900 py-3 rounded-2xl text-xs font-extrabold shadow-sm active:scale-95 transition">
+      ⚡ ১-ক্লিকে Owner Demo লগইন (shohel / 123456)
+    </button>
+  </div>
+
+  <script>
+    let mode = 'login';
+    if (localStorage.getItem('hl_token')) location.href = '/';
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('reg-fields').classList.toggle('hidden', m === 'login');
+      document.getElementById('btn-m-login').className = m === 'login' ? 'flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900' : 'flex-1 py-2.5 rounded-xl text-slate-500';
+      document.getElementById('btn-m-reg').className = m === 'register' ? 'flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900' : 'flex-1 py-2.5 rounded-xl text-slate-500';
+      document.getElementById('auth-submit').innerText = m === 'login' ? 'Sign In to Dashboard' : 'Create Account & Router';
+    }
+
+    function quickOwnerLogin() {
+      document.getElementById('u-user').value = 'shohel';
+      document.getElementById('u-pass').value = '123456';
+      setMode('login'); submitAuth();
+    }
+
+    async function submitAuth() {
+      const err = document.getElementById('auth-err'); err.classList.add('hidden');
+      const res = await fetch(mode === 'login' ? '/api/auth/login' : '/api/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('u-user').value, password: document.getElementById('u-pass').value,
+          name: document.getElementById('u-name').value, rid: document.getElementById('u-rid').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) { err.innerText = data.error; err.classList.remove('hidden'); return; }
+      localStorage.setItem('hl_token', data.token); localStorage.setItem('hl_rid', data.rid);
+      location.href = '/';
+    }
+  </script>
+</body>
+</html>
