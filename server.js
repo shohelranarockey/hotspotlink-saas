@@ -18,6 +18,14 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// বাংলাদেশ সময় (Asia/Dhaka)
+function bdTime() {
+  return new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit' });
+}
+function bdDate() {
+  return new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka' });
+}
+
 function b64UrlEnc(str) {
   return Buffer.from(str, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
@@ -57,7 +65,7 @@ function createRouterObj(rid, adminPass = 'N/A') {
     id: rid, name: `Router ${rid}`, adminPass,
     secret: crypto.randomBytes(12).toString('hex'),
     online: false, lastSeen: 0, uptime: '0h 0m', cpu: 0, ramMb: 0, health: 0,
-    totalDownKb: 0, totalUpKb: 0, agentVersion: 'v2.3.0',
+    totalDownKb: 0, totalUpKb: 0, agentVersion: 'v2.4.0',
     devices: {}, pendingCommands: []
   };
 }
@@ -68,7 +76,7 @@ function createDefaultTenant(uid, firstRid, brandName = 'ShopnoWiFi') {
     wallet: { balance: 0, paystationEarning: 0, totalDeposit: 0, totalWithdrawn: 0, pendingPayout: 0, transactions: [] },
     theme: {
       brandName,
-      heroTitle: 'এখনই পেমেন্ট করে কিনুন হাই-স্পিড ওয়াই-ফাই প্যাক!',
+      heroTitle: 'বিকাশ পেমেন্ট করলেই হবে অটো প্যাকেজ এক্টিভ • ট্রানজাকশন আইডি বসিয়ে কনফার্ম করুন',
       promoTitle: 'SUPERFAST WI-FI ZONE',
       enableTrial: true, trialMinutes: 5,
       showVoucherBox: true, showPackages: true, showChat: true
@@ -78,11 +86,12 @@ function createDefaultTenant(uid, firstRid, brandName = 'ShopnoWiFi') {
     settings: { gatewayName: brandName },
     packages: [
       { id: 1, name: '5 Minutes', labelBn: '৫ মিনিট আনলিমিটেড', speed: 'Unlimited', price: 5, minutes: 5 },
-      { id: 2, name: '1 Day Package', labelBn: '১ দিন আনলিমিটেড', speed: 'Unlimited', price: 15, minutes: 1440 },
-      { id: 3, name: '7 Days Package', labelBn: '৭ দিন আনলিমিটেড', speed: 'Unlimited', price: 50, minutes: 10080 }
+      { id: 2, name: '1 Day Package', labelBn: '২৪ ঘণ্টা আনলিমিটেড', speed: 'Unlimited', price: 15, minutes: 1440 },
+      { id: 3, name: '7 Days Package', labelBn: '৭ দিন আনলিমিটেড', speed: 'Unlimited', price: 50, minutes: 10080 },
+      { id: 4, name: '30 Days Package', labelBn: '৩০ দিন আনলিমিটেড', speed: 'Unlimited', price: 150, minutes: 43200 }
     ],
     routers: { [firstRid]: createRouterObj(firstRid) },
-    vouchers: [], whitelist: [], requests: [], chat: [], submissions: []
+    vouchers: [], trialSessions: [], whitelist: [], requests: [], chat: [], submissions: []
   };
 }
 
@@ -92,14 +101,16 @@ function saveTenant(uid, data) {
 function loadTenant(uid) {
   const file = path.join(TENANTS_DIR, `${uid}.json`);
   if (!fs.existsSync(file)) return null;
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  const d = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!d.trialSessions) d.trialSessions = [];
+  return d;
 }
 function loadIndex() {
   if (!fs.existsSync(INDEX_FILE)) {
     const uid = 'u_shohel';
     const idx = {
       users: {
-        shohel: { uid, username: 'shohel', name: 'Shohel (Owner)', email: 'admin@hotspotlink.com', passHash: hashPassword('123456'), isAdmin: true, active: true, createdAt: new Date().toLocaleDateString() }
+        shohel: { uid, username: 'shohel', name: 'Shohel (Owner)', email: 'admin@hotspotlink.com', passHash: hashPassword('123456'), isAdmin: true, active: true, createdAt: bdDate() }
       },
       routerMap: { shohel: uid }
     };
@@ -139,7 +150,7 @@ function authRequired(req, res, next) {
   next();
 }
 
-app.get('/api/health', (req, res) => res.json({ ok: true, time: Date.now() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, time: bdTime() }));
 
 // Auth
 app.post('/api/auth/register', (req, res) => {
@@ -154,7 +165,7 @@ app.post('/api/auth/register', (req, res) => {
   if (idx.routerMap[rid]) return res.status(400).json({ error: `Router ID "${rid}" ইতিমধ্যে ব্যবহৃত হয়েছে` });
 
   const uid = 'u_' + crypto.randomBytes(6).toString('hex');
-  idx.users[username] = { uid, username, name, email: '', passHash: hashPassword(password), isAdmin: false, active: true, createdAt: new Date().toLocaleDateString() };
+  idx.users[username] = { uid, username, name, email: '', passHash: hashPassword(password), isAdmin: false, active: true, createdAt: bdDate() };
   idx.routerMap[rid] = uid;
   saveIndex(idx);
   saveTenant(uid, createDefaultTenant(uid, rid, name + ' Wi-Fi'));
@@ -264,7 +275,7 @@ app.post('/api/vouchers', authRequired, (req, res) => {
       i--; continue;
     }
     const validityLabel = (`${Number(days)>0?days+' Day ':''}${Number(hrs)>0?hrs+' Hr ':''}${Number(mins)>0?mins+' Min ':''}`.trim() || '1 Day') + ' Validity';
-    const v = { code, price: Number(price) || 0, minutes: totalMinutes, speedLimit: speedLimit || 'Unlimited', validityLabel, status: 'unused', createdAt: new Date().toISOString(), usedByMac: null };
+    const v = { code, price: Number(price) || 0, minutes: totalMinutes, speedLimit: speedLimit || 'Unlimited', validityLabel, status: 'unused', createdAt: new Date().toISOString(), usedByMac: null, expiresAt: null };
     req.tenant.vouchers.push(v);
     created.push(v);
   }
@@ -283,7 +294,7 @@ app.post('/api/reset-mac', authRequired, (req, res) => {
   const v = req.tenant.vouchers.find(x => x.code.toUpperCase() === (code || '').trim().toUpperCase());
   if (!v) return res.status(404).json({ error: 'ভাউচার পাওয়া যায়নি' });
   if (v.usedByMac && req.tenant.routers[rid]) req.tenant.routers[rid].pendingCommands.push(`KICK ${v.usedByMac}`);
-  v.usedByMac = null; v.status = 'unused';
+  v.usedByMac = null; v.status = 'unused'; v.expiresAt = null;
   saveTenant(req.uid, req.tenant);
   res.json({ ok: true });
 });
@@ -316,7 +327,7 @@ app.post('/api/devices/action', authRequired, (req, res) => {
   if (!r || !['kick', 'trust'].includes(action)) return res.status(400).json({ error: 'Invalid' });
   r.pendingCommands.push(action === 'kick' ? `KICK ${mac}` : `TRUST ${mac}`);
   if (action === 'trust' && !req.tenant.whitelist.some(w => w.mac === mac)) {
-    req.tenant.whitelist.push({ mac, note: (r.devices[mac] && r.devices[mac].name) || 'Whitelisted', addedAt: new Date().toLocaleDateString() });
+    req.tenant.whitelist.push({ mac, note: (r.devices[mac] && r.devices[mac].name) || 'Whitelisted', addedAt: bdDate() });
   }
   saveTenant(req.uid, req.tenant);
   res.json({ ok: true });
@@ -325,7 +336,7 @@ app.post('/api/whitelist', authRequired, (req, res) => {
   const mac = (req.body.mac || '').trim().toLowerCase();
   const note = (req.body.note || 'VIP Device').trim();
   if (!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(mac)) return res.status(400).json({ error: 'সঠিক MAC দিন (aa:bb:cc:11:22:33)' });
-  if (!req.tenant.whitelist.some(w => w.mac === mac)) req.tenant.whitelist.push({ mac, note, addedAt: new Date().toLocaleDateString() });
+  if (!req.tenant.whitelist.some(w => w.mac === mac)) req.tenant.whitelist.push({ mac, note, addedAt: bdDate() });
   if (req.tenant.routers[req.body.rid]) req.tenant.routers[req.body.rid].pendingCommands.push(`TRUST ${mac}`);
   saveTenant(req.uid, req.tenant);
   res.json({ ok: true });
@@ -353,7 +364,7 @@ app.post('/api/requests/:id/action', authRequired, (req, res) => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
     for (let j = 0; j < 6; j++) code += chars[Math.floor(Math.random() * chars.length)];
-    req.tenant.vouchers.push({ code, price: rItem.price, minutes: rItem.minutes || 1440, speedLimit: 'Unlimited', validityLabel: rItem.pkgName, status: 'unused', createdAt: new Date().toISOString(), usedByMac: null });
+    req.tenant.vouchers.push({ code, price: rItem.price, minutes: rItem.minutes || 1440, speedLimit: 'Unlimited', validityLabel: rItem.pkgName, status: 'unused', createdAt: new Date().toISOString(), usedByMac: null, expiresAt: null });
     rItem.status = 'Approved'; rItem.voucherCode = code;
     req.tenant.earnings += Number(rItem.price) || 0;
     req.tenant.wallet.paystationEarning += Number(rItem.price) || 0;
@@ -366,7 +377,7 @@ app.post('/api/requests/:id/action', authRequired, (req, res) => {
 });
 app.post('/api/chat/reply', authRequired, (req, res) => {
   if (!req.body.text) return res.status(400).json({ error: 'Empty' });
-  req.tenant.chat.push({ id: Date.now(), sender: 'Admin', text: req.body.text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+  req.tenant.chat.push({ id: Date.now(), sender: 'Admin', text: req.body.text, time: bdTime() });
   req.tenant.chat = req.tenant.chat.slice(-40);
   saveTenant(req.uid, req.tenant);
   res.json({ ok: true });
@@ -381,7 +392,7 @@ app.post('/api/wallet/action', authRequired, (req, res) => {
     if (amt > req.tenant.wallet.balance) return res.status(400).json({ error: 'ব্যালেন্স কম' });
     req.tenant.wallet.balance -= amt; req.tenant.wallet.totalWithdrawn += amt;
   }
-  req.tenant.wallet.transactions.unshift({ id: Date.now(), type: req.body.type, amount: amt, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+  req.tenant.wallet.transactions.unshift({ id: Date.now(), type: req.body.type, amount: amt, time: bdTime() });
   saveTenant(req.uid, req.tenant);
   res.json({ ok: true });
 });
@@ -431,14 +442,17 @@ app.post('/api/portal/login', (req, res) => {
     try { Buffer.from(fas, 'base64').toString('utf8').split(', ').forEach(pair => { const i = pair.indexOf('='); if (i > -1) params[pair.slice(0, i).trim()] = pair.slice(i + 1).trim(); }); }
     catch { return res.status(400).json({ error: 'Invalid FAS' }); }
   }
-  const mac = params.clientmac || 'Demo-Device';
-  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const mac = (params.clientmac || 'Demo-Device').toLowerCase();
+  const timeStr = bdTime();
   let minutes = 1440;
 
   if (trial) {
     if (!t.theme.enableTrial) return res.status(403).json({ error: 'ফ্রি ট্রায়াল বন্ধ আছে' });
     minutes = t.theme.trialMinutes || 5;
     t.submissions.unshift({ time: timeStr, mac, code: 'TRIAL', status: 'Active' });
+    if (mac !== 'demo-device') {
+      t.trialSessions.push({ mac, expiresAt: Date.now() + minutes * 60000 });
+    }
     saveTenant(uid, t);
   } else {
     const v = t.vouchers.find(x => x.code.toUpperCase() === code.trim().toUpperCase());
@@ -448,16 +462,13 @@ app.post('/api/portal/login', (req, res) => {
       return res.status(400).json({ error: !v ? 'ভুল ভাউচার কোড!' : 'ভাউচারটি ইতিমধ্যে ব্যবহৃত!' });
     }
     minutes = v.minutes || 1440;
-    v.status = 'active'; v.usedByMac = mac;
+    v.status = 'active';
+    v.usedByMac = mac;
+    v.expiresAt = Date.now() + minutes * 60000;
     t.earnings += Number(v.price) || 0;
     t.wallet.balance += Number(v.price) || 0;
     t.submissions.unshift({ time: timeStr, mac, code: v.code, status: 'Active' });
-    if (t.telegram.notifyLogin) sendTelegram(t.telegram, `Voucher Used [${rid}]: ${v.code} (৳${v.price})`);
-    saveTenant(uid, t);
-  }
-
-  if (params.clientip && t.routers[rid]) {
-    t.routers[rid].pendingCommands.push(`AUTH ${params.clientip} ${minutes}`);
+    if (t.telegram.notifyLogin) sendTelegram(t.telegram, `Voucher Used [${rid}]: ${v.code} (৳${v.price}) | MAC: ${mac}`);
     saveTenant(uid, t);
   }
 
@@ -475,7 +486,7 @@ app.post('/api/portal/request', (req, res) => {
   const pkg = t.packages.find(p => String(p.id) === String(packageId)) || t.packages[0];
   if (!phone || !trxId || !pkg) return res.status(400).json({ error: 'নম্বর এবং TrxID দিন' });
 
-  const reqItem = { id: Date.now(), phone, trxId: trxId.toUpperCase(), pkgName: pkg.name, price: pkg.price, minutes: pkg.minutes, status: 'Pending', voucherCode: null, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+  const reqItem = { id: Date.now(), phone, trxId: trxId.toUpperCase(), pkgName: pkg.name, price: pkg.price, minutes: pkg.minutes, status: 'Pending', voucherCode: null, time: bdTime() };
   t.requests.unshift(reqItem);
   if (t.telegram.notifyRequest) sendTelegram(t.telegram, `New Request [${rid}]: ${pkg.name} (৳${pkg.price}) | Ph: ${phone} | Trx: ${trxId}`);
   saveTenant(uid, t);
@@ -498,13 +509,13 @@ app.post('/api/portal/chat', (req, res) => {
   const uid = idx.routerMap[rid];
   const t = uid ? loadTenant(uid) : null;
   if (!t || !text) return res.status(400).json({ error: 'Invalid' });
-  t.chat.push({ id: Date.now(), sender: 'Customer', text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+  t.chat.push({ id: Date.now(), sender: 'Customer', text, time: bdTime() });
   t.chat = t.chat.slice(-40);
   saveTenant(uid, t);
   res.json({ ok: true, chat: t.chat.slice(-20) });
 });
 
-// Router Heartbeat & One-Line Installer
+// Router Heartbeat + Auto-Disconnect Engine
 app.post('/api/router/heartbeat', (req, res) => {
   const { rid, cpu = 0, ramMb = 0, uptime = '0m', leases = '', nds = {} } = req.body;
   const secret = req.headers['x-router-secret'];
@@ -518,6 +529,23 @@ app.post('/api/router/heartbeat', (req, res) => {
   const dtSec = r.lastSeen ? Math.max((now - r.lastSeen) / 1000, 1) : 10;
   r.lastSeen = now; r.online = true; r.cpu = Number(cpu) || 0; r.ramMb = Number(ramMb) || 0; r.uptime = uptime;
   r.health = Math.max(10, 100 - Math.round(r.cpu * 0.6));
+
+  // মেয়াদ শেষ হওয়া ভাউচার ও ফ্রি ট্রায়াল অটো ডিসকানেক্ট (KICK)
+  t.vouchers.forEach(v => {
+    if (v.status === 'active' && v.expiresAt && now > v.expiresAt) {
+      v.status = 'used';
+      if (v.usedByMac && v.usedByMac !== 'demo-device') {
+        r.pendingCommands.push(`KICK ${v.usedByMac}`);
+      }
+    }
+  });
+  t.trialSessions = (t.trialSessions || []).filter(ts => {
+    if (now > ts.expiresAt) {
+      if (ts.mac && ts.mac !== 'demo-device') r.pendingCommands.push(`KICK ${ts.mac}`);
+      return false;
+    }
+    return true;
+  });
 
   const hostMap = {};
   if (typeof leases === 'string') leases.split(';').forEach(row => { const [m, ip, h] = row.split('|'); if (m) hostMap[m.toLowerCase()] = { ip, host: h && h !== '*' ? h : 'Device' }; });
@@ -616,6 +644,7 @@ uci set opennds.@opennds[0].fasport='2080'
 uci set opennds.@opennds[0].faspath='/cgi-bin/portal'
 uci set opennds.@opennds[0].fas_secure_enabled='1'
 uci set opennds.@opennds[0].faskey='${FAS_KEY}'
+uci set opennds.@opennds[0].sessiontimeout='43200'
 uci delete opennds.@opennds[0].fasremotefqdn 2>/dev/null
 uci delete opennds.@opennds[0].fasremoteip 2>/dev/null
 uci show opennds | grep -q "allow tcp port 2080" || uci add_list opennds.@opennds[0].users_to_router='allow tcp port 2080'
