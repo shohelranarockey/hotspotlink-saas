@@ -510,6 +510,7 @@ uci set uhttpd.hotspot.cgi_prefix='/cgi-bin'
 uci set uhttpd.hotspot.script_timeout='30'
 uci commit uhttpd && /etc/init.d/uhttpd restart
 uci set opennds.@opennds[0].enabled='1'
+uci set opennds.@opennds[0].login_option_enabled='0'
 uci set opennds.@opennds[0].gatewayname='${t.settings.gatewayName || 'HotspotLink'}'
 uci set opennds.@opennds[0].fasport='2080'
 uci set opennds.@opennds[0].faspath='/cgi-bin/portal'
