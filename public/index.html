@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HotspotLink SaaS Dashboard</title>
+  <title>HotspotPro — Smart Wi-Fi Billing</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { background-color: #F6F5F0; font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; -webkit-tap-highlight-color: transparent; }
-    .soft-card { box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.07); border: 1px solid rgba(0, 0, 0, 0.035); }
+    body { background-color: #EEF2F7; font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .soft-card { box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.08); border: 1px solid rgba(148, 163, 184, 0.16); }
     .tab-content { display: none; }
     .tab-content.active { display: block; animation: fadeUp 0.16s ease-out; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -16,90 +16,90 @@
     @media print { .no-print { display: none !important; } #print-modal { position: static !important; background: #fff !important; display: block !important; } #print-modal-box { box-shadow: none !important; max-width: 100% !important; } }
   </style>
 </head>
-<body class="text-[#16171B] pb-28 select-none">
+<body class="text-slate-900 pb-28 select-none">
 
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-[#16171B] text-[#F4D160] text-xs font-bold px-5 py-2.5 rounded-full shadow-2xl z-[95] hidden"></div>
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-slate-900 text-cyan-300 text-xs font-bold px-5 py-2.5 rounded-full shadow-2xl z-[95] hidden border border-cyan-500/30"></div>
 
   <div class="max-w-[430px] mx-auto min-h-screen px-4 pt-3.5 no-print">
 
-    <!-- Header -->
-    <header class="flex items-center justify-between mb-3.5">
-      <div class="flex items-center cursor-pointer" onclick="switchTab('monitor')">
-        <svg class="h-7 w-auto" viewBox="0 0 185 40" fill="none">
-          <path d="M51 9C55 5.5 61 5.5 65 9" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M54 13C56.5 10.8 59.5 10.8 62 13" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-          <text x="4" y="31" font-weight="800" font-style="italic" font-size="24" fill="#F97316">Hotspot</text>
-          <text x="108" y="31" font-weight="800" font-style="italic" font-size="24" fill="#0284C7">Link</text>
-        </svg>
+    <!-- Header (Dynamic Custom Brand) -->
+    <header class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('monitor')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center shadow-md font-extrabold text-lg">📶</div>
+        <div>
+          <div id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 leading-none">HotspotPro</div>
+          <div class="text-[10px] font-bold text-teal-600 mt-0.5">Smart Wi-Fi Console</div>
+        </div>
       </div>
       <div class="flex items-center gap-2">
-        <select id="router-switcher" onchange="switchRouter(this.value)" class="bg-white text-xs font-bold px-3 py-2 rounded-full soft-card outline-none"></select>
+        <select id="router-switcher" onchange="switchRouter(this.value)" class="bg-white text-xs font-bold px-3 py-2 rounded-full soft-card outline-none text-slate-700"></select>
         <button onclick="switchTab('requests')" class="w-9 h-9 rounded-full bg-white soft-card flex items-center justify-center relative">
           🔔<span id="req-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
         </button>
-        <button onclick="switchTab('account')" class="w-9 h-9 rounded-full bg-[#16171B] text-[#F4D160] flex items-center justify-center text-xs font-bold soft-card">👤</button>
+        <button onclick="switchTab('account')" class="w-9 h-9 rounded-full bg-slate-900 text-cyan-300 flex items-center justify-center text-xs font-bold soft-card">👤</button>
       </div>
     </header>
 
     <!-- 1. MONITOR -->
     <main id="tab-monitor" class="tab-content active space-y-4">
-      <section class="bg-gradient-to-br from-[#F6DC84] via-[#F2D16B] to-[#E9BE4B] rounded-[28px] p-5 soft-card">
+      <!-- Midnight Navy to Teal Hero Card -->
+      <section class="bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F766E] text-white rounded-[28px] p-5 shadow-xl relative overflow-hidden">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-bold tracking-wider uppercase text-neutral-800">💼 Earnings</span>
-          <div id="status-pill" class="bg-white/95 px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 shadow-sm">OFFLINE</div>
+          <span class="text-xs font-bold tracking-wider uppercase text-cyan-300">💳 Total Revenue</span>
+          <div id="status-pill" class="bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5">OFFLINE</div>
         </div>
         <div class="flex items-center justify-between mb-5">
           <div>
-            <div id="earnings-val" class="text-[40px] leading-none font-extrabold text-[#16171B]">৳0</div>
-            <div class="text-xs font-medium text-neutral-800/80 mt-2">Available Balance: <span id="balance-inline" class="font-bold text-neutral-900">৳0</span></div>
+            <div id="earnings-val" class="text-[40px] leading-none font-extrabold text-white">৳0</div>
+            <div class="text-xs font-medium text-slate-300 mt-2">Available Balance: <span id="balance-inline" class="font-bold text-cyan-300">৳0</span></div>
           </div>
-          <button onclick="switchTab('vouchers')" class="bg-[#16171B] text-white px-4 py-2.5 rounded-full text-xs font-bold shadow-md active:scale-95">+ Voucher</button>
+          <button onclick="switchTab('vouchers')" class="bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 px-4 py-2.5 rounded-full text-xs font-extrabold shadow-lg active:scale-95">+ Voucher</button>
         </div>
-        <div class="grid grid-cols-2 gap-3 text-center">
-          <div class="bg-[#FDFBF5] rounded-2xl py-3 shadow-sm"><div class="text-[11px] text-neutral-500 font-semibold">Total Vouchers</div><div id="stat-total" class="text-xl font-extrabold">0</div></div>
-          <div class="bg-[#FDFBF5] rounded-2xl py-3 shadow-sm"><div class="text-[11px] text-neutral-500 font-semibold">Active Used</div><div id="stat-used" class="text-xl font-extrabold text-[#E85D3F]">0</div></div>
-          <div class="bg-[#FDFBF5] rounded-2xl py-3 shadow-sm"><div class="text-[11px] text-neutral-500 font-semibold">Unused</div><div id="stat-unused" class="text-xl font-extrabold text-[#059669]">0</div></div>
-          <div class="bg-[#FDFBF5] rounded-2xl py-3 shadow-sm"><div class="text-[11px] text-neutral-500 font-semibold">● Online Now</div><div id="stat-online" class="text-xl font-extrabold text-[#059669]">0 Online</div></div>
+        <div class="grid grid-cols-2 gap-2.5 text-center">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl py-3"><div class="text-[11px] text-slate-300 font-semibold">Total Vouchers</div><div id="stat-total" class="text-xl font-extrabold text-white">0</div></div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl py-3"><div class="text-[11px] text-slate-300 font-semibold">Active Used</div><div id="stat-used" class="text-xl font-extrabold text-amber-300">0</div></div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl py-3"><div class="text-[11px] text-slate-300 font-semibold">Unused Stock</div><div id="stat-unused" class="text-xl font-extrabold text-emerald-300">0</div></div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl py-3"><div class="text-[11px] text-slate-300 font-semibold">● Online Now</div><div id="stat-online" class="text-xl font-extrabold text-cyan-300">0 Online</div></div>
         </div>
       </section>
 
       <section class="grid grid-cols-2 gap-3">
-        <div class="bg-gradient-to-br from-[#059669] to-[#10B981] text-white rounded-[26px] p-4 soft-card"><div class="text-sm font-semibold">Download</div><div id="total-down" class="text-2xl font-extrabold mt-2">0.00 GB</div></div>
-        <div class="bg-gradient-to-br from-[#E85D3F] to-[#F97316] text-white rounded-[26px] p-4 soft-card"><div class="text-sm font-semibold">Upload</div><div id="total-up" class="text-2xl font-extrabold mt-2">0.00 GB</div></div>
-        <button onclick="switchTab('whitelist')" class="bg-gradient-to-br from-[#5B46F6] to-[#7C3AED] text-white rounded-[24px] p-4 soft-card flex items-center justify-between font-bold text-sm active:scale-95"><span>Whitelist</span><span>🛡️</span></button>
-        <button onclick="switchTab('settings')" class="bg-gradient-to-br from-[#0284C7] to-[#2563EB] text-white rounded-[24px] p-4 soft-card flex items-center justify-between font-bold text-sm active:scale-95"><span>Settings</span><span>🎛️</span></button>
+        <div class="bg-gradient-to-br from-teal-600 to-emerald-500 text-white rounded-[24px] p-4 soft-card"><div class="text-xs font-semibold opacity-90">Download Traffic</div><div id="total-down" class="text-2xl font-extrabold mt-1.5">0.00 GB</div></div>
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-500 text-white rounded-[24px] p-4 soft-card"><div class="text-xs font-semibold opacity-90">Upload Traffic</div><div id="total-up" class="text-2xl font-extrabold mt-1.5">0.00 GB</div></div>
+        <button onclick="switchTab('whitelist')" class="bg-white text-slate-800 rounded-[22px] p-4 soft-card flex items-center justify-between font-bold text-sm active:scale-95"><span>Whitelist</span><span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">🛡️</span></button>
+        <button onclick="switchTab('settings')" class="bg-white text-slate-800 rounded-[22px] p-4 soft-card flex items-center justify-between font-bold text-sm active:scale-95"><span>Settings</span><span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">🎛️</span></button>
       </section>
 
-      <section class="bg-white rounded-[28px] p-5 soft-card">
-        <div class="flex items-center justify-between mb-4"><h3 class="font-bold text-[15px]">Router Controller</h3><button onclick="fetchDashboard()" class="text-xs font-bold bg-[#F6F5F0] px-3 py-1.5 rounded-full">↻ Refresh</button></div>
+      <section class="bg-white rounded-[26px] p-5 soft-card">
+        <div class="flex items-center justify-between mb-4"><h3 class="font-bold text-[15px]">Router Health</h3><button onclick="fetchDashboard()" class="text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-full text-slate-700">↻ Refresh</button></div>
         <div class="grid grid-cols-3 gap-3 text-center">
-          <div class="bg-[#F8F8F6] rounded-2xl py-3 flex flex-col items-center">
-            <div class="relative w-16 h-16 flex items-center justify-center"><svg class="w-16 h-16"><circle cx="32" cy="32" r="26" stroke="#E5E7EB" stroke-width="4.5" fill="none"/><circle id="ring-cpu" class="ring-circle" cx="32" cy="32" r="26" stroke="#E85D3F" stroke-width="4.5" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="cpu-val" class="absolute text-xs font-extrabold">0%</span></div>
+          <div class="bg-slate-50 rounded-2xl py-3 flex flex-col items-center">
+            <div class="relative w-16 h-16 flex items-center justify-center"><svg class="w-16 h-16"><circle cx="32" cy="32" r="26" stroke="#E2E8F0" stroke-width="4.5" fill="none"/><circle id="ring-cpu" class="ring-circle" cx="32" cy="32" r="26" stroke="#F43F5E" stroke-width="4.5" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="cpu-val" class="absolute text-xs font-extrabold">0%</span></div>
             <span class="text-xs text-slate-500 mt-1">CPU</span>
           </div>
-          <div class="bg-[#F8F8F6] rounded-2xl py-3 flex flex-col items-center">
-            <div class="relative w-16 h-16 flex items-center justify-center"><svg class="w-16 h-16"><circle cx="32" cy="32" r="26" stroke="#E5E7EB" stroke-width="4.5" fill="none"/><circle id="ring-ram" class="ring-circle" cx="32" cy="32" r="26" stroke="#059669" stroke-width="4.5" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="ram-val" class="absolute text-xs font-extrabold">0MB</span></div>
+          <div class="bg-slate-50 rounded-2xl py-3 flex flex-col items-center">
+            <div class="relative w-16 h-16 flex items-center justify-center"><svg class="w-16 h-16"><circle cx="32" cy="32" r="26" stroke="#E2E8F0" stroke-width="4.5" fill="none"/><circle id="ring-ram" class="ring-circle" cx="32" cy="32" r="26" stroke="#0D9488" stroke-width="4.5" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="ram-val" class="absolute text-xs font-extrabold">0MB</span></div>
             <span class="text-xs text-slate-500 mt-1">RAM</span>
           </div>
-          <div class="bg-[#F8F8F6] rounded-2xl py-3 flex flex-col items-center">
-            <div class="relative w-16 h-16 flex items-center justify-center"><svg class="w-16 h-16"><circle cx="32" cy="32" r="26" stroke="#E5E7EB" stroke-width="4.5" fill="none"/><circle id="ring-health" class="ring-circle" cx="32" cy="32" r="26" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="health-val" class="absolute text-xs font-extrabold">0%</span></div>
+          <div class="bg-slate-50 rounded-2xl py-3 flex flex-col items-center">
+            <div class="relative w-16 h-16 flex items-center justify-center"><svg class="w-16 h-16"><circle cx="32" cy="32" r="26" stroke="#E2E8F0" stroke-width="4.5" fill="none"/><circle id="ring-health" class="ring-circle" cx="32" cy="32" r="26" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="health-val" class="absolute text-xs font-extrabold">0%</span></div>
             <span class="text-xs text-slate-500 mt-1">Health</span>
           </div>
         </div>
       </section>
 
-      <section class="bg-white rounded-[28px] p-5 soft-card">
-        <div class="flex items-center justify-between mb-3.5"><h3 class="font-bold text-[15px]">Quick Actions</h3><button onclick="openModules()" class="text-xs font-bold text-indigo-600">All Modules</button></div>
+      <section class="bg-white rounded-[26px] p-5 soft-card">
+        <div class="flex items-center justify-between mb-3.5"><h3 class="font-bold text-[15px]">Quick Actions</h3><button onclick="openModules()" class="text-xs font-bold text-teal-600">All Modules</button></div>
         <div class="grid grid-cols-4 gap-2.5 text-center text-[11px] font-semibold">
-          <button onclick="switchTab('packages')" class="bg-[#F8F8F6] rounded-2xl p-2.5 flex flex-col items-center gap-1.5"><span class="w-10 h-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center">📦</span>Package</button>
-          <button onclick="switchTab('payment')" class="bg-[#F8F8F6] rounded-2xl p-2.5 flex flex-col items-center gap-1.5"><span class="w-10 h-10 rounded-xl bg-[#E85D3F] text-white flex items-center justify-center">💳</span>Pay & Bot</button>
-          <button onclick="switchTab('portal-theme')" class="bg-[#F8F8F6] rounded-2xl p-2.5 flex flex-col items-center gap-1.5"><span class="w-10 h-10 rounded-xl bg-pink-500 text-white flex items-center justify-center">🎨</span>Portal UI</button>
-          <button onclick="switchTab('link-router')" class="bg-[#F8F8F6] rounded-2xl p-2.5 flex flex-col items-center gap-1.5"><span class="w-10 h-10 rounded-xl bg-[#059669] text-white flex items-center justify-center">🔗</span>Link</button>
+          <button onclick="switchTab('packages')" class="bg-slate-50 rounded-2xl p-2.5 flex flex-col items-center gap-1.5"><span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">📦</span>Package</button>
+          <button onclick="switchTab('telegram')" class="bg-slate-50 rounded-2xl p-2.5 flex flex-col items-center gap-1.5"><span class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center">✈️</span>Telegram</button>
+          <button onclick="switchTab('portal-theme')" class="bg-slate-50 rounded-2xl p-2.5 flex flex-col items-center gap-1.5"><span class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center">🎨</span>Portal UI</button>
+          <button onclick="switchTab('link-router')" class="bg-slate-50 rounded-2xl p-2.5 flex flex-col items-center gap-1.5"><span class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center">🔗</span>Link</button>
         </div>
       </section>
 
-      <section class="bg-white rounded-[28px] p-5 soft-card">
-        <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-[15px]">🕒 Recent Submissions</h3><button onclick="switchTab('vouchers')" class="text-xs font-bold text-indigo-600">View All</button></div>
+      <section class="bg-white rounded-[26px] p-5 soft-card">
+        <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-[15px]">🕒 Recent Submissions</h3><button onclick="switchTab('vouchers')" class="text-xs font-bold text-teal-600">View All</button></div>
         <div class="grid grid-cols-4 text-[10px] font-bold text-slate-400 uppercase pb-2 border-b"><span>TIME</span><span>MAC ID</span><span>CODE</span><span class="text-right">STATUS</span></div>
         <div id="submissions-list" class="divide-y divide-slate-50 text-xs"></div>
       </section>
@@ -108,74 +108,70 @@
     <!-- 2. DEVICES -->
     <main id="tab-devices" class="tab-content space-y-3.5">
       <div class="bg-white rounded-full p-1.5 flex text-xs font-bold soft-card">
-        <button onclick="setFilter('all')" id="flt-all" class="flex-1 py-2 rounded-full bg-[#F2F2EE]">All (<span id="cnt-all">0</span>)</button>
-        <button onclick="setFilter('online')" id="flt-online" class="flex-1 py-2 rounded-full text-emerald-600">Online (<span id="cnt-online">0</span>)</button>
+        <button onclick="setFilter('all')" id="flt-all" class="flex-1 py-2 rounded-full bg-slate-100">All (<span id="cnt-all">0</span>)</button>
+        <button onclick="setFilter('online')" id="flt-online" class="flex-1 py-2 rounded-full text-teal-600">Online (<span id="cnt-online">0</span>)</button>
         <button onclick="setFilter('offline')" id="flt-offline" class="flex-1 py-2 rounded-full text-slate-500">Offline (<span id="cnt-offline">0</span>)</button>
       </div>
       <div class="flex gap-2">
         <input id="device-search" oninput="renderDevices()" placeholder="🔍 Search device, MAC, IP..." class="flex-1 bg-white rounded-full px-4 py-2.5 text-sm outline-none soft-card"/>
-        <button onclick="fetchDashboard()" class="bg-[#16171B] text-white px-4 rounded-full text-xs font-bold">↻ Refresh</button>
+        <button onclick="fetchDashboard()" class="bg-slate-900 text-white px-4 rounded-full text-xs font-bold">↻ Refresh</button>
       </div>
       <div id="devices-list" class="space-y-3"></div>
     </main>
 
     <!-- 3. VOUCHERS -->
     <main id="tab-vouchers" class="tab-content space-y-4">
-      <button onclick="openPrintPreview()" class="w-full bg-gradient-to-r from-[#059669] to-[#10B981] text-white py-3.5 rounded-2xl font-bold text-sm soft-card active:scale-95">🖨️ Print Voucher</button>
+      <button onclick="openPrintPreview()" class="w-full bg-gradient-to-r from-teal-600 to-emerald-500 text-white py-3.5 rounded-2xl font-bold text-sm soft-card active:scale-95">🖨️ Print Vouchers</button>
 
-      <!-- Instant Created Feedback Box -->
-      <div id="last-created-box" class="hidden bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between">
-        <div><div class="text-[10px] font-bold text-emerald-700 uppercase">সদ্য তৈরি হয়েছে</div><div id="last-created-txt" class="font-mono font-extrabold text-base text-emerald-900"></div></div>
-        <button id="last-created-copy" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Copy</button>
+      <div id="last-created-box" class="hidden bg-teal-50 border-2 border-teal-200 rounded-2xl p-3.5 flex items-center justify-between">
+        <div><div class="text-[10px] font-bold text-teal-700 uppercase">সদ্য তৈরি হয়েছে</div><div id="last-created-txt" class="font-mono font-extrabold text-base text-teal-950"></div></div>
+        <button id="last-created-copy" class="bg-teal-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Copy</button>
       </div>
 
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-[15px]">🏷️ Manual Creation</h3>
-        <input id="m-code" placeholder="CUSTOM CODE (খালি রাখলে অটো কোড হবে)" class="w-full bg-[#F6F5F0] rounded-2xl p-3 text-center font-mono font-bold uppercase outline-none text-xs"/>
+        <input id="m-code" placeholder="CUSTOM CODE (খালি রাখলে অটো কোড হবে)" class="w-full bg-slate-100 rounded-2xl p-3 text-center font-mono font-bold uppercase outline-none text-xs"/>
         <div class="grid grid-cols-3 gap-2 text-center">
-          <div><label class="text-[10px] font-bold text-slate-400">DAYS</label><input id="m-days" type="number" value="1" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
-          <div><label class="text-[10px] font-bold text-slate-400">HRS</label><input id="m-hrs" type="number" value="0" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
-          <div><label class="text-[10px] font-bold text-slate-400">MINS</label><input id="m-mins" type="number" value="0" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">DAYS</label><input id="m-days" type="number" value="1" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">HRS</label><input id="m-hrs" type="number" value="0" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">MINS</label><input id="m-mins" type="number" value="0" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
         </div>
         <div class="grid grid-cols-2 gap-2 text-center">
-          <div><label class="text-[10px] font-bold text-slate-400">SPEED</label><input id="m-speed" value="Unlimited" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
-          <div><label class="text-[10px] font-bold text-slate-400">PRICE (৳)</label><input id="m-price" type="number" value="15" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">SPEED</label><input id="m-speed" value="Unlimited" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">PRICE (৳)</label><input id="m-price" type="number" value="15" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
         </div>
-        <button id="btn-single-v" onclick="createSingleVoucher()" class="w-full bg-gradient-to-r from-[#E85D3F] to-[#F97316] text-white py-3.5 rounded-2xl font-extrabold text-xs uppercase active:scale-95 shadow-md">+ Create Single Voucher</button>
+        <button id="btn-single-v" onclick="createSingleVoucher()" class="w-full bg-slate-900 text-white py-3.5 rounded-2xl font-extrabold text-xs uppercase active:scale-95 shadow-md">+ Create Single Voucher</button>
       </section>
 
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-[15px]">📚 Bulk Generation</h3>
         <div class="flex items-center gap-3">
-          <input id="b-qty" type="range" min="1" max="100" value="5" oninput="document.getElementById('b-qty-b').innerText=this.value" class="flex-1"/>
-          <span id="b-qty-b" class="bg-sky-50 text-sky-600 font-extrabold px-3 py-1 rounded-xl text-sm">5</span>
+          <input id="b-qty" type="range" min="1" max="100" value="5" oninput="document.getElementById('b-qty-b').innerText=this.value" class="flex-1 accent-teal-600"/>
+          <span id="b-qty-b" class="bg-teal-50 text-teal-700 font-extrabold px-3 py-1 rounded-xl text-sm">5</span>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center">
-          <div><label class="text-[10px] font-bold text-slate-400">DAYS</label><input id="b-days" type="number" value="7" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
-          <div><label class="text-[10px] font-bold text-slate-400">HRS</label><input id="b-hrs" type="number" value="0" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
-          <div><label class="text-[10px] font-bold text-slate-400">MINS</label><input id="b-mins" type="number" value="0" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">DAYS</label><input id="b-days" type="number" value="7" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">HRS</label><input id="b-hrs" type="number" value="0" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">MINS</label><input id="b-mins" type="number" value="0" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
         </div>
         <div class="grid grid-cols-2 gap-2 text-center">
-          <div><label class="text-[10px] font-bold text-slate-400">SPEED</label><input id="b-speed" value="Unlimited" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
-          <div><label class="text-[10px] font-bold text-slate-400">PRICE (৳)</label><input id="b-price" type="number" value="50" class="w-full bg-[#F6F5F0] rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">SPEED</label><input id="b-speed" value="Unlimited" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
+          <div><label class="text-[10px] font-bold text-slate-400">PRICE (৳)</label><input id="b-price" type="number" value="50" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
         </div>
-        <button id="btn-bulk-v" onclick="createBulkVouchers()" class="w-full bg-gradient-to-r from-[#0284C7] to-[#2563EB] text-white py-3.5 rounded-2xl font-extrabold text-xs uppercase active:scale-95 shadow-md">⚡ Generate Voucher Batch</button>
+        <button id="btn-bulk-v" onclick="createBulkVouchers()" class="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 text-white py-3.5 rounded-2xl font-extrabold text-xs uppercase active:scale-95 shadow-md">⚡ Generate Voucher Batch</button>
       </section>
 
-      <section class="bg-white rounded-[28px] p-4 soft-card space-y-3">
-        <div class="bg-[#F6F5F0] rounded-2xl p-1 flex text-xs font-bold">
+      <section class="bg-white rounded-[26px] p-4 soft-card space-y-3">
+        <div class="bg-slate-100 rounded-2xl p-1 flex text-xs font-bold">
           <button onclick="setVFilter('all')" id="vf-all" class="flex-1 py-2 rounded-xl bg-white shadow-sm">All Vouchers</button>
           <button onclick="setVFilter('active')" id="vf-active" class="flex-1 py-2 rounded-xl text-slate-500">Active</button>
           <button onclick="setVFilter('unused')" id="vf-unused" class="flex-1 py-2 rounded-xl text-slate-500">Unused</button>
         </div>
         <div class="flex gap-2">
-          <select id="v-val-filter" onchange="renderVouchers()" class="bg-[#F6F5F0] rounded-2xl px-3 py-2.5 text-xs font-bold outline-none">
-            <option value="all">All Validity</option>
-            <option value="1 Day">1 Day</option>
-            <option value="7 Day">7 Days</option>
-            <option value="30 Day">30 Days</option>
+          <select id="v-val-filter" onchange="renderVouchers()" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none">
+            <option value="all">All Validity</option><option value="1 Day">1 Day</option><option value="7 Day">7 Days</option><option value="30 Day">30 Days</option>
           </select>
-          <input id="v-search" oninput="renderVouchers()" placeholder="🔍 Search code..." class="flex-1 bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/>
+          <input id="v-search" oninput="renderVouchers()" placeholder="🔍 Search code..." class="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/>
         </div>
         <div id="vouchers-list" class="divide-y divide-slate-100"></div>
       </section>
@@ -183,21 +179,21 @@
 
     <!-- 4. WALLET -->
     <main id="tab-wallet" class="tab-content space-y-4">
-      <section class="bg-gradient-to-br from-[#F6DC84] via-[#F2D16B] to-[#E9BE4B] rounded-[28px] p-5 soft-card space-y-4">
-        <div><div class="text-[11px] font-bold uppercase">Available Balance</div><div id="w-balance" class="text-4xl font-extrabold mt-1">৳0.00</div></div>
+      <section class="bg-gradient-to-br from-[#0F172A] to-[#0F766E] text-white rounded-[28px] p-5 shadow-xl space-y-4">
+        <div><div class="text-[11px] font-bold uppercase text-cyan-300">Available Balance</div><div id="w-balance" class="text-4xl font-extrabold mt-1">৳0.00</div></div>
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="openWalletModal('deposit')" class="bg-white py-3 rounded-2xl text-xs font-extrabold shadow-sm active:scale-95">↓ Deposit</button>
-          <button onclick="openWalletModal('withdraw')" class="bg-[#059669] text-white py-3 rounded-2xl text-xs font-extrabold shadow-sm active:scale-95">↑ Withdraw</button>
+          <button onclick="openWalletModal('deposit')" class="bg-white text-slate-900 py-3 rounded-2xl text-xs font-extrabold shadow-sm active:scale-95">↓ Deposit</button>
+          <button onclick="openWalletModal('withdraw')" class="bg-cyan-400 text-slate-950 py-3 rounded-2xl text-xs font-extrabold shadow-sm active:scale-95">↑ Withdraw</button>
         </div>
       </section>
       <div class="grid grid-cols-2 gap-3 text-xs">
-        <div class="bg-white rounded-3xl p-4 soft-card"><div class="text-slate-400">PayStation Earning</div><div id="w-paystation" class="text-xl font-extrabold mt-1">৳0</div></div>
+        <div class="bg-white rounded-3xl p-4 soft-card"><div class="text-slate-400">Online Earning</div><div id="w-paystation" class="text-xl font-extrabold mt-1">৳0</div></div>
         <div class="bg-white rounded-3xl p-4 soft-card"><div class="text-slate-400">Total Deposit</div><div id="w-deposit" class="text-xl font-extrabold mt-1">৳0</div></div>
         <div class="bg-white rounded-3xl p-4 soft-card"><div class="text-slate-400">Total Withdrawn</div><div id="w-withdrawn" class="text-xl font-extrabold mt-1">৳0</div></div>
         <div class="bg-white rounded-3xl p-4 soft-card"><div class="text-slate-400">Pending Payout</div><div id="w-pending" class="text-xl font-extrabold mt-1">৳0</div></div>
       </div>
-      <section class="bg-white rounded-[28px] p-4 soft-card space-y-3">
-        <div class="bg-[#F6F5F0] rounded-2xl p-1 flex text-xs font-bold">
+      <section class="bg-white rounded-[26px] p-4 soft-card space-y-3">
+        <div class="bg-slate-100 rounded-2xl p-1 flex text-xs font-bold">
           <button onclick="setWTab('all')" id="wt-all" class="flex-1 py-2 rounded-xl bg-white shadow-sm">Transactions</button>
           <button onclick="setWTab('withdraw')" id="wt-withdraw" class="flex-1 py-2 rounded-xl text-slate-500">Withdrawals</button>
         </div>
@@ -208,38 +204,38 @@
     <!-- 5. LINK ROUTER -->
     <main id="tab-link-router" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-extrabold text-base">🔗 Router Credentials</h3>
           <span id="lr-live-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">⏳ Waiting...</span>
         </div>
-        <pre id="cred-preview" class="bg-[#16171B] text-emerald-400 p-3.5 rounded-2xl text-[11px] font-mono overflow-x-auto leading-relaxed whitespace-pre-wrap"></pre>
+        <pre id="cred-preview" class="bg-slate-900 text-cyan-300 p-3.5 rounded-2xl text-[11px] font-mono overflow-x-auto leading-relaxed whitespace-pre-wrap"></pre>
         <div id="install-cmd" class="hidden"></div>
         <div class="grid grid-cols-3 gap-2">
-          <button onclick="copyText(document.getElementById('install-cmd').innerText)" class="bg-[#0284C7] text-white py-3 rounded-2xl text-xs font-bold active:scale-95">Copy Script</button>
-          <button onclick="copyText(document.getElementById('cred-preview').innerText)" class="bg-[#16171B] text-white py-3 rounded-2xl text-xs font-bold active:scale-95">Copy All</button>
-          <button onclick="downloadCredentials()" class="bg-[#059669] text-white py-3 rounded-2xl text-xs font-bold active:scale-95">⬇ .TXT</button>
+          <button onclick="copyText(document.getElementById('install-cmd').innerText)" class="bg-cyan-600 text-white py-3 rounded-2xl text-xs font-bold active:scale-95">Copy Script</button>
+          <button onclick="copyText(document.getElementById('cred-preview').innerText)" class="bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold active:scale-95">Copy All</button>
+          <button onclick="downloadCredentials()" class="bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold active:scale-95">⬇ .TXT</button>
         </div>
       </section>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-sm">নতুন আরেকটি রাউটার যোগ করুন</h3>
-        <input id="new-rid" placeholder="New Router ID (e.g. market_wifi)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none"/>
-        <input id="new-rpass" placeholder="Router Admin Password (Optional)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none"/>
-        <button onclick="addRouter()" class="w-full bg-[#16171B] text-white py-3 rounded-2xl text-xs font-bold">+ Add New Router</button>
+        <input id="new-rid" placeholder="New Router ID (e.g. market_wifi)" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-sm font-bold outline-none"/>
+        <input id="new-rpass" placeholder="Router Admin Password (Optional)" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-sm font-bold outline-none"/>
+        <button onclick="addRouter()" class="w-full bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">+ Add New Router</button>
       </section>
     </main>
 
     <!-- 6. PACKAGES -->
     <main id="tab-packages" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-base">📦 প্যাকেজ তৈরি বা এডিট করুন</h3>
-        <input id="pkg-name" placeholder="Package Name (e.g. 30 Days)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
-        <input id="pkg-bn" placeholder="Bangla Label (e.g. ৩০ দিন আনলিমিটেড)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
+        <input id="pkg-name" placeholder="Package Name (e.g. 30 Days)" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
+        <input id="pkg-bn" placeholder="Bangla Label (e.g. ৩০ দিন আনলিমিটেড)" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
         <div class="grid grid-cols-3 gap-2">
-          <input id="pkg-price" type="number" placeholder="Price (৳)" class="bg-[#F6F5F0] rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/>
-          <input id="pkg-mins" type="number" placeholder="Minutes" class="bg-[#F6F5F0] rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/>
-          <input id="pkg-speed" placeholder="Speed" value="Unlimited" class="bg-[#F6F5F0] rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/>
+          <input id="pkg-price" type="number" placeholder="Price (৳)" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/>
+          <input id="pkg-mins" type="number" placeholder="Minutes" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/>
+          <input id="pkg-speed" placeholder="Speed" value="Unlimited" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/>
         </div>
         <button onclick="addPackage()" class="w-full bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold">+ Add New Package</button>
       </section>
@@ -249,19 +245,19 @@
     <!-- 7. REQUESTS -->
     <main id="tab-requests" class="tab-content space-y-3">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <div class="bg-white rounded-[26px] p-4 soft-card"><h3 class="font-extrabold text-base">🔔 Package Requests</h3><p class="text-xs text-slate-400">Approve করলেই কাস্টমারের পোর্টালে অটো ভাউচার চলে যাবে!</p></div>
+      <div class="bg-white rounded-[24px] p-4 soft-card"><h3 class="font-extrabold text-base">🔔 Package Requests</h3><p class="text-xs text-slate-400">Approve করলেই কাস্টমারের পোর্টালে অটো ভাউচার চলে যাবে!</p></div>
       <div id="requests-list" class="space-y-2.5"></div>
     </main>
 
     <!-- 8. LIVE CHAT -->
     <main id="tab-chat" class="tab-content space-y-3">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <div class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <div class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <div class="flex justify-between items-center"><h3 class="font-extrabold text-base">💬 Live Chat</h3><button onclick="clearChat()" class="text-xs text-rose-500 font-bold">Clear</button></div>
-        <div id="chat-messages" class="bg-[#F6F5F0] rounded-2xl p-3 h-72 overflow-y-auto space-y-2 text-xs"></div>
+        <div id="chat-messages" class="bg-slate-100 rounded-2xl p-3 h-72 overflow-y-auto space-y-2 text-xs"></div>
         <div class="flex gap-2">
-          <input id="chat-reply-input" placeholder="রিপ্লাই লিখুন..." class="flex-1 bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm outline-none"/>
-          <button onclick="sendChatReply()" class="bg-[#16171B] text-white px-4 rounded-2xl text-xs font-bold">Send</button>
+          <input id="chat-reply-input" placeholder="রিপ্লাই লিখুন..." class="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 text-sm outline-none"/>
+          <button onclick="sendChatReply()" class="bg-slate-900 text-white px-4 rounded-2xl text-xs font-bold">Send</button>
         </div>
       </div>
     </main>
@@ -269,11 +265,11 @@
     <!-- 9. WHITELIST -->
     <main id="tab-whitelist" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-base">🛡️ MAC Whitelist</h3>
-        <input id="wl-mac" placeholder="MAC (e.g. aa:bb:cc:11:22:33)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-mono outline-none"/>
-        <input id="wl-note" placeholder="Device Owner Name" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm outline-none"/>
-        <button onclick="addWhitelist()" class="w-full bg-[#5B46F6] text-white py-3 rounded-2xl text-xs font-bold">+ Add to Whitelist</button>
+        <input id="wl-mac" placeholder="MAC (e.g. aa:bb:cc:11:22:33)" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-mono outline-none"/>
+        <input id="wl-note" placeholder="Device Owner Name" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm outline-none"/>
+        <button onclick="addWhitelist()" class="w-full bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold">+ Add to Whitelist</button>
       </section>
       <div id="whitelist-list" class="space-y-2"></div>
     </main>
@@ -281,13 +277,12 @@
     <!-- 10. RESET MAC -->
     <main id="tab-reset-mac" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-base">🔄 Reset Voucher MAC</h3>
-        <p class="text-xs text-slate-400">কোড লিখে অথবা নিচের লিস্ট থেকে ১ ক্লিকেই আনবাইন্ড করুন</p>
-        <input id="rm-code" placeholder="Enter Voucher Code" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-center font-mono font-bold uppercase outline-none"/>
-        <button onclick="resetMac()" class="w-full bg-orange-500 text-white py-3 rounded-2xl text-xs font-bold">Reset MAC & Unlock</button>
+        <input id="rm-code" placeholder="Enter Voucher Code" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-center font-mono font-bold uppercase outline-none"/>
+        <button onclick="resetMac()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">Reset MAC & Unlock</button>
       </section>
-      <section class="bg-white rounded-[28px] p-4 soft-card space-y-2">
+      <section class="bg-white rounded-[26px] p-4 soft-card space-y-2">
         <h4 class="font-bold text-xs text-slate-500 uppercase">Active / Bound Vouchers</h4>
         <div id="bound-vouchers-list" class="divide-y text-xs"></div>
       </section>
@@ -296,18 +291,18 @@
     <!-- 11. LEADERBOARD & 12. INSIGHTS -->
     <main id="tab-leaderboard" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <div class="bg-white rounded-[28px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">🏆 Top Data Users</h3><div id="lb-list" class="space-y-2 text-xs"></div></div>
-      <div class="bg-white rounded-[28px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">💎 Top Revenue Vouchers</h3><div id="lb-vouchers" class="space-y-2 text-xs"></div></div>
+      <div class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">🏆 Top Data Users</h3><div id="lb-list" class="space-y-2 text-xs"></div></div>
+      <div class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">💎 Top Revenue Vouchers</h3><div id="lb-vouchers" class="space-y-2 text-xs"></div></div>
     </main>
 
     <main id="tab-insights" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <div class="bg-white rounded-[28px] p-5 soft-card space-y-4">
+      <div class="bg-white rounded-[26px] p-5 soft-card space-y-4">
         <h3 class="font-extrabold text-base">📈 Business Insights</h3>
         <div id="insights-box" class="grid grid-cols-2 gap-3 text-center"></div>
         <div>
           <div class="flex justify-between text-xs font-bold mb-1.5"><span>Voucher Usage Rate</span><span id="ins-pct">0%</span></div>
-          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div id="ins-bar" class="h-full bg-[#059669]" style="width:0%"></div></div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div id="ins-bar" class="h-full bg-teal-600" style="width:0%"></div></div>
         </div>
       </div>
     </main>
@@ -315,9 +310,9 @@
     <!-- 13. REMOTE ACCESS & 18. UPDATE -->
     <main id="tab-remote-access" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <div class="flex justify-between items-center"><h3 class="font-extrabold text-base">📡 Remote Router Control</h3><span id="rem-status" class="text-xs font-bold text-slate-400">OFFLINE</span></div>
-        <div class="bg-[#F6F5F0] rounded-2xl p-3 text-xs space-y-1">
+        <div class="bg-slate-100 rounded-2xl p-3 text-xs space-y-1">
           <div>Router ID: <b id="rem-rid">-</b></div>
           <div>Uptime: <b id="rem-up">0h 0m</b> • CPU: <b id="rem-cpu">0%</b></div>
         </div>
@@ -330,124 +325,129 @@
 
     <main id="tab-update" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card text-center space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card text-center space-y-3">
         <div class="text-3xl">☁️</div><h3 class="font-extrabold text-base">Router Agent Update</h3>
-        <p class="text-xs text-slate-400">Installed Version: <strong id="agent-ver">v2.3.0</strong> (Latest)</p>
-        <button onclick="sendRemote('UPDATE_AGENT')" class="w-full bg-[#059669] text-white py-3 rounded-2xl text-xs font-bold">Push Remote Update to Router</button>
+        <p class="text-xs text-slate-400">Installed Version: <strong id="agent-ver">v3.0.0</strong> (Latest)</p>
+        <button onclick="sendRemote('UPDATE_AGENT')" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">Push Remote Update to Router</button>
       </section>
     </main>
 
     <!-- 14. PORTAL THEME -->
     <main id="tab-portal-theme" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-base">🎨 কাস্টম পোর্টাল এডিটর</h3>
-        <div><label class="text-[10px] font-bold text-slate-400">BRAND NAME</label><input id="th-brand" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
-        <div><label class="text-[10px] font-bold text-slate-400">HERO TITLE</label><input id="th-htitle" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div>
-        <div><label class="text-[10px] font-bold text-slate-400">PROMO BANNER TEXT</label><input id="th-ptitle" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">BRAND NAME</label><input id="th-brand" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">HERO TITLE</label><input id="th-htitle" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">PROMO BANNER TEXT</label><input id="th-ptitle" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div>
         <div class="space-y-2 text-xs font-bold">
-          <label class="flex justify-between bg-[#F6F5F0] p-3 rounded-xl"><span>Show Voucher Box</span><input id="th-vbox" type="checkbox" class="w-4 h-4 accent-pink-600"/></label>
-          <label class="flex justify-between bg-[#F6F5F0] p-3 rounded-xl"><span>Show Packages</span><input id="th-pkgs" type="checkbox" class="w-4 h-4 accent-pink-600"/></label>
-          <label class="flex justify-between bg-[#F6F5F0] p-3 rounded-xl"><span>Show Live Chat</span><input id="th-chat" type="checkbox" class="w-4 h-4 accent-pink-600"/></label>
-          <label class="flex justify-between bg-[#F6F5F0] p-3 rounded-xl"><span>Enable Free Wi-Fi Trial</span><input id="th-trial" type="checkbox" class="w-4 h-4 accent-pink-600"/></label>
+          <label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Show Voucher Box</span><input id="th-vbox" type="checkbox" class="w-4 h-4 accent-teal-600"/></label>
+          <label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Show Packages</span><input id="th-pkgs" type="checkbox" class="w-4 h-4 accent-teal-600"/></label>
+          <label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Show Live Chat</span><input id="th-chat" type="checkbox" class="w-4 h-4 accent-teal-600"/></label>
+          <label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Enable Free Wi-Fi Trial</span><input id="th-trial" type="checkbox" class="w-4 h-4 accent-teal-600"/></label>
         </div>
-        <button onclick="saveTheme()" class="w-full bg-[#059669] text-white py-3 rounded-2xl text-xs font-bold">💾 Save Theme Changes</button>
-        <a id="portal-preview-link" href="/p/shohel" target="_blank" class="block text-center bg-[#E11D62] text-white py-3 rounded-2xl text-xs font-bold">Open My Public Portal ↗</a>
+        <button onclick="saveTheme()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">💾 Save Theme Changes</button>
+        <a id="portal-preview-link" href="/p/shohel" target="_blank" class="block text-center bg-slate-900 text-cyan-300 py-3 rounded-2xl text-xs font-bold">Open My Public Portal ↗</a>
       </section>
     </main>
 
-    <!-- 15. TELEGRAM & 16. PAYMENT SETUP -->
+    <!-- 15. TELEGRAM BOT (Fixed Token Persistence + Status Badge) -->
     <main id="tab-telegram" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
-        <h3 class="font-extrabold text-base">✈️ Telegram Bot Alerts</h3>
-        <input id="tg-token" placeholder="Bot Token (from @BotFather)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/>
-        <input id="tg-chat" placeholder="Your Chat ID" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/>
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base">✈️ Telegram Bot Alerts</h3>
+          <span id="tg-saved-badge" class="hidden text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">✅ Token Saved</span>
+        </div>
+        <p class="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl">১. @BotFather থেকে টোকেন নিন • ২. নিজের বটে <b>/start</b> চাপুন • ৩. @userinfobot থেকে Chat ID নিন</p>
+        <div><label class="text-[10px] font-bold text-slate-400">BOT TOKEN</label><input id="tg-token" placeholder="7123456789:AAH..." class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">YOUR CHAT ID (NUMBERS ONLY)</label><input id="tg-chat" placeholder="e.g. 5123456789" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/></div>
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="saveTelegram(false)" class="bg-[#16171B] text-white py-3 rounded-2xl text-xs font-bold">Save</button>
+          <button onclick="saveTelegram(false)" class="bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">Save</button>
           <button onclick="saveTelegram(true)" class="bg-sky-500 text-white py-3 rounded-2xl text-xs font-bold">Save & Test</button>
         </div>
       </section>
     </main>
 
+    <!-- 16. PAYMENT SETUP -->
     <main id="tab-payment" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-base">💳 Payment & Contact Setup</h3>
-        <div><label class="text-[10px] font-bold text-slate-400">BKASH NUMBER</label><input id="pay-bkash" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
-        <div><label class="text-[10px] font-bold text-slate-400">NAGAD NUMBER</label><input id="pay-nagad" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
-        <div><label class="text-[10px] font-bold text-slate-400">ROCKET NUMBER</label><input id="pay-rocket" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
-        <div><label class="text-[10px] font-bold text-slate-400">WHATSAPP (88017...)</label><input id="pay-wa" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
-        <div><label class="text-[10px] font-bold text-slate-400">SUPPORT CALL NUMBER</label><input id="pay-phone" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
-        <button onclick="savePayment()" class="w-full bg-[#E11D62] text-white py-3 rounded-2xl text-xs font-bold">Save Payment & Contact</button>
+        <div><label class="text-[10px] font-bold text-slate-400">BKASH NUMBER</label><input id="pay-bkash" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">NAGAD NUMBER</label><input id="pay-nagad" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">ROCKET NUMBER</label><input id="pay-rocket" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">WHATSAPP (88017...)</label><input id="pay-wa" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">SUPPORT CALL NUMBER</label><input id="pay-phone" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <button onclick="savePayment()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">Save Payment & Contact</button>
       </section>
     </main>
 
     <!-- 17. ACCOUNT, 19. SETTINGS, 21. SUPER ADMIN -->
     <main id="tab-account" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-base">👤 My Account</h3>
-        <input id="acc-name" placeholder="Full Name" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
-        <input id="acc-email" placeholder="Email" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
-        <input id="acc-pass" type="password" placeholder="New Password (optional)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
-        <button onclick="saveAccount()" class="w-full bg-[#16171B] text-white py-3 rounded-2xl text-xs font-bold">Update Profile</button>
+        <input id="acc-name" placeholder="Full Name" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
+        <input id="acc-email" placeholder="Email" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
+        <input id="acc-pass" type="password" placeholder="New Password (optional)" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
+        <button onclick="saveAccount()" class="w-full bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">Update Profile</button>
       </section>
     </main>
 
     <main id="tab-settings" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[28px] p-5 soft-card space-y-3">
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
         <h3 class="font-extrabold text-base">⚙️ Hotspot Settings</h3>
-        <input id="set-gw" placeholder="Wi-Fi Gateway Name" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
-        <button onclick="saveSettings()" class="w-full bg-[#0284C7] text-white py-3 rounded-2xl text-xs font-bold">Save Settings</button>
+        <input id="set-gw" placeholder="Wi-Fi Gateway Name" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
+        <button onclick="saveSettings()" class="w-full bg-cyan-600 text-white py-3 rounded-2xl text-xs font-bold">Save Settings</button>
       </section>
     </main>
 
     <main id="tab-admin-users" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <div class="bg-white rounded-[26px] p-4 soft-card"><h3 class="font-extrabold text-base">👑 SaaS Buyers / Clients</h3><p class="text-xs text-slate-400">আপনার প্ল্যাটফর্মে রেজিস্টার করা সব ক্রেতা ও তাদের রাউটার</p></div>
+      <div class="bg-white rounded-[24px] p-4 soft-card"><h3 class="font-extrabold text-base">👑 SaaS Buyers / Clients</h3><p class="text-xs text-slate-400">আপনার প্ল্যাটফর্মে রেজিস্টার করা সব ক্রেতা ও তাদের রাউটার</p></div>
       <div id="admin-users-list" class="space-y-2.5"></div>
     </main>
   </div>
 
-  <!-- Bottom Nav -->
-  <nav class="fixed bottom-3.5 left-1/2 -translate-x-1/2 w-[92%] max-w-[400px] bg-[#16171B] text-slate-400 rounded-[28px] px-4 py-2 flex items-center justify-between shadow-2xl z-30 no-print">
-    <button onclick="switchTab('monitor')" id="nav-monitor" class="flex flex-col items-center px-3 py-1.5 rounded-2xl bg-[#2A261C] text-[#F4D160] text-[11px] font-bold"><span class="text-base">⊞</span>Monitor</button>
+  <!-- Bottom Nav (Midnight Glass + Cyan/Teal Accent) -->
+  <nav class="fixed bottom-3.5 left-1/2 -translate-x-1/2 w-[92%] max-w-[400px] bg-slate-900/95 backdrop-blur-md text-slate-400 rounded-[28px] px-4 py-2 flex items-center justify-between shadow-2xl z-30 no-print border border-white/10">
+    <button onclick="switchTab('monitor')" id="nav-monitor" class="flex flex-col items-center px-3 py-1.5 rounded-2xl bg-cyan-500/15 text-cyan-300 text-[11px] font-bold"><span class="text-base">⊞</span>Monitor</button>
     <button onclick="switchTab('devices')" id="nav-devices" class="flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]"><span class="text-base">📱</span>Devices</button>
-    <button onclick="switchTab('vouchers')" class="-mt-8 flex flex-col items-center"><div class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-[#E85D3F] to-[#F97316] text-white flex items-center justify-center text-xl shadow-lg ring-[6px] ring-[#F6F5F0]">🎟️</div><span class="text-[11px] text-white font-bold mt-1">Vouchers</span></button>
+    <button onclick="switchTab('vouchers')" class="-mt-8 flex flex-col items-center"><div class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-teal-500 to-cyan-500 text-white flex items-center justify-center text-xl shadow-lg ring-[6px] ring-[#EEF2F7]">🎟️</div><span class="text-[11px] text-white font-bold mt-1">Vouchers</span></button>
     <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]"><span class="text-base">💼</span>Wallet</button>
     <button onclick="openModules()" class="flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]"><span class="text-base">🎛️</span>More</button>
   </nav>
 
   <!-- ALL MODULES DRAWER -->
-  <div id="modules-modal" onclick="if(event.target===this)closeModules()" style="display:none" class="fixed inset-0 bg-black/50 z-[80] items-end justify-center no-print">
-    <div class="bg-[#F6F5F0] w-full max-w-[430px] rounded-t-[32px] p-5 pb-8 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
+  <div id="modules-modal" onclick="if(event.target===this)closeModules()" style="display:none" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-[80] items-end justify-center no-print">
+    <div class="bg-[#EEF2F7] w-full max-w-[430px] rounded-t-[32px] p-5 pb-8 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
       <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div>
-      <div class="flex items-center justify-between"><h3 class="font-extrabold text-lg">All HotspotLink Modules</h3><button onclick="closeModules()" class="w-9 h-9 rounded-full bg-white flex items-center justify-center font-bold shadow-sm">✕</button></div>
+      <div class="flex items-center justify-between"><h3 class="font-extrabold text-lg">All Modules</h3><button onclick="closeModules()" class="w-9 h-9 rounded-full bg-white flex items-center justify-center font-bold shadow-sm">✕</button></div>
       <div class="grid grid-cols-3 gap-2.5 text-center text-[11px] font-bold" id="all-modules-grid"></div>
     </div>
   </div>
 
-  <!-- Custom Input Modal (Replaces prompt() for Wallet & Package Edit) -->
-  <div id="input-modal" style="display:none" class="fixed inset-0 bg-black/50 z-[85] items-center justify-center p-4 no-print">
+  <!-- Custom Input Modal -->
+  <div id="input-modal" style="display:none" class="fixed inset-0 bg-slate-900/50 z-[85] items-center justify-center p-4 no-print">
     <div class="bg-white w-full max-w-xs rounded-[28px] p-5 space-y-3 shadow-2xl">
       <h3 id="im-title" class="font-extrabold text-base text-center">Enter Amount</h3>
-      <input id="im-val" type="number" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-center font-extrabold text-lg outline-none" placeholder="0"/>
+      <input id="im-val" type="number" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-center font-extrabold text-lg outline-none" placeholder="0"/>
       <div class="grid grid-cols-2 gap-2">
         <button onclick="$('input-modal').style.display='none'" class="bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button>
-        <button onclick="submitInputModal()" class="bg-[#16171B] text-white py-2.5 rounded-xl text-xs font-bold">Confirm</button>
+        <button onclick="submitInputModal()" class="bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">Confirm</button>
       </div>
     </div>
   </div>
 
   <!-- Print Preview Modal -->
-  <div id="print-modal" style="display:none" class="fixed inset-0 bg-black/60 z-[85] items-center justify-center p-4">
+  <div id="print-modal" style="display:none" class="fixed inset-0 bg-slate-900/60 z-[85] items-center justify-center p-4">
     <div id="print-modal-box" class="bg-white w-full max-w-md rounded-[28px] p-5 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
       <div class="flex justify-between items-center no-print">
         <h3 class="font-extrabold text-base">🖨️ Unused Vouchers</h3>
         <div class="flex gap-2">
-          <button onclick="window.print()" class="bg-[#059669] text-white px-3 py-1.5 rounded-xl text-xs font-bold">Print / PDF</button>
+          <button onclick="window.print()" class="bg-teal-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Print / PDF</button>
           <button onclick="$('print-modal').style.display='none'" class="bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-bold">✕</button>
         </div>
       </div>
@@ -460,29 +460,28 @@
     if (!TOKEN) { location.href = '/login.html'; }
     let RID = localStorage.getItem('hl_rid') || 'shohel';
     let currentFilter = 'all', vFilter = 'all', wTab = 'all';
-    let cachedDevices = [], cachedVouchers = [], cachedTxs = [], isSuperAdmin = false, formsPopulated = false;
-    let modalActionCb = null;
+    let cachedDevices = [], cachedVouchers = [], cachedTxs = [], isSuperAdmin = false, formsPopulated = false, modalActionCb = null;
 
     const $ = id => document.getElementById(id);
     const setTxt = (id, v) => { if ($(id)) $(id).innerText = v; };
     const setValOnce = (id, v) => { if ($(id)) $(id).value = v || ''; };
 
     const MODULES = [
-      ['monitor','⊞','Dashboard','bg-amber-50 text-amber-600'],
+      ['monitor','⊞','Dashboard','bg-teal-50 text-teal-600'],
       ['devices','👥','Active Users','bg-emerald-50 text-emerald-600'],
-      ['leaderboard','🏆','Leaderboard','bg-green-50 text-green-600'],
-      ['vouchers','🎟️','Vouchers','bg-orange-50 text-orange-600'],
+      ['leaderboard','🏆','Leaderboard','bg-amber-50 text-amber-600'],
+      ['vouchers','🎟️','Vouchers','bg-cyan-50 text-cyan-600'],
       ['packages','📦','Packages','bg-indigo-50 text-indigo-600'],
       ['chat','💬','Live Chat','bg-sky-50 text-sky-600'],
       ['requests','🔔','Requests','bg-rose-50 text-rose-500'],
       ['insights','📈','Insights','bg-blue-50 text-blue-600'],
-      ['wallet','💼','Wallet','bg-amber-50 text-amber-600'],
-      ['link-router','🔗','Link Router','bg-sky-50 text-sky-600'],
+      ['wallet','💼','Wallet','bg-teal-50 text-teal-600'],
+      ['link-router','🔗','Link Router','bg-cyan-50 text-cyan-600'],
       ['remote-access','📡','Remote Access','bg-purple-50 text-purple-600'],
       ['portal-theme','🎨','Portal Theme','bg-pink-50 text-pink-600'],
       ['telegram','✈️','Telegram Bot','bg-sky-50 text-sky-600'],
-      ['payment','💳','Payment Setup','bg-orange-50 text-orange-600'],
-      ['whitelist','🛡️','Whitelist','bg-indigo-50 text-indigo-600'],
+      ['payment','💳','Payment Setup','bg-indigo-50 text-indigo-600'],
+      ['whitelist','🛡️','Whitelist','bg-violet-50 text-violet-600'],
       ['reset-mac','🔄','Reset MAC','bg-amber-50 text-amber-600'],
       ['account','👤','Account','bg-slate-100 text-slate-700'],
       ['update','☁️','Check Update','bg-emerald-50 text-emerald-600'],
@@ -491,7 +490,7 @@
     ];
 
     function renderModulesGrid() {
-      const list = isSuperAdmin ? [['admin-users','👑','Buyers / Users','bg-yellow-100 text-yellow-700'], ...MODULES] : MODULES;
+      const list = isSuperAdmin ? [['admin-users','👑','Buyers / Users','bg-amber-100 text-amber-700'], ...MODULES] : MODULES;
       $('all-modules-grid').innerHTML = list.map(([id, ico, label, cls]) => `
         <button onclick="handleModuleClick('${id}')" class="bg-white rounded-2xl p-3 soft-card flex flex-col items-center gap-1.5 active:scale-95">
           <div class="w-10 h-10 rounded-xl ${cls} flex items-center justify-center text-base">${ico}</div>
@@ -535,7 +534,7 @@
       if ($('tab-' + tab)) $('tab-' + tab).classList.add('active');
       ['monitor', 'devices', 'wallet'].forEach(t => {
         const nav = $('nav-' + t);
-        if (nav) nav.className = t === tab ? 'flex flex-col items-center px-3 py-1.5 rounded-2xl bg-[#2A261C] text-[#F4D160] text-[11px] font-bold' : 'flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]';
+        if (nav) nav.className = t === tab ? 'flex flex-col items-center px-3 py-1.5 rounded-2xl bg-cyan-500/15 text-cyan-300 text-[11px] font-bold' : 'flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]';
       });
     }
 
@@ -546,7 +545,7 @@
 
     function renderWalletTxs() {
       const list = wTab === 'withdraw' ? cachedTxs.filter(t => t.type === 'withdraw') : cachedTxs;
-      $('wallet-txs').innerHTML = list.length ? list.map(t => `<div class="flex justify-between py-2.5 border-b border-slate-50"><span>${t.type.toUpperCase()} • ${t.time}</span><b class="${t.type==='withdraw'?'text-rose-500':'text-emerald-600'}">${t.type==='withdraw'?'-':'+'}৳${t.amount}</b></div>`).join('') : '<div class="py-4 text-center text-slate-400">No transactions yet</div>';
+      $('wallet-txs').innerHTML = list.length ? list.map(t => `<div class="flex justify-between py-2.5 border-b border-slate-50"><span>${t.type.toUpperCase()} • ${t.time}</span><b class="${t.type==='withdraw'?'text-rose-500':'text-teal-600'}">${t.type==='withdraw'?'-':'+'}৳${t.amount}</b></div>`).join('') : '<div class="py-4 text-center text-slate-400">No transactions yet</div>';
     }
 
     async function fetchDashboard() {
@@ -557,10 +556,11 @@
         RID = data.router.id;
         isSuperAdmin = !!data.user.isAdmin;
 
+        setTxt('header-brand', data.theme.brandName || 'HotspotPro');
         $('router-switcher').innerHTML = data.routerIds.map(id => `<option value="${id}" ${id === RID ? 'selected' : ''}>${id}</option>`).join('');
         setTxt('earnings-val', '৳' + data.earnings);
         setTxt('balance-inline', '৳' + Number(data.wallet.balance).toFixed(0));
-        $('status-pill').innerHTML = data.router.online ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-600">ONLINE</span> • ${data.router.uptime}` : `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-600">OFFLINE</span>`;
+        $('status-pill').innerHTML = data.router.online ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-300">ONLINE</span> • ${data.router.uptime}` : `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-rose-300">OFFLINE</span>`;
 
         setTxt('stat-total', data.stats.totalVouchers);
         setTxt('stat-used', data.stats.activeUsed);
@@ -576,9 +576,10 @@
 
         setTxt('rem-status', data.router.online ? '● ONLINE' : '● OFFLINE');
         setTxt('rem-rid', RID); setTxt('rem-up', data.router.uptime); setTxt('rem-cpu', data.router.cpu + '%');
+        if ($('tg-saved-badge')) $('tg-saved-badge').classList.toggle('hidden', !data.telegram.botToken);
 
         $('submissions-list').innerHTML = data.submissions.length
-          ? data.submissions.map(s => `<div class="grid grid-cols-4 py-2 items-center"><span>${s.time}</span><span class="font-mono text-[10px] truncate">${s.mac}</span><span class="font-mono font-bold">${s.code}</span><span class="text-right font-bold ${s.status==='Active'?'text-emerald-600':'text-rose-500'}">${s.status}</span></div>`).join('')
+          ? data.submissions.map(s => `<div class="grid grid-cols-4 py-2 items-center"><span>${s.time}</span><span class="font-mono text-[10px] truncate">${s.mac}</span><span class="font-mono font-bold">${s.code}</span><span class="text-right font-bold ${s.status==='Active'?'text-teal-600':'text-rose-500'}">${s.status}</span></div>`).join('')
           : `<div class="py-5 text-center text-slate-400">No recent activity.</div>`;
 
         setTxt('w-balance', '৳' + Number(data.wallet.balance).toFixed(2));
@@ -593,7 +594,7 @@
           <div class="bg-white rounded-2xl p-4 soft-card flex justify-between items-center">
             <div><b>${p.name}</b><div class="text-xs text-slate-400">${p.labelBn} • ৳${p.price} • ${p.speed}</div></div>
             <div class="flex gap-2">
-              <button onclick="openEditPkgModal(${p.id}, ${p.price})" class="bg-sky-50 text-sky-600 px-2.5 py-1 rounded-lg font-bold text-xs">Edit ৳</button>
+              <button onclick="openEditPkgModal(${p.id}, ${p.price})" class="bg-cyan-50 text-cyan-700 px-2.5 py-1 rounded-lg font-bold text-xs">Edit ৳</button>
               <button onclick="delPackage(${p.id})" class="bg-rose-50 text-rose-500 px-2.5 py-1 rounded-lg font-bold text-xs">✕</button>
             </div>
           </div>`).join('');
@@ -601,31 +602,29 @@
         $('req-dot').classList.toggle('hidden', !data.requests.some(r => r.status === 'Pending'));
         $('requests-list').innerHTML = data.requests.length ? data.requests.map(r => `
           <div class="bg-white rounded-2xl p-4 soft-card flex justify-between items-center">
-            <div><div class="font-bold text-sm">${r.pkgName} (৳${r.price})</div><div class="text-xs text-slate-500">${r.phone} • Trx: <b>${r.trxId}</b></div>${r.voucherCode?`<div class="text-xs text-emerald-600 font-bold">Sent Voucher: ${r.voucherCode}</div>`:''}</div>
-            ${r.status==='Pending' ? `<div class="flex gap-1.5"><button onclick="reqAction(${r.id},'approve')" class="bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✓ Approve</button><button onclick="reqAction(${r.id},'reject')" class="bg-rose-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold">✕</button></div>` : `<span class="text-xs font-bold text-slate-400">${r.status}</span>`}
+            <div><div class="font-bold text-sm">${r.pkgName} (৳${r.price})</div><div class="text-xs text-slate-500">${r.phone} • Trx: <b>${r.trxId}</b></div>${r.voucherCode?`<div class="text-xs text-teal-600 font-bold">Sent Voucher: ${r.voucherCode}</div>`:''}</div>
+            ${r.status==='Pending' ? `<div class="flex gap-1.5"><button onclick="reqAction(${r.id},'approve')" class="bg-teal-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✓ Approve</button><button onclick="reqAction(${r.id},'reject')" class="bg-rose-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold">✕</button></div>` : `<span class="text-xs font-bold text-slate-400">${r.status}</span>`}
           </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">কোনো পেন্ডিং রিকোয়েস্ট নেই</div>`;
 
-        $('chat-messages').innerHTML = data.chat.map(c => `<div class="${c.sender==='Admin'?'text-right':''}"><span class="inline-block px-3 py-2 rounded-2xl ${c.sender==='Admin'?'bg-[#16171B] text-white':'bg-white'}"><b>${c.sender}:</b> ${c.text}</span></div>`).join('') || '<div class="text-center text-slate-400 py-10">No messages</div>';
+        $('chat-messages').innerHTML = data.chat.map(c => `<div class="${c.sender==='Admin'?'text-right':''}"><span class="inline-block px-3 py-2 rounded-2xl ${c.sender==='Admin'?'bg-slate-900 text-white':'bg-white'}"><b>${c.sender}:</b> ${c.text}</span></div>`).join('') || '<div class="text-center text-slate-400 py-10">No messages</div>';
         $('whitelist-list').innerHTML = data.whitelist.map(w => `<div class="bg-white rounded-2xl p-3.5 soft-card flex justify-between items-center"><div><div class="font-mono font-bold text-xs">${w.mac}</div><div class="text-[11px] text-slate-400">${w.note}</div></div><button onclick="delWhitelist('${w.mac}')" class="text-rose-500 font-bold text-xs">Remove</button></div>`).join('');
 
-        // Reset MAC quick list
         const bound = data.vouchers.filter(v => v.status !== 'unused');
-        $('bound-vouchers-list').innerHTML = bound.length ? bound.map(v => `<div class="py-2.5 flex justify-between items-center"><div><b class="font-mono">${v.code}</b><div class="text-[10px] text-slate-400">${v.usedByMac || 'Active'}</div></div><button onclick="resetMac('${v.code}')" class="bg-orange-50 text-orange-600 px-3 py-1 rounded-lg font-bold text-xs">Reset MAC</button></div>`).join('') : '<div class="py-4 text-center text-slate-400 text-xs">কোনো Active ভাউচার নেই</div>';
+        $('bound-vouchers-list').innerHTML = bound.length ? bound.map(v => `<div class="py-2.5 flex justify-between items-center"><div><b class="font-mono">${v.code}</b><div class="text-[10px] text-slate-400">${v.usedByMac || 'Active'}</div></div><button onclick="resetMac('${v.code}')" class="bg-amber-50 text-amber-700 px-3 py-1 rounded-lg font-bold text-xs">Reset MAC</button></div>`).join('') : '<div class="py-4 text-center text-slate-400 text-xs">কোনো Active ভাউচার নেই</div>';
 
-        // Leaderboard & Insights
         const top = [...data.devices].sort((a,b) => b.downloadedKb - a.downloadedKb).slice(0, 5);
         $('lb-list').innerHTML = top.length ? top.map((d,i) => `<div class="flex justify-between py-2 border-b"><span>#${i+1} ${d.name}</span><b>${(d.downloadedKb/1024).toFixed(1)} MB</b></div>`).join('') : '<div class="text-slate-400">রাউটার অনলাইন হলে টপ ইউজার দেখাবে</div>';
         const usedV = data.vouchers.filter(v => v.status !== 'unused').slice(0, 5);
-        $('lb-vouchers').innerHTML = usedV.length ? usedV.map(v => `<div class="flex justify-between py-2 border-b"><span class="font-mono font-bold">${v.code}</span><b class="text-emerald-600">৳${v.price}</b></div>`).join('') : '<div class="text-slate-400">এখনো কোনো ভাউচার বিক্রি হয়নি</div>';
+        $('lb-vouchers').innerHTML = usedV.length ? usedV.map(v => `<div class="flex justify-between py-2 border-b"><span class="font-mono font-bold">${v.code}</span><b class="text-teal-600">৳${v.price}</b></div>`).join('') : '<div class="text-slate-400">এখনো কোনো ভাউচার বিক্রি হয়নি</div>';
 
         const stockVal = data.vouchers.filter(v => v.status === 'unused').reduce((s, v) => s + (Number(v.price) || 0), 0);
         const pct = data.stats.totalVouchers ? Math.round((data.stats.activeUsed / data.stats.totalVouchers) * 100) : 0;
-        $('insights-box').innerHTML = `<div class="bg-[#F6F5F0] rounded-2xl p-4"><div class="text-xs text-slate-400">Total Revenue</div><div class="text-2xl font-extrabold">৳${data.earnings}</div></div><div class="bg-[#F6F5F0] rounded-2xl p-4"><div class="text-xs text-slate-400">Unused Stock</div><div class="text-2xl font-extrabold text-emerald-600">৳${stockVal}</div></div>`;
+        $('insights-box').innerHTML = `<div class="bg-slate-100 rounded-2xl p-4"><div class="text-xs text-slate-400">Total Revenue</div><div class="text-2xl font-extrabold">৳${data.earnings}</div></div><div class="bg-slate-100 rounded-2xl p-4"><div class="text-xs text-slate-400">Unused Stock</div><div class="text-2xl font-extrabold text-teal-600">৳${stockVal}</div></div>`;
         setTxt('ins-pct', pct + '%'); $('ins-bar').style.width = pct + '%';
 
         const cmdText = `wget -qO- "${location.origin}/api/v1/install?rid=${RID}" | sh`;
         setTxt('install-cmd', cmdText);
-        setTxt('cred-preview', `=========================================\nHotspotLink Router Credentials\n=========================================\nRouter ID      : ${RID}\nAdmin Password : ${data.router.adminPass || 'N/A'}\n\nInstallation Script:\n${cmdText}\n=========================================`);
+        setTxt('cred-preview', `=========================================\nRouter Installation Credentials\n=========================================\nRouter ID      : ${RID}\nAdmin Password : ${data.router.adminPass || 'N/A'}\n\nInstallation Script:\n${cmdText}\n=========================================`);
         setTxt('lr-live-badge', data.router.online ? '● ONLINE' : '⏳ Waiting for router...');
         $('portal-preview-link').href = `/p/${RID}`;
 
@@ -637,7 +636,8 @@
           $('th-trial').checked = !!data.theme.enableTrial;
           setValOnce('pay-bkash', data.payment.bkash); setValOnce('pay-nagad', data.payment.nagad); setValOnce('pay-rocket', data.payment.rocket);
           setValOnce('pay-wa', data.payment.whatsapp); setValOnce('pay-phone', data.payment.supportPhone);
-          setValOnce('tg-chat', data.telegram.chatId); setValOnce('acc-name', data.user.name); setValOnce('acc-email', data.user.email); setValOnce('set-gw', data.settings.gatewayName);
+          setValOnce('tg-token', data.telegram.botToken); setValOnce('tg-chat', data.telegram.chatId);
+          setValOnce('acc-name', data.user.name); setValOnce('acc-email', data.user.email); setValOnce('set-gw', data.settings.gatewayName);
           formsPopulated = true;
         }
 
@@ -657,13 +657,13 @@
           <div class="flex justify-between items-center mb-2">
             <div><div class="font-bold text-sm">${d.name}</div><div class="text-[11px] font-mono text-slate-400">${d.mac}</div></div>
             <div class="flex gap-1.5 items-center">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d.online?'bg-emerald-50 text-emerald-600':'bg-slate-100 text-slate-400'}">${d.online?'Online':'Offline'}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d.online?'bg-teal-50 text-teal-600':'bg-slate-100 text-slate-400'}">${d.online?'Online':'Offline'}</span>
               <button onclick="deviceAction('${d.mac}','trust')" class="px-2 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-bold">✓</button>
               <button onclick="deviceAction('${d.mac}','kick')" class="px-2 py-1 bg-rose-50 text-rose-600 rounded-lg text-xs font-bold">✕</button>
             </div>
           </div>
-          <div class="grid grid-cols-3 bg-[#F8F8F6] rounded-xl py-2 text-center text-xs font-bold"><div class="text-emerald-600">↓ ${d.downKbps}K</div><div class="text-sky-600">↑ ${d.upKbps}K</div><div class="text-slate-500">${d.ip}</div></div>
-        </div>`).join('') : `<div class="bg-white rounded-[28px] p-8 text-center text-xs text-slate-400 soft-card">No Connected Devices</div>`;
+          <div class="grid grid-cols-3 bg-slate-50 rounded-xl py-2 text-center text-xs font-bold"><div class="text-teal-600">↓ ${d.downKbps}K</div><div class="text-indigo-600">↑ ${d.upKbps}K</div><div class="text-slate-500">${d.ip}</div></div>
+        </div>`).join('') : `<div class="bg-white rounded-[26px] p-8 text-center text-xs text-slate-400 soft-card">No Connected Devices</div>`;
     }
 
     function renderVouchers() {
@@ -672,8 +672,8 @@
       const list = cachedVouchers.filter(v => (vFilter==='all'||v.status===vFilter) && (vf==='all'||(v.validityLabel||'').includes(vf)) && (!q||v.code.includes(q)));
       $('vouchers-list').innerHTML = list.length ? list.map(v => `
         <div onclick="copyText('${v.code}')" class="py-3 flex justify-between items-center cursor-pointer active:bg-slate-50">
-          <div><div class="font-mono font-extrabold text-sm">${v.code} ❐</div><div class="text-[10px] text-slate-400">Tap to copy • <b class="${v.status==='unused'?'text-emerald-600':'text-orange-500'}">${v.status.toUpperCase()}</b></div></div>
-          <div class="text-right"><span class="bg-slate-100 text-[10px] font-bold px-2 py-0.5 rounded">${v.speedLimit}</span> <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded">৳${v.price}</span> <button onclick="event.stopPropagation();delVoucher('${v.code}')" class="text-rose-400 font-bold text-xs ml-1">✕</button><div class="text-[10px] text-slate-400 mt-0.5">${v.validityLabel}</div></div>
+          <div><div class="font-mono font-extrabold text-sm">${v.code} ❐</div><div class="text-[10px] text-slate-400">Tap to copy • <b class="${v.status==='unused'?'text-teal-600':'text-amber-600'}">${v.status.toUpperCase()}</b></div></div>
+          <div class="text-right"><span class="bg-slate-100 text-[10px] font-bold px-2 py-0.5 rounded">${v.speedLimit}</span> <span class="bg-cyan-50 text-cyan-700 text-[10px] font-bold px-2 py-0.5 rounded">৳${v.price}</span> <button onclick="event.stopPropagation();delVoucher('${v.code}')" class="text-rose-400 font-bold text-xs ml-1">✕</button><div class="text-[10px] text-slate-400 mt-0.5">${v.validityLabel}</div></div>
         </div>`).join('') : '<div class="py-6 text-center text-xs text-slate-400">এখনো কোনো ভাউচার নেই</div>';
     }
 
@@ -723,7 +723,7 @@
     async function downloadCredentials() {
       const res = await api('/api/credentials/' + encodeURIComponent(RID));
       const blob = await res.blob(); const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = `hotspotlink-credentials-${RID}.txt`; a.click();
+      a.href = URL.createObjectURL(blob); a.download = `router-credentials-${RID}.txt`; a.click();
     }
 
     async function addPackage() {
@@ -732,30 +732,20 @@
       $('pkg-name').value = ''; $('pkg-bn').value = ''; showToast('Package Added!'); fetchDashboard();
     }
     function openEditPkgModal(id, oldPrice) {
-      $('im-title').innerText = 'প্যাকেজের নতুন দাম (৳)';
-      $('im-val').value = oldPrice;
-      modalActionCb = async (val) => {
-        await api('/api/packages/' + id, { method: 'PUT', body: JSON.stringify({ price: val }) });
-        showToast('Updated!'); fetchDashboard();
-      };
+      $('im-title').innerText = 'প্যাকেজের নতুন দাম (৳)'; $('im-val').value = oldPrice;
+      modalActionCb = async (val) => { await api('/api/packages/' + id, { method: 'PUT', body: JSON.stringify({ price: val }) }); showToast('Updated!'); fetchDashboard(); };
       $('input-modal').style.display = 'flex';
     }
     async function delPackage(id) { await api('/api/packages/' + id, { method: 'DELETE' }); fetchDashboard(); }
 
     function openWalletModal(type) {
-      $('im-title').innerText = type === 'deposit' ? 'কত টাকা Deposit করবেন?' : 'কত টাকা Withdraw করবেন?';
-      $('im-val').value = '';
-      modalActionCb = async (val) => {
-        const r = await api('/api/wallet/action', { method: 'POST', body: JSON.stringify({ type, amount: val }) });
-        if (!r.ok) return showToast((await r.json()).error);
-        showToast('Done!'); fetchDashboard();
-      };
+      $('im-title').innerText = type === 'deposit' ? 'কত টাকা Deposit করবেন?' : 'কত টাকা Withdraw করবেন?'; $('im-val').value = '';
+      modalActionCb = async (val) => { const r = await api('/api/wallet/action', { method: 'POST', body: JSON.stringify({ type, amount: val }) }); if (!r.ok) return showToast((await r.json()).error); showToast('Done!'); fetchDashboard(); };
       $('input-modal').style.display = 'flex';
     }
     async function submitInputModal() {
       const val = $('im-val').value; if (!val || Number(val) <= 0) return showToast('সঠিক সংখ্যা লিখুন');
-      $('input-modal').style.display = 'none';
-      if (modalActionCb) await modalActionCb(val);
+      $('input-modal').style.display = 'none'; if (modalActionCb) await modalActionCb(val);
     }
 
     async function reqAction(id, action) { await api(`/api/requests/${id}/action`, { method: 'POST', body: JSON.stringify({ action }) }); showToast('Updated!'); fetchDashboard(); }
@@ -774,9 +764,15 @@
 
     async function saveTheme() {
       await api('/api/theme', { method: 'POST', body: JSON.stringify({ brandName: $('th-brand').value, heroTitle: $('th-htitle').value, promoTitle: $('th-ptitle').value, showVoucherBox: $('th-vbox').checked, showPackages: $('th-pkgs').checked, showChat: $('th-chat').checked, enableTrial: $('th-trial').checked }) });
-      showToast('পোর্টাল থিম সেভ হয়েছে!');
+      showToast('পোর্টাল থিম সেভ হয়েছে!'); fetchDashboard();
     }
-    async function saveTelegram(test) { await api('/api/telegram', { method: 'POST', body: JSON.stringify({ botToken: $('tg-token').value, chatId: $('tg-chat').value, test }) }); showToast(test ? 'Test Alert Sent!' : 'Saved!'); }
+    async function saveTelegram(test) {
+      const r = await api('/api/telegram', { method: 'POST', body: JSON.stringify({ botToken: $('tg-token').value, chatId: $('tg-chat').value, test }) });
+      if (!r.ok) return showToast('Save failed!');
+      if ($('tg-token').value && !$('tg-token').value.includes('•')) $('tg-token').value = '••••••';
+      $('tg-saved-badge').classList.remove('hidden');
+      showToast(test ? 'Test Alert Sent! Telegram চেক করুন' : 'Telegram Saved!');
+    }
     async function savePayment() { await api('/api/payment', { method: 'POST', body: JSON.stringify({ bkash: $('pay-bkash').value, nagad: $('pay-nagad').value, rocket: $('pay-rocket').value, whatsapp: $('pay-wa').value, supportPhone: $('pay-phone').value }) }); showToast('Payment & Contact Saved!'); }
     async function saveAccount() { await api('/api/account', { method: 'POST', body: JSON.stringify({ name: $('acc-name').value, email: $('acc-email').value, newPassword: $('acc-pass').value }) }); showToast('Profile Updated!'); }
     async function saveSettings() { await api('/api/settings', { method: 'POST', body: JSON.stringify({ gatewayName: $('set-gw').value }) }); showToast('Settings Saved!'); }
@@ -787,7 +783,7 @@
       $('admin-users-list').innerHTML = d.users.map(u => `
         <div class="bg-white rounded-2xl p-4 soft-card flex justify-between items-center">
           <div><div class="font-bold text-sm">${u.name} (@${u.username})</div><div class="text-[11px] text-slate-400">Routers: ${u.routers.join(', ')} • Rev: ৳${u.earnings}</div></div>
-          ${u.isAdmin ? '<span class="text-xs font-bold text-amber-600">OWNER</span>' : `<button onclick="toggleBuyer('${u.uid}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.active?'bg-emerald-50 text-emerald-600':'bg-rose-50 text-rose-600'}">${u.active?'Active':'Suspended'}</button>`}
+          ${u.isAdmin ? '<span class="text-xs font-bold text-teal-600">OWNER</span>' : `<button onclick="toggleBuyer('${u.uid}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.active?'bg-teal-50 text-teal-700':'bg-rose-50 text-rose-600'}">${u.active?'Active':'Suspended'}</button>`}
         </div>`).join('');
     }
     async function toggleBuyer(uid) { await api(`/api/admin/users/${uid}/toggle`, { method: 'POST' }); loadAdminUsers(); }
