@@ -3,11 +3,13 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const https = require('https');
+const { MongoClient } = require('mongodb');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const AUTH_SECRET = process.env.AUTH_SECRET || 'hotspot_commercial_secret_2026';
 const FAS_KEY = process.env.FAS_KEY || 'my_secret_fas_key_123';
+const MONGO_URI = process.env.MONGO_URI || '';
 
 const DATA_DIR = path.join(__dirname, 'data');
 const TENANTS_DIR = path.join(DATA_DIR, 'tenants');
@@ -18,7 +20,10 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// বাংলাদেশ সময় (Asia/Dhaka)
+let storeCol = null;
+let indexCache = null;
+const tenantCache = {};
+
 function bdTime() {
   return new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit' });
 }
@@ -65,7 +70,7 @@ function createRouterObj(rid, adminPass = 'N/A') {
     id: rid, name: `Router ${rid}`, adminPass,
     secret: crypto.randomBytes(12).toString('hex'),
     online: false, lastSeen: 0, uptime: '0h 0m', cpu: 0, ramMb: 0, health: 0,
-    totalDownKb: 0, totalUpKb: 0, agentVersion: 'v2.4.0',
+    totalDownKb: 0, totalUpKb: 0, agentVersion: 'v3.0.0',
     devices: {}, pendingCommands: []
   };
 }
@@ -95,35 +100,73 @@ function createDefaultTenant(uid, firstRid, brandName = 'ShopnoWiFi') {
   };
 }
 
+async function initStorage() {
+  if (MONGO_URI) {
+    try {
+      const client = new MongoClient(MONGO_URI);
+      await client.connect();
+      storeCol = client.db('hotspotlink').collection('store');
+      const docs = await storeCol.find({}).toArray();
+      docs.forEach(doc => {
+        const id = doc._id;
+        const clean = { ...doc };
+        delete clean._id;
+        if (id === 'index') indexCache = clean;
+        else tenantCache[id] = clean;
+      });
+      console.log('Connected to Permanent MongoDB Atlas!');
+    } catch (e) {
+      console.error('MongoDB connection failed, falling back to local files:', e.message);
+    }
+  }
+  loadIndex();
+}
+
 function saveTenant(uid, data) {
-  fs.writeFileSync(path.join(TENANTS_DIR, `${uid}.json`), JSON.stringify(data, null, 2));
+  tenantCache[uid] = data;
+  if (storeCol) {
+    storeCol.replaceOne({ _id: uid }, { _id: uid, ...data }, { upsert: true }).catch(() => {});
+  } else {
+    fs.writeFileSync(path.join(TENANTS_DIR, `${uid}.json`), JSON.stringify(data, null, 2));
+  }
 }
 function loadTenant(uid) {
+  if (tenantCache[uid]) {
+    if (!tenantCache[uid].trialSessions) tenantCache[uid].trialSessions = [];
+    return tenantCache[uid];
+  }
   const file = path.join(TENANTS_DIR, `${uid}.json`);
   if (!fs.existsSync(file)) return null;
   const d = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!d.trialSessions) d.trialSessions = [];
+  tenantCache[uid] = d;
   return d;
 }
 function loadIndex() {
-  if (!fs.existsSync(INDEX_FILE)) {
-    const uid = 'u_shohel';
-    const idx = {
-      users: {
-        shohel: { uid, username: 'shohel', name: 'Shohel (Owner)', email: 'admin@hotspotlink.com', passHash: hashPassword('123456'), isAdmin: true, active: true, createdAt: bdDate() }
-      },
-      routerMap: { shohel: uid }
-    };
-    fs.writeFileSync(INDEX_FILE, JSON.stringify(idx, null, 2));
-    saveTenant(uid, createDefaultTenant(uid, 'shohel', 'ShopnoWiFi'));
+  if (indexCache) return indexCache;
+  if (!storeCol && fs.existsSync(INDEX_FILE)) {
+    indexCache = JSON.parse(fs.readFileSync(INDEX_FILE, 'utf8'));
+    return indexCache;
   }
-  return JSON.parse(fs.readFileSync(INDEX_FILE, 'utf8'));
+  const uid = 'u_shohel';
+  indexCache = {
+    users: {
+      shohel: { uid, username: 'shohel', name: 'Shohel (Owner)', email: 'admin@hotspotlink.com', passHash: hashPassword('123456'), isAdmin: true, active: true, createdAt: bdDate() }
+    },
+    routerMap: { shohel: uid }
+  };
+  saveIndex(indexCache);
+  saveTenant(uid, createDefaultTenant(uid, 'shohel', 'ShopnoWiFi'));
+  return indexCache;
 }
 function saveIndex(idx) {
-  fs.writeFileSync(INDEX_FILE, JSON.stringify(idx, null, 2));
+  indexCache = idx;
+  if (storeCol) {
+    storeCol.replaceOne({ _id: 'index' }, { _id: 'index', ...idx }, { upsert: true }).catch(() => {});
+  } else {
+    fs.writeFileSync(INDEX_FILE, JSON.stringify(idx, null, 2));
+  }
 }
-
-loadIndex();
 
 function sendTelegram(tg, text) {
   if (!tg || !tg.botToken || !tg.chatId) return;
@@ -150,7 +193,7 @@ function authRequired(req, res, next) {
   next();
 }
 
-app.get('/api/health', (req, res) => res.json({ ok: true, time: bdTime() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, db: storeCol ? 'MongoDB' : 'Local', time: bdTime() }));
 
 // Auth
 app.post('/api/auth/register', (req, res) => {
@@ -450,9 +493,7 @@ app.post('/api/portal/login', (req, res) => {
     if (!t.theme.enableTrial) return res.status(403).json({ error: 'ফ্রি ট্রায়াল বন্ধ আছে' });
     minutes = t.theme.trialMinutes || 5;
     t.submissions.unshift({ time: timeStr, mac, code: 'TRIAL', status: 'Active' });
-    if (mac !== 'demo-device') {
-      t.trialSessions.push({ mac, expiresAt: Date.now() + minutes * 60000 });
-    }
+    if (mac !== 'demo-device') t.trialSessions.push({ mac, expiresAt: Date.now() + minutes * 60000 });
     saveTenant(uid, t);
   } else {
     const v = t.vouchers.find(x => x.code.toUpperCase() === code.trim().toUpperCase());
@@ -530,17 +571,16 @@ app.post('/api/router/heartbeat', (req, res) => {
   r.lastSeen = now; r.online = true; r.cpu = Number(cpu) || 0; r.ramMb = Number(ramMb) || 0; r.uptime = uptime;
   r.health = Math.max(10, 100 - Math.round(r.cpu * 0.6));
 
-  // মেয়াদ শেষ হওয়া ভাউচার ও ফ্রি ট্রায়াল অটো ডিসকানেক্ট (KICK)
+  let changed = false;
   t.vouchers.forEach(v => {
     if (v.status === 'active' && v.expiresAt && now > v.expiresAt) {
-      v.status = 'used';
-      if (v.usedByMac && v.usedByMac !== 'demo-device') {
-        r.pendingCommands.push(`KICK ${v.usedByMac}`);
-      }
+      v.status = 'used'; changed = true;
+      if (v.usedByMac && v.usedByMac !== 'demo-device') r.pendingCommands.push(`KICK ${v.usedByMac}`);
     }
   });
   t.trialSessions = (t.trialSessions || []).filter(ts => {
     if (now > ts.expiresAt) {
+      changed = true;
       if (ts.mac && ts.mac !== 'demo-device') r.pendingCommands.push(`KICK ${ts.mac}`);
       return false;
     }
@@ -570,7 +610,11 @@ app.post('/api/router/heartbeat', (req, res) => {
   });
   r.totalDownKb += downSum; r.totalUpKb += upSum;
   const cmds = r.pendingCommands.splice(0);
-  saveTenant(uid, t);
+
+  if (changed || downSum > 0 || upSum > 0 || cmds.length > 0 || (now - (r._lastDbSync || 0) > 60000)) {
+    r._lastDbSync = now;
+    saveTenant(uid, t);
+  }
   res.type('text/plain').send(cmds.join('\n'));
 });
 
@@ -601,31 +645,12 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
   BODY=$(dd bs=1 count="\${CONTENT_LENGTH:-0}" 2>/dev/null)
 fi
 case "$API" in
-  config)
-    printf "Content-Type: application/json\\r\\n\\r\\n"
-    curl -sk "$SERVER/api/portal/config?rid=$RID"
-    ;;
-  login)
-    printf "Content-Type: application/json\\r\\n\\r\\n"
-    curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/login"
-    ;;
-  request)
-    printf "Content-Type: application/json\\r\\n\\r\\n"
-    curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/request"
-    ;;
-  request-status)
-    REQID=$(echo "$QUERY_STRING" | sed -n 's/.*id=\\([^&]*\\).*/\\1/p')
-    printf "Content-Type: application/json\\r\\n\\r\\n"
-    curl -sk "$SERVER/api/portal/request-status?rid=$RID&id=$REQID"
-    ;;
-  chat)
-    printf "Content-Type: application/json\\r\\n\\r\\n"
-    curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/chat"
-    ;;
-  *)
-    printf "Content-Type: text/html; charset=utf-8\\r\\n\\r\\n"
-    curl -sk "$SERVER/p/$RID"
-    ;;
+  config) printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk "$SERVER/api/portal/config?rid=$RID" ;;
+  login) printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/login" ;;
+  request) printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/request" ;;
+  request-status) REQID=$(echo "$QUERY_STRING" | sed -n 's/.*id=\\([^&]*\\).*/\\1/p'); printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk "$SERVER/api/portal/request-status?rid=$RID&id=$REQID" ;;
+  chat) printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/chat" ;;
+  *) printf "Content-Type: text/html; charset=utf-8\\r\\n\\r\\n"; curl -sk "$SERVER/p/$RID" ;;
 esac
 CGI
 chmod +x /www_hotspot/cgi-bin/portal
@@ -688,4 +713,6 @@ echo "=== HotspotLink Ready! Check your Dashboard. ==="
 `);
 });
 
-app.listen(PORT, () => console.log(`HotspotLink SaaS running on port ${PORT}`));
+initStorage().then(() => {
+  app.listen(PORT, () => console.log(`HotspotLink SaaS running on port ${PORT}`));
+});
