@@ -16,7 +16,7 @@ const TENANTS_DIR = path.join(DATA_DIR, 'tenants');
 const INDEX_FILE = path.join(DATA_DIR, 'index.json');
 
 fs.mkdirSync(TENANTS_DIR, { recursive: true });
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -56,23 +56,24 @@ function createRouterObj(rid, adminPass = 'N/A') {
   return {
     id: rid, name: `Router ${rid}`, adminPass, secret: crypto.randomBytes(12).toString('hex'),
     online: false, lastSeen: 0, uptime: '0h 0m', cpu: 0, ramMb: 0, health: 0,
-    totalDownKb: 0, totalUpKb: 0, agentVersion: 'v3.1.0', devices: {}, pendingCommands: []
+    ssid24: 'Hotspot_2.4G', ssid5: 'Hotspot_5G', antiTether: false, rebootSchedule: 'off',
+    totalDownKb: 0, totalUpKb: 0, agentVersion: 'v3.2.0', devices: {}, pendingCommands: []
   };
 }
 
-function createDefaultTenant(uid, firstRid, brandName = 'ShopnoWiFi') {
+function createDefaultTenant(uid, firstRid, brandName = 'AmarHotspot') {
   return {
     uid, earnings: 0,
     wallet: { balance: 0, paystationEarning: 0, totalDeposit: 0, totalWithdrawn: 0, pendingPayout: 0, transactions: [] },
     theme: { brandName, heroTitle: 'বিকাশ পেমেন্ট করলেই হবে অটো প্যাকেজ এক্টিভ', promoTitle: 'SUPERFAST WI-FI ZONE', enableTrial: true, trialMinutes: 5, showVoucherBox: true, showPackages: true, showChat: true },
     payment: { bkash: '01700-000000', nagad: '01800-000000', rocket: '01900-000000', whatsapp: '8801700000000', supportPhone: '01700-000000' },
     telegram: { botToken: '', chatId: '', notifyLogin: true, notifyRequest: true },
-    settings: { gatewayName: brandName },
+    settings: { gatewayName: brandName, currency: '৳' },
     packages: [
       { id: 1, name: '5 Minutes', labelBn: '৫ মিনিট আনলিমিটেড', speed: 'Unlimited', price: 5, minutes: 5 },
-      { id: 2, name: '1 Day Package', labelBn: '২৪ ঘণ্টা আনলিমিটেড', speed: 'Unlimited', price: 15, minutes: 1440 },
-      { id: 3, name: '7 Days Package', labelBn: '৭ দিন আনলিমিটেড', speed: 'Unlimited', price: 50, minutes: 10080 },
-      { id: 4, name: '30 Days Package', labelBn: '৩০ দিন আনলিমিটেড', speed: 'Unlimited', price: 150, minutes: 43200 }
+      { id: 2, name: '1 Day Package', labelBn: '২৪ ঘণ্টা আনলিমিটেড', speed: '5', price: 15, minutes: 1440 },
+      { id: 3, name: '7 Days Package', labelBn: '৭ দিন আনলিমিটেড', speed: '10', price: 50, minutes: 10080 },
+      { id: 4, name: '30 Days Package', labelBn: '৩০ দিন আনলিমিটেড', speed: '15', price: 150, minutes: 43200 }
     ],
     routers: { [firstRid]: createRouterObj(firstRid) },
     vouchers: [], trialSessions: [], whitelist: [], requests: [], chat: [], adminMessages: [], submissions: []
@@ -119,7 +120,7 @@ function loadIndex() {
   if (!storeCol && fs.existsSync(INDEX_FILE)) { indexCache = JSON.parse(fs.readFileSync(INDEX_FILE, 'utf8')); return indexCache; }
   const uid = 'u_shohel';
   indexCache = { users: { shohel: { uid, username: 'shohel', name: 'Shohel (Owner)', email: 'admin@hotspotlink.com', passHash: hashPassword('123456'), isAdmin: true, active: true, createdAt: bdDate() } }, routerMap: { shohel: uid } };
-  saveIndex(indexCache); saveTenant(uid, createDefaultTenant(uid, 'shohel', 'ShopnoWiFi'));
+  saveIndex(indexCache); saveTenant(uid, createDefaultTenant(uid, 'shohel', 'AmarHotspot'));
   return indexCache;
 }
 function saveIndex(idx) {
@@ -162,7 +163,7 @@ app.post('/api/auth/register', (req, res) => {
   const uid = 'u_' + crypto.randomBytes(6).toString('hex');
   idx.users[username] = { uid, username, name, email: '', passHash: hashPassword(password), isAdmin: false, active: true, createdAt: bdDate() };
   idx.routerMap[rid] = uid; saveIndex(idx);
-  saveTenant(uid, createDefaultTenant(uid, rid, name + ' Wi-Fi'));
+  saveTenant(uid, createDefaultTenant(uid, rid, name));
   res.json({ ok: true, token: signToken(uid), rid });
 });
 
@@ -176,82 +177,54 @@ app.post('/api/auth/login', (req, res) => {
   res.json({ ok: true, token: signToken(user.uid), rid: Object.keys(tenant.routers)[0] });
 });
 
-// Super Admin: List, Suspend/Active, Permanent Delete, Direct Message
+// Super Admin Routes
 app.get('/api/admin/users', authRequired, (req, res) => {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
   const idx = loadIndex();
   res.json({
     users: Object.values(idx.users).map(u => {
       const t = loadTenant(u.uid);
-      const msgs = t ? (t.adminMessages || []) : [];
-      return {
-        uid: u.uid, username: u.username, name: u.name, isAdmin: !!u.isAdmin, active: u.active !== false,
-        routers: t ? Object.keys(t.routers) : [], earnings: t ? t.earnings : 0,
-        unreadFromBuyer: !!(t && t.unreadBuyerMsg), msgCount: msgs.length
-      };
+      return { uid: u.uid, username: u.username, name: u.name, isAdmin: !!u.isAdmin, active: u.active !== false, routers: t ? Object.keys(t.routers) : [], earnings: t ? t.earnings : 0, unreadFromBuyer: !!(t && t.unreadBuyerMsg) };
     })
   });
 });
-
 app.post('/api/admin/users/:uid/toggle', authRequired, (req, res) => {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
-  const idx = loadIndex();
-  const u = Object.values(idx.users).find(x => x.uid === req.params.uid);
+  const idx = loadIndex(); const u = Object.values(idx.users).find(x => x.uid === req.params.uid);
   if (!u || u.isAdmin) return res.status(400).json({ error: 'Cannot modify admin' });
-  u.active = !(u.active !== false); saveIndex(idx);
-  res.json({ ok: true, active: u.active });
+  u.active = !(u.active !== false); saveIndex(idx); res.json({ ok: true, active: u.active });
 });
-
 app.delete('/api/admin/users/:uid', authRequired, async (req, res) => {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
-  const idx = loadIndex();
-  const entry = Object.entries(idx.users).find(([, u]) => u.uid === req.params.uid);
+  const idx = loadIndex(); const entry = Object.entries(idx.users).find(([, u]) => u.uid === req.params.uid);
   if (!entry) return res.status(404).json({ error: 'User not found' });
-  const [uname, u] = entry;
-  if (u.isAdmin) return res.status(400).json({ error: 'Cannot delete owner' });
-
+  const [uname, u] = entry; if (u.isAdmin) return res.status(400).json({ error: 'Cannot delete owner' });
   Object.keys(idx.routerMap).forEach(rid => { if (idx.routerMap[rid] === u.uid) delete idx.routerMap[rid]; });
-  delete idx.users[uname];
-  saveIndex(idx);
-
-  delete tenantCache[u.uid];
+  delete idx.users[uname]; saveIndex(idx); delete tenantCache[u.uid];
   if (storeCol) { try { await storeCol.deleteOne({ _id: u.uid }); } catch {} }
-  const tFile = path.join(TENANTS_DIR, `${u.uid}.json`);
-  if (fs.existsSync(tFile)) { try { fs.unlinkSync(tFile); } catch {} }
+  const tFile = path.join(TENANTS_DIR, `${u.uid}.json`); if (fs.existsSync(tFile)) { try { fs.unlinkSync(tFile); } catch {} }
   res.json({ ok: true });
 });
-
 app.get('/api/admin/users/:uid/messages', authRequired, (req, res) => {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
-  const t = loadTenant(req.params.uid);
-  if (!t) return res.status(404).json({ error: 'Not found' });
-  t.unreadBuyerMsg = false; saveTenant(req.params.uid, t);
-  res.json({ messages: t.adminMessages || [] });
+  const t = loadTenant(req.params.uid); if (!t) return res.status(404).json({ error: 'Not found' });
+  t.unreadBuyerMsg = false; saveTenant(req.params.uid, t); res.json({ messages: t.adminMessages || [] });
 });
-
 app.post('/api/admin/users/:uid/messages', authRequired, (req, res) => {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
-  const t = loadTenant(req.params.uid);
-  const text = (req.body.text || '').trim();
+  const t = loadTenant(req.params.uid); const text = (req.body.text || '').trim();
   if (!t || !text) return res.status(400).json({ error: 'Invalid' });
   t.adminMessages.push({ id: Date.now(), sender: 'Owner', text, time: bdTime() });
-  t.adminMessages = t.adminMessages.slice(-40);
-  t.unreadOwnerMsg = true;
-  saveTenant(req.params.uid, t);
+  t.adminMessages = t.adminMessages.slice(-40); t.unreadOwnerMsg = true; saveTenant(req.params.uid, t);
   res.json({ ok: true, messages: t.adminMessages });
 });
-
 app.post('/api/owner-chat', authRequired, (req, res) => {
   if (req.body.markRead) { req.tenant.unreadOwnerMsg = false; saveTenant(req.uid, req.tenant); return res.json({ ok: true }); }
-  const text = (req.body.text || '').trim();
-  if (!text) return res.status(400).json({ error: 'Empty' });
+  const text = (req.body.text || '').trim(); if (!text) return res.status(400).json({ error: 'Empty' });
   req.tenant.adminMessages.push({ id: Date.now(), sender: 'Buyer', text, time: bdTime() });
-  req.tenant.adminMessages = req.tenant.adminMessages.slice(-40);
-  req.tenant.unreadBuyerMsg = true;
-  req.tenant.unreadOwnerMsg = false;
+  req.tenant.adminMessages = req.tenant.adminMessages.slice(-40); req.tenant.unreadBuyerMsg = true; req.tenant.unreadOwnerMsg = false;
   saveTenant(req.uid, req.tenant);
-  const ownerT = loadTenant('u_shohel');
-  if (ownerT && ownerT.telegram) sendTelegram(ownerT.telegram, `📩 Buyer Message (@${req.user.username}):\n${text}`);
+  const ownerT = loadTenant('u_shohel'); if (ownerT && ownerT.telegram) sendTelegram(ownerT.telegram, `📩 Buyer Message (@${req.user.username}):\n${text}`);
   res.json({ ok: true, messages: req.tenant.adminMessages });
 });
 
@@ -266,11 +239,12 @@ app.get('/api/dashboard', authRequired, (req, res) => {
     routerIds: rids, earnings: t.earnings || 0, wallet: t.wallet, theme: t.theme, payment: t.payment,
     telegram: { botToken: t.telegram.botToken ? '••••••' : '', chatId: t.telegram.chatId },
     settings: t.settings, packages: t.packages, whitelist: t.whitelist, requests: t.requests, chat: t.chat,
-    adminMessages: t.adminMessages || [], unreadOwnerMsg: !!t.unreadOwnerMsg,
-    submissions: t.submissions.slice(0, 15),
+    adminMessages: t.adminMessages || [], unreadOwnerMsg: !!t.unreadOwnerMsg, submissions: t.submissions.slice(0, 15),
     router: {
       id: r.id, name: r.name, adminPass: r.adminPass, online: isOnline, uptime: r.uptime,
       cpu: r.cpu, ramMb: r.ramMb, health: isOnline ? (r.health || 95) : 0,
+      ssid24: r.ssid24 || 'Hotspot_2.4G', ssid5: r.ssid5 || 'Hotspot_5G',
+      antiTether: !!r.antiTether, rebootSchedule: r.rebootSchedule || 'off',
       totalDownGb: ((r.totalDownKb || 0) / (1024 * 1024)).toFixed(2),
       totalUpGb: ((r.totalUpKb || 0) / (1024 * 1024)).toFixed(2), agentVersion: r.agentVersion
     },
@@ -284,6 +258,46 @@ app.get('/api/dashboard', authRequired, (req, res) => {
   });
 });
 
+// Router Config & Hardware Settings (SSID, Anti-Tethering TTL=1, Auto Reboot, Backup/Restore)
+app.post('/api/settings/wifi', authRequired, (req, res) => {
+  const { rid, ssid24, ssid5 } = req.body;
+  const r = req.tenant.routers[rid]; if (!r) return res.status(404).json({ error: 'Router not found' });
+  if (ssid24 && ssid24.trim()) { r.ssid24 = ssid24.trim(); r.pendingCommands.push(`SET_SSID_24 ${r.ssid24}`); }
+  if (ssid5 && ssid5.trim()) { r.ssid5 = ssid5.trim(); r.pendingCommands.push(`SET_SSID_5G ${r.ssid5}`); }
+  saveTenant(req.uid, req.tenant); res.json({ ok: true });
+});
+app.post('/api/settings/tether', authRequired, (req, res) => {
+  const { rid, antiTether } = req.body;
+  const r = req.tenant.routers[rid]; if (!r) return res.status(404).json({ error: 'Router not found' });
+  r.antiTether = !!antiTether;
+  r.pendingCommands.push(`ANTI_TETHER ${r.antiTether ? 'ON' : 'OFF'}`);
+  saveTenant(req.uid, req.tenant); res.json({ ok: true });
+});
+app.post('/api/settings/reboot-schedule', authRequired, (req, res) => {
+  const { rid, schedule } = req.body;
+  const r = req.tenant.routers[rid]; if (!r) return res.status(404).json({ error: 'Router not found' });
+  r.rebootSchedule = schedule || 'off';
+  r.pendingCommands.push(`REBOOT_CRON ${r.rebootSchedule}`);
+  saveTenant(req.uid, req.tenant); res.json({ ok: true });
+});
+app.get('/api/backup', authRequired, (req, res) => {
+  const backup = { exportedAt: new Date().toISOString(), earnings: req.tenant.earnings, wallet: req.tenant.wallet, theme: req.tenant.theme, payment: req.tenant.payment, packages: req.tenant.packages, vouchers: req.tenant.vouchers, whitelist: req.tenant.whitelist };
+  res.setHeader('Content-Disposition', `attachment; filename="hotspot-backup-${req.user.username}.json"`);
+  res.type('application/json').send(JSON.stringify(backup, null, 2));
+});
+app.post('/api/restore', authRequired, (req, res) => {
+  const d = req.body;
+  if (!d || !Array.isArray(d.vouchers)) return res.status(400).json({ error: 'Invalid backup file' });
+  if (d.earnings !== undefined) req.tenant.earnings = Number(d.earnings) || 0;
+  if (d.wallet) req.tenant.wallet = d.wallet;
+  if (d.theme) req.tenant.theme = d.theme;
+  if (d.payment) req.tenant.payment = d.payment;
+  if (Array.isArray(d.packages)) req.tenant.packages = d.packages;
+  req.tenant.vouchers = d.vouchers;
+  if (Array.isArray(d.whitelist)) req.tenant.whitelist = d.whitelist;
+  saveTenant(req.uid, req.tenant); res.json({ ok: true });
+});
+
 app.post('/api/routers', authRequired, (req, res) => {
   const rid = (req.body.rid || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
   const adminPass = (req.body.adminPass || 'N/A').trim() || 'N/A';
@@ -293,10 +307,8 @@ app.post('/api/routers', authRequired, (req, res) => {
   idx.routerMap[rid] = req.uid; req.tenant.routers[rid] = createRouterObj(rid, adminPass);
   saveIndex(idx); saveTenant(req.uid, req.tenant); res.json({ ok: true, rid });
 });
-
 app.get('/api/credentials/:rid', authRequired, (req, res) => {
-  const r = req.tenant.routers[req.params.rid];
-  if (!r) return res.status(404).send('Not found');
+  const r = req.tenant.routers[req.params.rid]; if (!r) return res.status(404).send('Not found');
   const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0];
   const txt = `=========================================\nRouter Installation Credentials\n=========================================\nRouter ID      : ${r.id}\nAdmin Password : ${r.adminPass || 'N/A'}\n\nInstallation Script:\nwget -qO- "${proto}://${req.get('host')}/api/v1/install?rid=${r.id}" | sh\n=========================================\n`;
   res.setHeader('Content-Disposition', `attachment; filename="credentials-${r.id}.txt"`);
@@ -355,7 +367,7 @@ app.delete('/api/whitelist/:mac', authRequired, (req, res) => {
 });
 app.post('/api/remote/command', authRequired, (req, res) => {
   const r = req.tenant.routers[req.body.rid];
-  if (!r || !['RESTART_NDS', 'REBOOT', 'UPDATE_AGENT'].includes(req.body.command)) return res.status(400).json({ error: 'Invalid' });
+  if (!r || !['RESTART_NDS', 'REBOOT', 'UPDATE_AGENT', 'FACTORY_RESET'].includes(req.body.command)) return res.status(400).json({ error: 'Invalid' });
   r.pendingCommands.push(req.body.command); saveTenant(req.uid, req.tenant); res.json({ ok: true });
 });
 
@@ -365,7 +377,7 @@ app.post('/api/requests/:id/action', authRequired, (req, res) => {
   if (req.body.action === 'approve' && rItem.status === 'Pending') {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = '';
     for (let j = 0; j < 6; j++) code += chars[Math.floor(Math.random() * chars.length)];
-    req.tenant.vouchers.push({ code, price: rItem.price, minutes: rItem.minutes || 1440, speedLimit: 'Unlimited', validityLabel: rItem.pkgName, status: 'unused', createdAt: new Date().toISOString(), usedByMac: null, expiresAt: null });
+    req.tenant.vouchers.push({ code, price: rItem.price, minutes: rItem.minutes || 1440, speedLimit: rItem.speed || 'Unlimited', validityLabel: rItem.pkgName, status: 'unused', createdAt: new Date().toISOString(), usedByMac: null, expiresAt: null });
     rItem.status = 'Approved'; rItem.voucherCode = code; req.tenant.earnings += Number(rItem.price) || 0;
     req.tenant.wallet.paystationEarning += Number(rItem.price) || 0; req.tenant.wallet.balance += Number(rItem.price) || 0;
   } else if (req.body.action === 'reject') rItem.status = 'Rejected';
@@ -374,7 +386,6 @@ app.post('/api/requests/:id/action', authRequired, (req, res) => {
 
 app.post('/api/chat/reply', authRequired, (req, res) => { if (!req.body.text) return res.status(400).json({ error: 'Empty' }); req.tenant.chat.push({ id: Date.now(), sender: 'Admin', text: req.body.text, time: bdTime() }); req.tenant.chat = req.tenant.chat.slice(-40); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.delete('/api/chat', authRequired, (req, res) => { req.tenant.chat = []; saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
-
 app.post('/api/wallet/action', authRequired, (req, res) => {
   const amt = Number(req.body.amount) || 0; if (amt <= 0) return res.status(400).json({ error: 'সঠিক পরিমাণ দিন' });
   if (req.body.type === 'deposit') { req.tenant.wallet.balance += amt; req.tenant.wallet.totalDeposit += amt; }
@@ -397,7 +408,7 @@ app.post('/api/account', authRequired, (req, res) => {
   res.json({ ok: true });
 });
 
-// Portal Routes
+// Portal Routes (with Per-Voucher Speed Limit Kbps!)
 app.get(['/portal', '/p/:rid'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'portal.html')));
 app.get('/api/portal/config', (req, res) => {
   const rid = req.query.rid || 'shohel'; const idx = loadIndex(); const t = idx.routerMap[rid] ? loadTenant(idx.routerMap[rid]) : null;
@@ -410,7 +421,7 @@ app.post('/api/portal/login', (req, res) => {
   if (!t) return res.status(404).json({ error: 'Router not found' });
   let params = {};
   if (fas) { try { Buffer.from(fas, 'base64').toString('utf8').split(', ').forEach(p => { const i = p.indexOf('='); if (i > -1) params[p.slice(0, i).trim()] = p.slice(i + 1).trim(); }); } catch { return res.status(400).json({ error: 'Invalid FAS' }); } }
-  const mac = (params.clientmac || 'Demo-Device').toLowerCase(); const timeStr = bdTime(); let minutes = 1440;
+  const mac = (params.clientmac || 'Demo-Device').toLowerCase(); const timeStr = bdTime(); let minutes = 1440; let kbps = 0;
   if (trial) {
     if (!t.theme.enableTrial) return res.status(403).json({ error: 'ফ্রি ট্রায়াল বন্ধ আছে' });
     minutes = t.theme.trialMinutes || 5; t.submissions.unshift({ time: timeStr, mac, code: 'TRIAL', status: 'Active' });
@@ -419,22 +430,28 @@ app.post('/api/portal/login', (req, res) => {
   } else {
     const v = t.vouchers.find(x => x.code.toUpperCase() === code.trim().toUpperCase());
     if (!v || v.status !== 'unused') { t.submissions.unshift({ time: timeStr, mac, code: code.toUpperCase() || '-', status: 'Failed' }); saveTenant(uid, t); return res.status(400).json({ error: !v ? 'ভুল ভাউচার কোড!' : 'ভাউচারটি ইতিমধ্যে ব্যবহৃত!' }); }
-    minutes = v.minutes || 1440; v.status = 'active'; v.usedByMac = mac; v.expiresAt = Date.now() + minutes * 60000;
+    minutes = v.minutes || 1440;
+    const sp = parseFloat(v.speedLimit); kbps = (!isNaN(sp) && sp > 0) ? Math.round(sp * 1000) : 0;
+    v.status = 'active'; v.usedByMac = mac; v.expiresAt = Date.now() + minutes * 60000;
     t.earnings += Number(v.price) || 0; t.wallet.balance += Number(v.price) || 0;
     t.submissions.unshift({ time: timeStr, mac, code: v.code, status: 'Active' });
-    if (t.telegram.notifyLogin) sendTelegram(t.telegram, `Voucher Used [${rid}]: ${v.code} (৳${v.price}) | MAC: ${mac}`);
+    if (t.telegram.notifyLogin) sendTelegram(t.telegram, `Voucher Used [${rid}]: ${v.code} (৳${v.price}) | Speed: ${v.speedLimit}`);
     saveTenant(uid, t);
   }
   if (!params.hid || !params.gatewayaddress) return res.json({ ok: true, demo: true, message: 'সফল! ইন্টারনেট চালু হয়েছে (ডেমো মোড)।' });
   const tok = crypto.createHash('sha256').update(params.hid + FAS_KEY).digest('hex');
-  res.json({ ok: true, redirectUrl: `http://${params.gatewayaddress}/${params.authdir || 'opennds_auth'}/?tok=${tok}&redir=${encodeURIComponent(params.originurl || 'https://www.google.com')}` });
+  res.json({
+    ok: true, clientip: params.clientip || '', minutes, kbps,
+    originurl: params.originurl || 'https://www.google.com',
+    redirectUrl: `http://${params.gatewayaddress}/${params.authdir || 'opennds_auth'}/?tok=${tok}&redir=${encodeURIComponent(params.originurl || 'https://www.google.com')}`
+  });
 });
 app.post('/api/portal/request', (req, res) => {
   const { rid = 'shohel', phone, trxId, packageId } = req.body; const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null;
   if (!t) return res.status(404).json({ error: 'Not found' });
   const pkg = t.packages.find(p => String(p.id) === String(packageId)) || t.packages[0];
   if (!phone || !trxId || !pkg) return res.status(400).json({ error: 'নম্বর ও TrxID দিন' });
-  const reqItem = { id: Date.now(), phone, trxId: trxId.toUpperCase(), pkgName: pkg.name, price: pkg.price, minutes: pkg.minutes, status: 'Pending', voucherCode: null, time: bdTime() };
+  const reqItem = { id: Date.now(), phone, trxId: trxId.toUpperCase(), pkgName: pkg.name, price: pkg.price, minutes: pkg.minutes, speed: pkg.speed, status: 'Pending', voucherCode: null, time: bdTime() };
   t.requests.unshift(reqItem); if (t.telegram.notifyRequest) sendTelegram(t.telegram, `New Request [${rid}]: ${pkg.name} (৳${pkg.price}) | Ph: ${phone} | Trx: ${trxId}`);
   saveTenant(uid, t); res.json({ ok: true, requestId: reqItem.id });
 });
@@ -451,13 +468,16 @@ app.post('/api/portal/chat', (req, res) => {
   saveTenant(uid, t); res.json({ ok: true, chat: t.chat.slice(-20) });
 });
 
-// Router Heartbeat + Installer
+// Router Heartbeat + Installer (with SSID read, Speed Limit, TTL=1, Reboot Cron, Factory Reset)
 app.post('/api/router/heartbeat', (req, res) => {
-  const { rid, cpu = 0, ramMb = 0, uptime = '0m', leases = '', nds = {} } = req.body;
+  const { rid, cpu = 0, ramMb = 0, uptime = '0m', ssid24 = '', ssid5 = '', leases = '', nds = {} } = req.body;
   const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const r = t ? t.routers[rid] : null;
   if (!r || r.secret !== req.headers['x-router-secret']) return res.status(403).send('');
   const now = Date.now(); const dtSec = r.lastSeen ? Math.max((now - r.lastSeen) / 1000, 1) : 10;
-  r.lastSeen = now; r.online = true; r.cpu = Number(cpu) || 0; r.ramMb = Number(ramMb) || 0; r.uptime = uptime; r.health = Math.max(10, 100 - Math.round(r.cpu * 0.6));
+  r.lastSeen = now; r.online = true; r.cpu = Number(cpu) || 0; r.ramMb = Number(ramMb) || 0; r.uptime = uptime;
+  if (ssid24) r.ssid24 = ssid24; if (ssid5) r.ssid5 = ssid5;
+  r.health = Math.max(10, 100 - Math.round(r.cpu * 0.6));
+
   let changed = false;
   t.vouchers.forEach(v => { if (v.status === 'active' && v.expiresAt && now > v.expiresAt) { v.status = 'used'; changed = true; if (v.usedByMac && v.usedByMac !== 'demo-device') r.pendingCommands.push(`KICK ${v.usedByMac}`); } });
   t.trialSessions = (t.trialSessions || []).filter(ts => { if (now > ts.expiresAt) { changed = true; if (ts.mac && ts.mac !== 'demo-device') r.pendingCommands.push(`KICK ${ts.mac}`); return false; } return true; });
@@ -482,7 +502,7 @@ app.get('/api/v1/install', (req, res) => {
   if (!r) return res.status(404).send('echo "Error: Router ID not found."');
   const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; const serverUrl = `${proto}://${req.get('host')}`;
   res.type('text/plain').send(`#!/bin/sh
-echo "=== Installing HotspotLink Agent for Router: ${rid} ==="
+echo "=== Installing HotspotPro Agent for Router: ${rid} ==="
 opkg update && opkg install opennds curl uhttpd ca-bundle
 mkdir -p /www_hotspot/cgi-bin
 cat << 'CGI' > /www_hotspot/cgi-bin/portal
@@ -494,7 +514,21 @@ BODY=""
 if [ "$REQUEST_METHOD" = "POST" ]; then BODY=$(dd bs=1 count="\${CONTENT_LENGTH:-0}" 2>/dev/null); fi
 case "$API" in
   config) printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk "$SERVER/api/portal/config?rid=$RID" ;;
-  login) printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/login" ;;
+  login)
+    RESP=$(curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/login")
+    if echo "$RESP" | grep -q '"ok":true'; then
+      CIP=$(echo "$RESP" | sed -n 's/.*"clientip":"\\([^"]*\\)".*/\\1/p')
+      MINS=$(echo "$RESP" | sed -n 's/.*"minutes":\\([0-9]*\\).*/\\1/p')
+      KBPS=$(echo "$RESP" | sed -n 's/.*"kbps":\\([0-9]*\\).*/\\1/p')
+      ORIG=$(echo "$RESP" | sed -n 's/.*"originurl":"\\([^"]*\\)".*/\\1/p')
+      if [ -n "$CIP" ] && [ -n "$MINS" ]; then
+        if ndsctl auth "$CIP" "$MINS" "\${KBPS:-0}" "\${KBPS:-0}" >/dev/null 2>&1; then
+          RESP=$(echo "$RESP" | sed "s|\\"redirectUrl\\":\\"[^\\"]*\\"|\\"redirectUrl\\":\\"\${ORIG:-https://www.google.com}\\"|")
+        fi
+      fi
+    fi
+    printf "Content-Type: application/json\\r\\n\\r\\n%s" "$RESP"
+    ;;
   request) printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/request" ;;
   request-status) REQID=$(echo "$QUERY_STRING" | sed -n 's/.*id=\\([^&]*\\).*/\\1/p'); printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk "$SERVER/api/portal/request-status?rid=$RID&id=$REQID" ;;
   chat) printf "Content-Type: application/json\\r\\n\\r\\n"; curl -sk -X POST -H "Content-Type: application/json" -d "$BODY" "$SERVER/api/portal/chat" ;;
@@ -511,7 +545,7 @@ uci set uhttpd.hotspot.script_timeout='30'
 uci commit uhttpd && /etc/init.d/uhttpd restart
 uci set opennds.@opennds[0].enabled='1'
 uci set opennds.@opennds[0].login_option_enabled='0'
-uci set opennds.@opennds[0].gatewayname='${t.settings.gatewayName || 'HotspotLink'}'
+uci set opennds.@opennds[0].gatewayname='${t.settings.gatewayName || 'AmarHotspot'}'
 uci set opennds.@opennds[0].fasport='2080'
 uci set opennds.@opennds[0].faspath='/cgi-bin/portal'
 uci set opennds.@opennds[0].fas_secure_enabled='1'
@@ -530,20 +564,36 @@ while true; do
   CPU=$(awk '/^cpu / {u=$2+$4; t=$2+$4+$5; if(t>0) printf "%.0f", u*100/t; else print 0}' /proc/stat)
   RAM=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} /MemFree/{f=$2} END{avail=(a>0?a:f); printf "%.0f", (t-avail)/1024}' /proc/meminfo)
   UPTIME=$(awk '{h=int($1/3600); m=int(($1%3600)/60); printf "%dh %dm", h, m}' /proc/uptime)
+  S24=$(uci get wireless.@wifi-iface[0].ssid 2>/dev/null | tr -cd 'a-zA-Z0-9 ._-')
+  S5=$(uci get wireless.@wifi-iface[1].ssid 2>/dev/null | tr -cd 'a-zA-Z0-9 ._-')
   LEASES=$(awk '{printf "%s|%s|%s;", $2, $3, $4}' /tmp/dhcp.leases 2>/dev/null | tr -cd 'a-zA-Z0-9.:|;_-')
   NDS=$(ndsctl json 2>/dev/null | tr -d '\\n\\r')
   echo "$NDS" | grep -q '^{' || NDS='{}'
-  PAYLOAD="{\\"rid\\":\\"$RID\\",\\"cpu\\":$CPU,\\"ramMb\\":$RAM,\\"uptime\\":\\"$UPTIME\\",\\"leases\\":\\"$LEASES\\",\\"nds\\":$NDS}"
+  PAYLOAD="{\\"rid\\":\\"$RID\\",\\"cpu\\":$CPU,\\"ramMb\\":$RAM,\\"uptime\\":\\"$UPTIME\\",\\"ssid24\\":\\"$S24\\",\\"ssid5\\":\\"$S5\\",\\"leases\\":\\"$LEASES\\",\\"nds\\":$NDS}"
   CMDS=$(curl -sk -m 8 -X POST -H "Content-Type: application/json" -H "x-router-secret: $SECRET" -d "$PAYLOAD" "$SERVER/api/router/heartbeat")
   if [ -n "$CMDS" ]; then
-    echo "$CMDS" | while read -r cmd arg1 arg2; do
+    echo "$CMDS" | while IFS= read -r line; do
+      cmd=\${line%% *}
+      arg=\${line#* }
       case "$cmd" in
-        AUTH) ndsctl auth "$arg1" "$arg2" >/dev/null 2>&1 ;;
-        KICK) ndsctl deauth "$arg1" >/dev/null 2>&1 ;;
-        TRUST) ndsctl trust "$arg1" >/dev/null 2>&1 ;;
-        UNTRUST) ndsctl untrust "$arg1" >/dev/null 2>&1 ;;
+        KICK) ndsctl deauth "$arg" >/dev/null 2>&1 ;;
+        TRUST) ndsctl trust "$arg" >/dev/null 2>&1 ;;
+        UNTRUST) ndsctl untrust "$arg" >/dev/null 2>&1 ;;
         RESTART_NDS) /etc/init.d/opennds restart >/dev/null 2>&1 ;;
+        SET_SSID_24) uci set wireless.@wifi-iface[0].ssid="$arg" && uci commit wireless && wifi reload >/dev/null 2>&1 ;;
+        SET_SSID_5G) uci set wireless.@wifi-iface[1].ssid="$arg" && uci commit wireless && wifi reload >/dev/null 2>&1 ;;
+        ANTI_TETHER)
+          mkdir -p /usr/share/nftables.d/chain-pre/mangle_postrouting
+          if [ "$arg" = "ON" ]; then echo 'oifname "br-lan" ip ttl set 1' > /usr/share/nftables.d/chain-pre/mangle_postrouting/01-anti-tether.nft
+          else rm -f /usr/share/nftables.d/chain-pre/mangle_postrouting/01-anti-tether.nft; fi
+          fw4 reload >/dev/null 2>&1 ;;
+        REBOOT_CRON)
+          touch /etc/crontabs/root
+          sed -i '/#HOTSPOT_REBOOT/d' /etc/crontabs/root
+          [ "$arg" != "off" ] && echo "0 $arg * * * reboot #HOTSPOT_REBOOT" >> /etc/crontabs/root
+          /etc/init.d/cron restart >/dev/null 2>&1 ;;
         REBOOT) reboot ;;
+        FACTORY_RESET) firstboot -y && reboot ;;
         UPDATE_AGENT) wget -qO- "$SERVER/api/v1/install?rid=$RID" | sh & exit 0 ;;
       esac
     done
@@ -555,8 +605,8 @@ chmod +x /usr/bin/hotspot-agent.sh
 grep -q "hotspot-agent.sh" /etc/rc.local || sed -i '/exit 0/i /usr/bin/hotspot-agent.sh &' /etc/rc.local
 killall hotspot-agent.sh 2>/dev/null
 /usr/bin/hotspot-agent.sh >/dev/null 2>&1 &
-echo "=== HotspotLink Ready! ==="
+echo "=== HotspotPro Ready! ==="
 `);
 });
 
-initStorage().then(() => app.listen(PORT, () => console.log(`HotspotLink SaaS running on port ${PORT}`)));
+initStorage().then(() => app.listen(PORT, () => console.log(`HotspotPro SaaS running on port ${PORT}`)));
