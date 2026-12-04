@@ -2,82 +2,301 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HotspotLink — Login & Sign Up</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>AmarHotspot — Smart Wi-Fi Billing Platform</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      background: radial-gradient(circle at top right, #FEF3C7 0%, #F6F5F0 45%, #E0F2FE 100%);
+      background: linear-gradient(180deg, #0F172A 0%, #0F172A 240px, #EEF2F7 240px, #EEF2F7 100%);
       font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
+    .soft-card { box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.14); }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
-  <div class="bg-white/95 backdrop-blur-md w-full max-w-sm rounded-[32px] p-6 shadow-2xl border border-white space-y-5">
-    <div class="text-center">
-      <div class="text-3xl font-extrabold italic tracking-tight">
-        <span class="text-orange-500">Hotspot</span><span class="text-sky-600">Link</span>
+<body class="min-h-screen text-slate-900 pb-10">
+
+  <div class="max-w-[430px] mx-auto px-4 pt-5 space-y-5">
+
+    <!-- 1. Top Brand Hero Header -->
+    <header class="text-white space-y-3 text-center pt-1">
+      <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur-md px-3.5 py-1 rounded-full text-[11px] font-bold text-cyan-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Cloud Engine Online • OpenWrt Ready
       </div>
-      <p class="text-xs text-slate-400 font-semibold mt-1">Commercial OpenWrt Wi-Fi Billing Platform</p>
-    </div>
 
-    <div class="bg-[#F3F2EC] rounded-2xl p-1 flex text-xs font-bold">
-      <button onclick="setMode('login')" id="btn-m-login" class="flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900">Login</button>
-      <button onclick="setMode('register')" id="btn-m-reg" class="flex-1 py-2.5 rounded-xl text-slate-500">Create Account</button>
-    </div>
-
-    <div class="space-y-2.5">
-      <input id="u-user" type="text" placeholder="Username (e.g. rojina)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-400" />
-      <div id="reg-fields" class="hidden space-y-2.5">
-        <input id="u-name" type="text" placeholder="Business / Brand Name" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none" />
-        <input id="u-rid" type="text" placeholder="First Router ID (e.g. myshop)" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none" />
+      <div class="flex items-center justify-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-400 via-cyan-400 to-indigo-500 p-[2px] shadow-lg">
+          <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="19.5" r="1.5" fill="#FACC15"/>
+            </svg>
+          </div>
+        </div>
+        <div class="text-left">
+          <h1 id="plat-brand" class="text-2xl font-extrabold tracking-tight leading-none">AmarHotspot</h1>
+          <p class="text-[11px] text-cyan-300 font-semibold mt-0.5">Smart Wi-Fi Hotspot & Billing SaaS</p>
+        </div>
       </div>
-      <input id="u-pass" type="password" placeholder="Password" class="w-full bg-[#F6F5F0] rounded-2xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-400" />
+
+      <p class="text-xs text-slate-300 leading-relaxed max-w-xs mx-auto">
+        কম্পিউটার ছাড়াই মোবাইল দিয়ে আপনার OpenWrt রাউটারে ভাউচার, স্পিড লিমিট ও পেমেন্ট নিয়ন্ত্রণ করুন!
+      </p>
+    </header>
+
+    <!-- 2. Auth Card (Login & Professional Registration) -->
+    <section class="bg-white rounded-[30px] p-5 soft-card border border-slate-100 space-y-4">
+      <div class="bg-slate-100 rounded-2xl p-1 flex text-xs font-extrabold">
+        <button onclick="setMode('login')" id="btn-m-login" class="flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900">Sign In</button>
+        <button onclick="setMode('register')" id="btn-m-reg" class="flex-1 py-2.5 rounded-xl text-slate-500">Create Account</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <!-- Registration Extra Fields -->
+        <div id="reg-fields" class="hidden space-y-2.5">
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">আপনার পূর্ণ নাম *</label>
+            <input id="u-name" type="text" placeholder="যেমন: মোঃ রহিম উদ্দিন" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-bold outline-none transition" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">হটস্পট / ব্যবসার নাম *</label>
+            <input id="u-brand" type="text" placeholder="যেমন: মায়ের দোয়া Wi-Fi Zone" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-bold outline-none transition" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">মোবাইল / WhatsApp *</label>
+              <input id="u-phone" type="tel" placeholder="017XXXXXXXX" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none transition" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">ইমেইল (ঐচ্ছিক)</label>
+              <input id="u-email" type="email" placeholder="mail@site.com" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Common Username + Router ID -->
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Username *</label>
+          <input id="u-user" type="text" oninput="syncRidHint(this.value)" placeholder="ইংরেজিতে লিখুন (যেমন: rahim24)" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-bold outline-none transition" />
+        </div>
+
+        <div id="rid-field" class="hidden">
+          <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Router ID (রাউটারের ইউনিক আইডি) *</label>
+          <input id="u-rid" type="text" placeholder="যেমন: rahim_wifi" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-mono font-bold outline-none transition" />
+        </div>
+
+        <!-- Password with Show/Hide Eye -->
+        <div>
+          <div class="flex justify-between items-center mx-1">
+            <label class="text-[10px] font-bold text-slate-400 uppercase">Password *</label>
+            <button id="forgot-btn" onclick="openForgotModal()" class="text-[11px] font-bold text-teal-600 hover:underline">Forgot Password?</button>
+          </div>
+          <div class="relative mt-0.5">
+            <input id="u-pass" type="password" placeholder="••••••" class="w-full bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 pr-11 text-sm font-bold outline-none transition" />
+            <button type="button" onclick="togglePass()" id="eye-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">👁️</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="reg-note" class="hidden bg-teal-50 text-teal-800 text-[11px] font-semibold p-2.5 rounded-xl text-center">
+        ✅ আপনার ব্যবসার নাম ও মোবাইল নম্বর অটোমেটিক আপনার কাস্টমার পোর্টাল ও পেমেন্টে যুক্ত হয়ে যাবে।
+      </div>
+
+      <div id="auth-err" class="text-xs font-bold text-rose-600 text-center hidden bg-rose-50 py-2.5 px-3 rounded-xl"></div>
+
+      <button onclick="submitAuth()" id="auth-submit" class="w-full bg-gradient-to-r from-[#0F172A] via-[#0F766E] to-[#0284C7] text-white py-3.5 rounded-2xl font-extrabold text-sm shadow-lg active:scale-95 transition">
+        Sign In to Dashboard →
+      </button>
+    </section>
+
+    <!-- 3. 3-Step Quick Guide -->
+    <section class="bg-white rounded-[24px] p-4 soft-card">
+      <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-slate-700">
+        <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-base mb-1">1️⃣</div>অ্যাকাউন্ট খুলুন</div>
+        <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-base mb-1">2️⃣</div>রাউটার লিংক</div>
+        <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-base mb-1">3️⃣</div>আয় শুরু করুন</div>
+      </div>
+    </section>
+
+    <!-- 4. Feature Highlights -->
+    <section class="grid grid-cols-2 gap-2.5">
+      <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1">
+        <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base">⚡</div>
+        <div class="text-xs font-extrabold">৩০ সেকেন্ডে সেটআপ</div>
+        <div class="text-[10px] text-slate-400">১-লাইন wget ও কাস্টম ফার্মওয়্যার</div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1">
+        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">🎟️</div>
+        <div class="text-xs font-extrabold">ব্র্যান্ডেড QR ভাউচার</div>
+        <div class="text-[10px] text-slate-400">লোগো ও QR সহ প্রিন্ট ও স্ক্যান</div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1">
+        <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">🛡️</div>
+        <div class="text-xs font-extrabold">TTL=1 ও স্পিড লিমিট</div>
+        <div class="text-[10px] text-slate-400">হটস্পট শেয়ার বন্ধ ও Mbps/GB প্যাক</div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1">
+        <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center text-base">🎨</div>
+        <div class="text-xs font-extrabold">কাস্টম পোর্টাল</div>
+        <div class="text-[10px] text-slate-400">নিজের ছবি, বিকাশ ও লাইভ চ্যাট</div>
+      </div>
+    </section>
+
+    <!-- 5. Contact Platform Owner Card (Synced automatically!) -->
+    <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-[26px] p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-bold text-cyan-300 uppercase tracking-wider">24/7 Owner Support</div>
+          <h3 class="text-base font-extrabold mt-0.5">সাহায্য বা অ্যাকাউন্ট পেতে যোগাযোগ করুন</h3>
+        </div>
+        <span class="text-2xl">🤝</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <a id="own-call-btn" href="tel:01700000000" class="bg-white text-slate-900 py-2.5 rounded-xl text-xs font-extrabold text-center active:scale-95">📞 Call Owner</a>
+        <a id="own-wa-btn" href="https://wa.me/8801700000000" target="_blank" class="bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-extrabold text-center active:scale-95">💬 WhatsApp</a>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-400 pt-1">
+      © 2026 <strong id="foot-brand" class="text-slate-600">AmarHotspot</strong> • OpenWrt Cloud SaaS
+    </footer>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgot-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-[28px] p-5 text-center space-y-3 shadow-2xl">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl">🔑</div>
+      <h3 class="font-extrabold text-base">পাসওয়ার্ড ভুলে গেছেন?</h3>
+      <p class="text-xs text-slate-500">আপনার Username লিখুন—সরাসরি ওনারের WhatsApp-এ রিসেট মেসেজ চলে যাবে:</p>
+      <input id="fg-user" placeholder="আপনার Username লিখুন" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none text-center"/>
+      <button onclick="sendForgotWa()" class="w-full bg-emerald-500 text-white py-3 rounded-xl text-xs font-extrabold">💬 WhatsApp-এ রিসেট চান</button>
+      <button onclick="document.getElementById('forgot-modal').classList.replace('flex','hidden')" class="w-full bg-slate-100 py-2.5 rounded-xl text-xs font-bold">বন্ধ করুন</button>
     </div>
-
-    <div id="auth-err" class="text-xs font-bold text-rose-600 text-center hidden bg-rose-50 py-2 rounded-xl"></div>
-
-    <button onclick="submitAuth()" id="auth-submit" class="w-full bg-[#16171B] text-white py-3.5 rounded-2xl font-bold text-sm shadow-lg active:scale-95 transition">
-      Sign In to Dashboard
-    </button>
-
-    
-    </button>
   </div>
 
   <script>
-    let mode = 'login';
     if (localStorage.getItem('hl_token')) location.href = '/';
+    let mode = 'login', ownerWa = '8801700000000', ridEdited = false;
+
+    document.getElementById('u-rid').addEventListener('input', () => { ridEdited = true; });
+    function syncRidHint(val) {
+      if (mode === 'register' && !ridEdited) {
+        document.getElementById('u-rid').value = val.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      }
+    }
 
     function setMode(m) {
       mode = m;
-      document.getElementById('reg-fields').classList.toggle('hidden', m === 'login');
-      document.getElementById('btn-m-login').className = m === 'login' ? 'flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900' : 'flex-1 py-2.5 rounded-xl text-slate-500';
-      document.getElementById('btn-m-reg').className = m === 'register' ? 'flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900' : 'flex-1 py-2.5 rounded-xl text-slate-500';
-      document.getElementById('auth-submit').innerText = m === 'login' ? 'Sign In to Dashboard' : 'Create Account & Router';
+      const isReg = m === 'register';
+      document.getElementById('reg-fields').classList.toggle('hidden', !isReg);
+      document.getElementById('rid-field').classList.toggle('hidden', !isReg);
+      document.getElementById('reg-note').classList.toggle('hidden', !isReg);
+      document.getElementById('forgot-btn').classList.toggle('hidden', isReg);
+      document.getElementById('btn-m-login').className = !isReg ? 'flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900' : 'flex-1 py-2.5 rounded-xl text-slate-500';
+      document.getElementById('btn-m-reg').className = isReg ? 'flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900' : 'flex-1 py-2.5 rounded-xl text-slate-500';
+      document.getElementById('auth-submit').innerText = isReg ? 'Create Account & Setup Portal →' : 'Sign In to Dashboard →';
+      document.getElementById('auth-err').classList.add('hidden');
     }
 
-    function quickOwnerLogin() {
-      document.getElementById('u-user').value = 'shohelvi';
-      document.getElementById('u-pass').value = '123456vi';
-      setMode('login'); submitAuth();
+    function togglePass() {
+      const inp = document.getElementById('u-pass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function openForgotModal() {
+      document.getElementById('fg-user').value = document.getElementById('u-user').value.trim();
+      document.getElementById('forgot-modal').classList.replace('hidden', 'flex');
+    }
+
+    function sendForgotWa() {
+      const uname = document.getElementById('fg-user').value.trim();
+      if (!uname) return alert('আপনার Username লিখুন');
+      const msg = encodeURIComponent(`হ্যালো অ্যাডমিন, আমি পাসওয়ার্ড ভুলে গেছি। আমার Username: ${uname} — দয়া করে পাসওয়ার্ড রিসেট করে দিন।`);
+      window.open(`https://wa.me/${ownerWa}?text=${msg}`, '_blank');
+      document.getElementById('forgot-modal').classList.replace('flex', 'hidden');
+    }
+
+    async function loadOwnerInfo() {
+      try {
+        const res = await fetch('/api/portal/config?rid=shohel');
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d.theme && d.theme.brandName) {
+          document.getElementById('plat-brand').innerText = d.theme.brandName;
+          document.getElementById('foot-brand').innerText = d.theme.brandName;
+          document.title = d.theme.brandName + ' — Smart Wi-Fi Platform';
+        }
+        if (d.payment) {
+          if (d.payment.supportPhone) document.getElementById('own-call-btn').href = 'tel:' + d.payment.supportPhone;
+          if (d.payment.whatsapp) {
+            ownerWa = d.payment.whatsapp.replace(/[^0-9]/g, '');
+            document.getElementById('own-wa-btn').href = 'https://wa.me/' + ownerWa;
+          }
+        }
+      } catch {}
     }
 
     async function submitAuth() {
-      const err = document.getElementById('auth-err'); err.classList.add('hidden');
-      const res = await fetch(mode === 'login' ? '/api/auth/login' : '/api/auth/register', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: document.getElementById('u-user').value, password: document.getElementById('u-pass').value,
-          name: document.getElementById('u-name').value, rid: document.getElementById('u-rid').value
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) { err.innerText = data.error; err.classList.remove('hidden'); return; }
-      localStorage.setItem('hl_token', data.token); localStorage.setItem('hl_rid', data.rid);
-      location.href = '/';
+      const err = document.getElementById('auth-err');
+      const btn = document.getElementById('auth-submit');
+      err.classList.add('hidden');
+
+      const username = document.getElementById('u-user').value.trim();
+      const password = document.getElementById('u-pass').value;
+      const name = document.getElementById('u-name').value.trim();
+      const brandName = document.getElementById('u-brand').value.trim() || name;
+      const phone = document.getElementById('u-phone').value.trim();
+      const email = document.getElementById('u-email').value.trim();
+      const rid = document.getElementById('u-rid').value.trim() || username;
+
+      if (mode === 'register' && (!name || !brandName || phone.length < 10)) {
+        err.innerText = 'আপনার নাম, ব্যবসার নাম এবং সঠিক মোবাইল নম্বর দিন!';
+        err.classList.remove('hidden'); return;
+      }
+
+      btn.disabled = true; btn.innerText = 'Processing...';
+      try {
+        const res = await fetch(mode === 'login' ? '/api/auth/login' : '/api/auth/register', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, name, rid })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          err.innerText = data.error || 'সমস্যা হয়েছে!';
+          err.classList.remove('hidden');
+          btn.disabled = false; setMode(mode);
+          return;
+        }
+
+        // রেজিস্ট্রেশন সফল হলে ব্যবসার নাম ও মোবাইল নম্বর অটোমেটিক পোর্টাল ও পেমেন্টে সেভ করা
+        if (mode === 'register' && data.token) {
+          const cleanPh = phone.replace(/[^0-9]/g, '');
+          const waNum = cleanPh.startsWith('88') ? cleanPh : ('88' + cleanPh);
+          const hdrs = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + data.token };
+          await Promise.all([
+            fetch('/api/theme', { method: 'POST', headers: hdrs, body: JSON.stringify({ brandName }) }),
+            fetch('/api/settings', { method: 'POST', headers: hdrs, body: JSON.stringify({ gatewayName: brandName }) }),
+            fetch('/api/payment', { method: 'POST', headers: hdrs, body: JSON.stringify({ supportPhone: phone, whatsapp: waNum, bkash: phone, nagad: phone }) }),
+            fetch('/api/account', { method: 'POST', headers: hdrs, body: JSON.stringify({ name, email }) })
+          ]).catch(() => {});
+        }
+
+        localStorage.setItem('hl_token', data.token);
+        localStorage.setItem('hl_rid', data.rid);
+        location.href = '/';
+      } catch {
+        err.innerText = 'সার্ভারের সাথে সংযোগ হচ্ছে না!';
+        err.classList.remove('hidden');
+        btn.disabled = false; setMode(mode);
+      }
     }
+
+    loadOwnerInfo();
   </script>
 </body>
 </html>
