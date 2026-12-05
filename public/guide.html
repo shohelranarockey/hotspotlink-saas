@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>রাউটার কানেক্ট গাইড — AmarHotspot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background: #EEF2F7; font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .card { background: #fff; border-radius: 24px; padding: 20px; box-shadow: 0 10px 26px -10px rgba(15,23,42,0.08); border: 1px solid rgba(148,163,184,0.18); }
+    .step-badge { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #0F766E, #0284C7); color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+    .code-box { background: #0F172A; color: #67E8F9; border-radius: 14px; padding: 12px 14px; font-family: monospace; font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+    .pill-path { display: inline-block; background: #CCFBF1; color: #0F766E; font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 8px; }
+  </style>
+</head>
+<body class="text-slate-800 pb-14">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-slate-900 text-cyan-300 text-xs font-bold px-5 py-2.5 rounded-full shadow-2xl z-50 hidden">Copied!</div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-cyan-600 text-white flex items-center justify-center text-sm">📶</span>
+        <span id="g-brand" class="font-extrabold text-base text-slate-900">AmarHotspot</span>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs font-bold">
+        <a href="#how" class="px-2.5 py-1.5 rounded-full bg-slate-100 text-slate-700">কাজের নিয়ম</a>
+        <a href="#steps" class="px-2.5 py-1.5 rounded-full bg-slate-100 text-slate-700">ধাপসমূহ</a>
+        <a href="/" class="px-3 py-1.5 rounded-full bg-slate-900 text-cyan-300">← ড্যাশবোর্ড</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Hero -->
+    <section class="bg-gradient-to-br from-[#0F172A] via-[#0F766E] to-[#0284C7] text-white rounded-[26px] p-6 shadow-xl space-y-2">
+      <div class="inline-block bg-white/15 text-cyan-200 text-[11px] font-bold px-3 py-0.5 rounded-full">OpenWrt Setup Guide</div>
+      <h1 class="text-2xl font-extrabold">রাউটার কানেক্ট গাইড</h1>
+      <p class="text-xs text-slate-200 leading-relaxed">
+        নিজের OpenWrt রাউটার <strong class="text-white">AmarHotspot</strong>-এর সাথে যুক্ত করার সহজ, ধাপে ধাপে বাংলা গাইড — <strong class="text-amber-300">মোবাইল বা কম্পিউটার</strong> যেকোনোটা দিয়েই করা যায়।
+      </p>
+    </section>
+
+    <!-- Honest Note -->
+    <section class="bg-amber-50 border border-amber-200 rounded-[22px] p-4 space-y-1">
+      <h2 class="text-sm font-extrabold text-amber-900">⚠️ শুরু করার আগে জেনে রাখুন</h2>
+      <p class="text-xs text-amber-900/80 leading-relaxed">
+        রাউটারের মডেল ও OpenWrt ভার্সনভেদে মেনুর নাম বা আচরণ একটু আলাদা হতে পারে। গ্রাহককে সেবা দেওয়ার আগে নিজের ফোন দিয়ে পুরোটা একবার পরীক্ষা করে নিন।
+      </p>
+    </section>
+
+    <!-- 1) How It Works + SVG Diagram -->
+    <section id="how" class="card space-y-3">
+      <h2 class="text-lg font-extrabold text-slate-900">১) পুরো ব্যবস্থা কীভাবে কাজ করে?</h2>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        গ্রাহকের ফোন আপনার রাউটারের WiFi-তে যুক্ত হয় ➔ পোর্টালে ভাউচার কোড বা QR দেয় ➔ রাউটার নিজেই ক্লাউড সার্ভারের সাথে যোগাযোগ করে ➔ ইন্টারনেট চালু হয়। রাউটারে বাইরে থেকে ঢোকার কোনো পোর্ট খুলতে হয় না!
+      </p>
+
+      <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+        <svg viewBox="0 0 360 125" class="w-full h-auto">
+          <rect x="8" y="20" width="66" height="72" rx="10" fill="#fff" stroke="#0F172A" stroke-width="2"/>
+          <text x="41" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">গ্রাহকের</text>
+          <text x="41" y="67" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">ফোন</text>
+          <path d="M78 55 L110 55" stroke="#0D9488" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <text x="94" y="47" text-anchor="middle" font-size="9" font-weight="bold" fill="#0D9488">WiFi</text>
+
+          <rect x="114" y="18" width="102" height="76" rx="12" fill="#CCFBF1" stroke="#0F766E" stroke-width="2"/>
+          <text x="165" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">OpenWrt রাউটার</text>
+          <text x="165" y="64" text-anchor="middle" font-size="9" fill="#0F766E">(openNDS + এজেন্ট)</text>
+
+          <path d="M220 38 L252 28" stroke="#0284C7" stroke-width="2"/>
+          <ellipse cx="302" cy="26" rx="48" ry="18" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/>
+          <text x="302" y="30" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369A1">ISP ইন্টারনেট</text>
+
+          <path d="M220 68 L252 78" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+          <rect x="254" y="56" width="96" height="44" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+          <text x="302" y="75" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857">ক্লাউড সার্ভার</text>
+          <text x="302" y="90" text-anchor="middle" font-size="8" fill="#065F46">ভাউচার ও ডাটাবেস</text>
+
+          <rect x="8" y="103" width="342" height="18" rx="6" fill="#FEF3C7"/>
+          <text x="179" y="115" text-anchor="middle" font-size="9" font-weight="bold" fill="#92400E">রাউটার নিজেই HTTPS-এ খোঁজ নেয় — কোনো পোর্ট ফরওয়ার্ডিং লাগে না</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Device Toggle -->
+    <section id="steps" class="card space-y-2.5">
+      <div class="text-xs font-extrabold text-slate-500">আপনি কী দিয়ে রাউটার সেটআপ করছেন?</div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="setDev('mob')" id="btn-mob" class="py-3 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md">📱 মোবাইল দিয়ে</button>
+        <button onclick="setDev('pc')" id="btn-pc" class="py-3 rounded-2xl text-xs font-extrabold bg-slate-100 text-slate-700">💻 কম্পিউটার দিয়ে</button>
+      </div>
+    </section>
+
+    <!-- Step 0 -->
+    <section class="card space-y-3">
+      <div class="flex items-center gap-3"><span class="step-badge">০</span><h3 class="text-base font-extrabold">রাউটারে OpenWrt আছে কিনা দেখুন</h3></div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        রাউটারের WiFi বা LAN তারে যুক্ত হয়ে ব্রাউজারে খুলুন <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">http://192.168.1.1</code>। লগইন পেজে <b>OpenWrt</b> বা <b>LuCI</b> লেখা থাকলে সরাসরি ধাপ ১-এ যান।
+      </p>
+      <div class="bg-amber-50 rounded-2xl p-3 text-[11px] text-amber-900">
+        <b>জেনে রাখুন:</b> রাউটারে কোম্পানির অরিজিনাল সফটওয়্যার থাকলে আগে <code class="font-bold">openwrt.org/toh/start</code> থেকে আপনার মডেলের OpenWrt বসাতে হবে (ভুল ফাইল দিলে রাউটার নষ্ট হতে পারে)।
+      </div>
+    </section>
+
+    <!-- Step 1 -->
+    <section class="card space-y-3">
+      <div class="flex items-center gap-3"><span class="step-badge">১</span><h3 class="text-base font-extrabold">রাউটারে root পাসওয়ার্ড দিন</h3></div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        ব্রাউজারে <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">http://192.168.1.1</code> খুলে লগইন করুন (নতুন হলে পাসওয়ার্ড ছাড়াই Login চাপুন)।
+      </p>
+      <div class="pill-path">System › Administration › Router Password</div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        দুই ঘরেই একটি শক্ত পাসওয়ার্ড দিয়ে <b>Save</b> চাপুন। এই পাসওয়ার্ড ছাড়া SSH দিয়ে রাউটারে ঢোকা যায় না।
+      </p>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="card space-y-3">
+      <div class="flex items-center gap-3"><span class="step-badge">২</span><h3 class="text-base font-extrabold">রাউটারে ইন্টারনেট দিন</h3></div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        ISP-র তার (বা মেইন রাউটারের তার) OpenWrt রাউটারের <b>WAN (নীল)</b> পোর্টে লাগান। আপনার ফোন WiFi-তে যুক্ত থাকবে।
+      </p>
+      <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+        <svg viewBox="0 0 360 110" class="w-full h-auto">
+          <rect x="10" y="25" width="85" height="45" rx="8" fill="#fff" stroke="#64748B" stroke-width="1.8"/>
+          <text x="52" y="45" text-anchor="middle" font-size="9" font-weight="bold">ISP মডেম /</text>
+          <text x="52" y="58" text-anchor="middle" font-size="9">মেইন লাইন</text>
+          <path d="M95 47 L138 47" stroke="#E11D62" stroke-width="2.5"/>
+          <rect x="140" y="18" width="115" height="65" rx="10" fill="#FFF" stroke="#0F766E" stroke-width="2"/>
+          <text x="197" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#0F766E">OpenWrt রাউটার</text>
+          <rect x="150" y="45" width="32" height="22" rx="4" fill="#0284C7"/>
+          <text x="166" y="60" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">WAN</text>
+          <rect x="190" y="45" width="54" height="22" rx="4" fill="#E2E8F0"/>
+          <text x="217" y="60" text-anchor="middle" font-size="9" font-weight="bold" fill="#334155">LAN 1-4</text>
+          <rect x="280" y="22" width="68" height="58" rx="8" fill="#ECFEFF" stroke="#0284C7" stroke-width="1.5"/>
+          <text x="314" y="48" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369A1">📱 ফোন</text>
+          <text x="314" y="62" text-anchor="middle" font-size="8" fill="#0284C7">WiFi দিয়ে কানেক্ট</text>
+        </svg>
+      </div>
+      <div class="bg-sky-50 rounded-2xl p-3 text-xs text-sky-900">
+        <b>দুটি জিনিস জরুরি:</b> রাউটারে ইন্টারনেট থাকতে হবে (LuCI-তে <code class="font-bold">Status › Overview</code> এ IPv4 দেখাবে) এবং রাউটারের ঘড়ি ঠিক থাকতে হবে।
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="card space-y-3">
+      <div class="flex items-center gap-3"><span class="step-badge">৩</span><h3 class="text-base font-extrabold">ইনস্টল কমান্ড কপি করুন</h3></div>
+      <p class="text-xs text-slate-600">ড্যাশবোর্ডের <span class="pill-path">More › Link & MAC Lock</span> থেকে অথবা সরাসরি নিচ থেকে আপনার কমান্ডটি কপি করুন:</p>
+      <div id="live-install-cmd" class="code-box">wget -qO- "https://hotspotlink-saas.onrender.com/api/v1/install?rid=shohel" | sh</div>
+      <button onclick="copyEl('live-install-cmd')" class="w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white py-3 rounded-2xl text-xs font-extrabold active:scale-95">📋 ইনস্টল কমান্ড কপি করুন</button>
+    </section>
+
+    <!-- Step 4 (SSH Mobile + PC Toggle) -->
+    <section class="card space-y-3">
+      <div class="flex items-center gap-3"><span class="step-badge">৪</span><h3 class="text-base font-extrabold">SSH দিয়ে রাউটারে ঢুকুন</h3></div>
+      <p class="text-xs text-slate-600">SSH হলো রাউটারের কালো কমান্ড স্ক্রিন। আপনার রাউটারের ঠিকানা সাধারণত <code class="bg-slate-100 px-1.5 rounded font-bold">192.168.1.1</code>।</p>
+
+      <!-- Mobile SSH -->
+      <div class="dev-mob space-y-2.5 bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+        <div class="text-xs font-extrabold text-teal-700">📱 মোবাইল দিয়ে ঢোকার নিয়ম:</div>
+        <p class="text-xs text-slate-600"><b>বিকল্প ১ (সবচেয়ে সহজ):</b> Play Store থেকে <b>Termius</b> অ্যাপ নামিয়ে Host: <code>192.168.1.1</code>, User: <code>root</code> ও ধাপ ১-এর পাসওয়ার্ড দিয়ে Connect চাপুন।</p>
+        <p class="text-xs text-slate-600"><b>বিকল্প ২ (Termux):</b> F-Droid থেকে <b>Termux</b> নামিয়ে একবার চালান:</p>
+        <div id="cmd-termux" class="code-box">pkg update && pkg install openssh</div>
+        <button onclick="copyEl('cmd-termux')" class="w-full bg-slate-900 text-white py-2 rounded-xl text-xs font-bold">Copy</button>
+        <p class="text-xs text-slate-600">তারপর রাউটারে ঢুকতে লিখুন:</p>
+        <div id="cmd-ssh-m" class="code-box">ssh root@192.168.1.1</div>
+        <button onclick="copyEl('cmd-ssh-m')" class="w-full bg-slate-900 text-white py-2 rounded-xl text-xs font-bold">Copy</button>
+      </div>
+
+      <!-- PC SSH -->
+      <div class="dev-pc hidden space-y-2.5 bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+        <div class="text-xs font-extrabold text-indigo-700">💻 কম্পিউটার দিয়ে ঢোকার নিয়ম:</div>
+        <p class="text-xs text-slate-600">Windows-এ <b>PowerShell</b> বা <b>CMD</b> (Mac-এ Terminal) খুলে লিখুন:</p>
+        <div id="cmd-ssh-p" class="code-box">ssh root@192.168.1.1</div>
+        <button onclick="copyEl('cmd-ssh-p')" class="w-full bg-slate-900 text-white py-2 rounded-xl text-xs font-bold">Copy</button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        প্রথমবার <code>yes/no</code> চাইলে <b>yes</b> লিখে Enter, তারপর ধাপ ১-এর পাসওয়ার্ড দিন (পাসওয়ার্ডের অক্ষর দেখা যায় না)। স্ক্রিনে <code>root@OpenWrt:~#</code> আসলে ঢোকা হয়ে গেছে!
+      </p>
+    </section>
+
+    <!-- Step 5 -->
+    <section class="card space-y-3">
+      <div class="flex items-center gap-3"><span class="step-badge">৫</span><h3 class="text-base font-extrabold">কমান্ড পেস্ট করে Enter দিন</h3></div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        ধাপ ৩-এ কপি করা কমান্ডটি কালো স্ক্রিনে পেস্ট করে <b>Enter</b> চাপুন (মোবাইলে স্ক্রিনে আঙুল চেপে ধরে Paste; কম্পিউটারে ডান-ক্লিক)।
+      </p>
+      <div class="code-box text-emerald-300">root@OpenWrt:~# wget -qO- "https://..." | sh
+=== Installing AmarHotspot Agent ===
+...
+=== AmarHotspot Ready! ===</div>
+      <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-xs text-rose-800 space-y-1.5">
+        <div class="font-extrabold">যদি wget-এ SSL এরর দেখায়:</div>
+        <div>প্রথমে নিচের ১ লাইনের কমান্ডটি চালিয়ে নিয়ে তারপর আবার ওপরের wget কমান্ডটি দিন:</div>
+        <div id="cmd-ssl" class="code-box">opkg update && opkg install libustream-mbedtls ca-bundle</div>
+        <button onclick="copyEl('cmd-ssl')" class="bg-rose-600 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold">Copy SSL Fix</button>
+      </div>
+    </section>
+
+    <!-- Step 6 & Step 7 -->
+    <section class="card space-y-3">
+      <div class="flex items-center gap-3"><span class="step-badge">৬</span><h3 class="text-base font-extrabold">ড্যাশবোর্ডে অনলাইন দেখুন</h3></div>
+      <p class="text-xs text-slate-600">৩০ সেকেন্ড পর ড্যাশবোর্ডে গিয়ে <b>Refresh</b> দিন—উপরে সবুজ রঙের <b>● ONLINE</b>, CPU, RAM এবং রাউটারের MAC লক দেখা যাবে!</p>
+    </section>
+
+    <section class="card space-y-3">
+      <div class="flex items-center gap-3"><span class="step-badge">৭</span><h3 class="text-base font-extrabold">নিজের ফোনে পরীক্ষা করুন</h3></div>
+      <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+        <svg viewBox="0 0 360 95" class="w-full h-auto">
+          <rect x="8" y="10" width="96" height="75" rx="12" fill="#fff" stroke="#0F766E" stroke-width="1.8"/>
+          <text x="56" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">১. WiFi যুক্ত</text>
+          <text x="56" y="55" text-anchor="middle" font-size="9" fill="#64748B">খোলা WiFi সিলেক্ট</text>
+          <path d="M108 47 L128 47" stroke="#0284C7" stroke-width="2"/>
+          <rect x="132" y="10" width="96" height="75" rx="12" fill="#fff" stroke="#4F46E5" stroke-width="1.8"/>
+          <text x="180" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">২. পোর্টাল</text>
+          <text x="180" y="55" text-anchor="middle" font-size="9" fill="#64748B">কোড / QR স্ক্যান</text>
+          <path d="M232 47 L252 47" stroke="#059669" stroke-width="2"/>
+          <rect x="256" y="10" width="96" height="75" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+          <text x="304" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#047857">৩. নেট চালু!</text>
+          <text x="304" y="55" text-anchor="middle" font-size="9" fill="#065F46">সাথে সাথেই অন</text>
+        </svg>
+      </div>
+      <p class="text-xs text-slate-600">অ্যাডমিন থেকে ১-২ Mbps-এর একটি টেস্ট ভাউচার বানিয়ে কোড বা QR স্ক্যান দিয়ে কানেক্ট করে Speedtest দেখুন।</p>
+    </section>
+
+    <!-- Troubleshooting Table -->
+    <section class="card space-y-3">
+      <h3 class="text-base font-extrabold">🛠️ সমস্যা ও সমাধান</h3>
+      <div class="divide-y text-xs">
+        <div class="py-2.5"><b class="text-rose-600">SSL / wget এরর:</b><div class="text-slate-600 mt-0.5"><code>opkg update && opkg install libustream-mbedtls ca-bundle</code> চালিয়ে আবার চেষ্টা করুন (নতুন OpenWrt-এ <code>apk update</code>)।</div></div>
+        <div class="py-2.5"><b class="text-rose-600">প্যাকেজ ইনস্টল হচ্ছে না:</b><div class="text-slate-600 mt-0.5">রাউটারের WAN পোর্টে নেট আছে কিনা ও জায়গা খালি আছে কিনা (<code>df -h</code>) দেখুন।</div></div>
+        <div class="py-2.5"><b class="text-rose-600">ড্যাশবোর্ডে OFFLINE দেখালে:</b><div class="text-slate-600 mt-0.5">রাউটারে <code>ps | grep hotspot</code> চেক করুন। অন্য রাউটারে একই কমান্ড দিলে ড্যাশবোর্ডের <b>Reset Lock</b> চাপুন।</div></div>
+        <div class="py-2.5"><b class="text-rose-600">পোর্টাল পপ-আপ না হলে:</b><div class="text-slate-600 mt-0.5"><code>/etc/init.d/opennds status</code> চেক করুন এবং ব্রাউজারে <code>http://192.168.1.1:2080/cgi-bin/portal</code> খুলে দেখুন।</div></div>
+      </div>
+    </section>
+
+    <!-- 5 Security Rules -->
+    <section class="card space-y-2">
+      <h3 class="text-base font-extrabold">🔐 নিরাপত্তার ৫টি নিয়ম</h3>
+      <ul class="text-xs text-slate-600 list-disc pl-4 space-y-1.5">
+        <li>ইনস্টল কমান্ড ও রাউটার পাসওয়ার্ড কারো সাথে শেয়ার করবেন না।</li>
+        <li>রাউটারের অ্যাডমিন পেজ/SSH ইন্টারনেট (WAN) থেকে বন্ধ রাখুন।</li>
+        <li>ডিফল্ট পাসওয়ার্ড অবশ্যই পরিবর্তন করুন।</li>
+        <li>নিয়মিত ড্যাশবোর্ডের <b>Backup JSON</b> ডাউনলোড রাখুন।</li>
+        <li>গ্রাহকের WiFi আলাদা নেটওয়ার্কে রাখুন।</li>
+      </ul>
+    </section>
+
+    <footer class="text-center text-xs text-slate-400 pt-2">
+      © 2026 <strong id="f-brand" class="text-slate-600">AmarHotspot</strong> • Router Setup Guide
+    </footer>
+  </main>
+
+  <script>
+    function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2000); }
+    function copyEl(id) {
+      const txt = document.getElementById(id).innerText;
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => showToast('Copied!'));
+      else { const el = document.createElement('textarea'); el.value = txt; el.style.position = 'fixed'; el.style.opacity = '0'; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el); showToast('Copied!'); }
+    }
+    function setDev(d) {
+      const isMob = d === 'mob';
+      document.getElementById('btn-mob').className = isMob ? 'py-3 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md' : 'py-3 rounded-2xl text-xs font-extrabold bg-slate-100 text-slate-700';
+      document.getElementById('btn-pc').className = !isMob ? 'py-3 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md' : 'py-3 rounded-2xl text-xs font-extrabold bg-slate-100 text-slate-700';
+      document.querySelectorAll('.dev-mob').forEach(e => e.classList.toggle('hidden', !isMob));
+      document.querySelectorAll('.dev-pc').forEach(e => e.classList.toggle('hidden', isMob));
+    }
+    // লগইন করা ইউজারের নিজস্ব RID দিয়ে অটোমেটিক কমান্ড বসানো
+    const myRid = localStorage.getItem('hl_rid') || 'shohel';
+    document.getElementById('live-install-cmd').innerText = `wget -qO- "${location.origin}/api/v1/install?rid=${myRid}" | sh`;
+    fetch('/api/portal/config?rid=' + encodeURIComponent(myRid)).then(r => r.ok ? r.json() : null).then(d => {
+      if (d && d.theme && d.theme.brandName) {
+        document.getElementById('g-brand').innerText = d.theme.brandName;
+        document.getElementById('f-brand').innerText = d.theme.brandName;
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
