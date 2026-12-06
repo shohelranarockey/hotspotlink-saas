@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -26,29 +27,27 @@
 
   <div class="max-w-[430px] mx-auto min-h-screen px-4 pt-3.5 no-print">
 
-    <!-- Header -->
     <header class="flex items-center justify-between mb-4">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('monitor')">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0F766E] via-[#06B6D4] to-[#4F46E5] p-[2px] shadow-md">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('monitor')">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#0F766E] via-[#06B6D4] to-[#4F46E5] p-[2px] shadow-md">
           <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.5" fill="#FACC15"/></svg>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.5" fill="#FACC15"/></svg>
           </div>
         </div>
         <div>
-          <div id="header-brand" class="text-[17px] font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-teal-700 to-indigo-700 bg-clip-text text-transparent leading-none">AmarHotspot</div>
-          <div id="header-sub" class="text-[10px] font-bold text-slate-400 tracking-wide mt-0.5">SMART WI-FI ENGINE</div>
+          <div id="header-brand" class="text-[15px] font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-teal-700 to-indigo-700 bg-clip-text text-transparent leading-none max-w-[115px] truncate">AmarHotspot</div>
+          <div id="header-sub" class="text-[9px] font-bold text-slate-400 tracking-wide mt-0.5">SMART WI-FI</div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
-        <button id="pwa-install-btn" onclick="installPwa()" class="hidden bg-teal-600 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-full shadow-sm">📲 App</button>
+        <button id="pwa-install-btn" onclick="installPwa()" class="hidden bg-teal-600 text-white text-[10px] font-bold px-2 py-1.5 rounded-full shadow-sm">📲 App</button>
         <a href="/guide.html" class="bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full">📖 গাইড</a>
-        <select id="router-switcher" onchange="switchRouter(this.value)" class="bg-white text-xs font-bold px-2.5 py-2 rounded-full soft-card outline-none text-slate-700 max-w-[85px] truncate"></select>
-        <button onclick="switchTab('requests')" class="owner-only w-9 h-9 rounded-full bg-white soft-card flex items-center justify-center relative">🔔<span id="req-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span></button>
-        <button onclick="switchTab('account')" class="owner-only w-9 h-9 rounded-full bg-slate-900 text-cyan-300 flex items-center justify-center text-xs font-bold soft-card">👤</button>
+        <select id="router-switcher" onchange="switchRouter(this.value)" class="bg-white text-[11px] font-bold px-2 py-1.5 rounded-full soft-card outline-none text-slate-700 max-w-[75px] truncate"></select>
+        <button onclick="switchTab('requests')" class="owner-only w-8 h-8 rounded-full bg-white soft-card flex items-center justify-center text-xs relative">🔔<span id="req-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500"></span></button>
+        <button onclick="switchTab('account')" title="Account & Password" class="owner-only w-8 h-8 rounded-full bg-slate-900 text-cyan-300 flex items-center justify-center text-xs font-bold soft-card">👤</button>
       </div>
     </header>
 
-    <!-- 1. MONITOR -->
     <main id="tab-monitor" class="tab-content active space-y-4">
       <div id="owner-notice-card" class="hidden bg-gradient-to-r from-indigo-600 to-cyan-600 text-white rounded-[22px] p-4 shadow-lg flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -92,7 +91,6 @@
         </div>
       </section>
 
-      <!-- Original 2-Col Quick Command Strip -->
       <section class="grid grid-cols-2 gap-2.5 owner-only">
         <button onclick="switchTab('portal-theme')" class="bg-white rounded-2xl p-3.5 soft-card flex items-center gap-3 active:scale-95"><span class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center">🎨</span><div class="text-left"><div class="text-xs font-extrabold">Portal Editor</div><div class="text-[10px] text-slate-400">4 Banners & Colors</div></div></button>
         <button onclick="switchTab('sellers')" class="bg-white rounded-2xl p-3.5 soft-card flex items-center gap-3 active:scale-95"><span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">🏪</span><div class="text-left"><div class="text-xs font-extrabold">Sub-Sellers</div><div class="text-[10px] text-slate-400">Shopkeeper Panel</div></div></button>
@@ -107,24 +105,21 @@
       </section>
     </main>
 
-    <!-- 2. DEVICES (with Voucher Badge & Rename) -->
     <main id="tab-devices" class="tab-content space-y-3.5">
       <div class="bg-white rounded-full p-1.5 flex text-xs font-bold soft-card">
         <button onclick="setFilter('all')" id="flt-all" class="flex-1 py-2 rounded-full bg-slate-100">All (<span id="cnt-all">0</span>)</button>
         <button onclick="setFilter('online')" id="flt-online" class="flex-1 py-2 rounded-full text-teal-600">Online (<span id="cnt-online">0</span>)</button>
         <button onclick="setFilter('offline')" id="flt-offline" class="flex-1 py-2 rounded-full text-slate-500">Offline (<span id="cnt-offline">0</span>)</button>
       </div>
-      <div class="flex gap-2">
-        <input id="device-search" oninput="renderDevices()" placeholder="🔍 Search device, MAC, IP..." class="flex-1 bg-white rounded-full px-4 py-2.5 text-sm outline-none soft-card"/>
-        <button onclick="fetchDashboard()" class="bg-slate-900 text-white px-4 rounded-full text-xs font-bold">↻ Refresh</button>
-      </div>
+      <div class="flex gap-2"><input id="device-search" oninput="renderDevices()" placeholder="🔍 Search device, MAC, IP..." class="flex-1 bg-white rounded-full px-4 py-2.5 text-sm outline-none soft-card"/><button onclick="fetchDashboard()" class="bg-slate-900 text-white px-4 rounded-full text-xs font-bold">↻ Refresh</button></div>
       <div id="devices-list" class="space-y-3"></div>
     </main>
 
-    <!-- 3. VOUCHERS (Speed + Data Limit GB/MB + Commercial QR Tickets) -->
     <main id="tab-vouchers" class="tab-content space-y-4">
-      <button onclick="openPrintPreview()" class="w-full bg-gradient-to-r from-teal-600 to-emerald-500 text-white py-3.5 rounded-2xl font-bold text-sm soft-card active:scale-95">🖨️ Print Branded QR Vouchers</button>
-
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="openPrintPreview()" class="bg-gradient-to-r from-teal-600 to-emerald-500 text-white py-3.5 rounded-2xl font-bold text-xs soft-card active:scale-95">🖨️ Print QR Vouchers</button>
+        <button onclick="downloadCsvReport()" class="owner-only bg-slate-900 text-cyan-300 py-3.5 rounded-2xl font-bold text-xs soft-card active:scale-95">📊 Excel / CSV Report</button>
+      </div>
       <div id="last-created-box" class="hidden bg-teal-50 border-2 border-teal-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
         <div><div class="text-[10px] font-bold text-teal-700 uppercase">সদ্য তৈরি হয়েছে</div><div id="last-created-txt" class="font-mono font-extrabold text-base text-teal-950"></div></div>
         <div class="flex gap-1.5"><button id="last-created-qr" class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">QR</button><button id="last-created-copy" class="bg-teal-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Copy</button></div>
@@ -139,12 +134,8 @@
           <div><label class="text-[10px] font-bold text-slate-400">MINS</label><input id="m-mins" type="number" value="0" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center">
-          <div><label class="text-[10px] font-bold text-slate-400">SPEED</label>
-            <select id="m-speed" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold text-xs outline-none"><option value="Unlimited">Unlim.</option><option value="2">2 Mbps</option><option value="5">5 Mbps</option><option value="10">10 Mbps</option><option value="20">20 Mbps</option></select>
-          </div>
-          <div><label class="text-[10px] font-bold text-slate-400">DATA LIMIT</label>
-            <select id="m-data" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold text-xs outline-none"><option value="0">Unlim.</option><option value="500">500 MB</option><option value="1024">1 GB</option><option value="2048">2 GB</option><option value="5120">5 GB</option><option value="10240">10 GB</option></select>
-          </div>
+          <div><label class="text-[10px] font-bold text-slate-400">SPEED</label><select id="m-speed" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold text-xs outline-none"><option value="Unlimited">Unlim.</option><option value="2">2 Mbps</option><option value="5">5 Mbps</option><option value="10">10 Mbps</option><option value="20">20 Mbps</option></select></div>
+          <div><label class="text-[10px] font-bold text-slate-400">DATA LIMIT</label><select id="m-data" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold text-xs outline-none"><option value="0">Unlim.</option><option value="500">500 MB</option><option value="1024">1 GB</option><option value="2048">2 GB</option><option value="5120">5 GB</option><option value="10240">10 GB</option></select></div>
           <div><label class="text-[10px] font-bold text-slate-400">PRICE (৳)</label><input id="m-price" type="number" value="15" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
         </div>
         <button id="btn-single-v" onclick="createSingleVoucher()" class="w-full bg-slate-900 text-white py-3.5 rounded-2xl font-extrabold text-xs uppercase active:scale-95 shadow-md">+ Create Single Voucher</button>
@@ -159,32 +150,20 @@
           <div><label class="text-[10px] font-bold text-slate-400">MINS</label><input id="b-mins" type="number" value="0" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center">
-          <div><label class="text-[10px] font-bold text-slate-400">SPEED</label>
-            <select id="b-speed" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold text-xs outline-none"><option value="Unlimited">Unlim.</option><option value="2">2 Mbps</option><option value="5">5 Mbps</option><option value="10">10 Mbps</option><option value="20">20 Mbps</option></select>
-          </div>
-          <div><label class="text-[10px] font-bold text-slate-400">DATA LIMIT</label>
-            <select id="b-data" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold text-xs outline-none"><option value="0">Unlim.</option><option value="1024">1 GB</option><option value="2048">2 GB</option><option value="5120">5 GB</option><option value="10240">10 GB</option></select>
-          </div>
+          <div><label class="text-[10px] font-bold text-slate-400">SPEED</label><select id="b-speed" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold text-xs outline-none"><option value="Unlimited">Unlim.</option><option value="2">2 Mbps</option><option value="5">5 Mbps</option><option value="10">10 Mbps</option><option value="20">20 Mbps</option></select></div>
+          <div><label class="text-[10px] font-bold text-slate-400">DATA LIMIT</label><select id="b-data" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold text-xs outline-none"><option value="0">Unlim.</option><option value="1024">1 GB</option><option value="2048">2 GB</option><option value="5120">5 GB</option><option value="10240">10 GB</option></select></div>
           <div><label class="text-[10px] font-bold text-slate-400">PRICE (৳)</label><input id="b-price" type="number" value="50" class="w-full bg-slate-100 rounded-xl p-2 text-center font-bold"/></div>
         </div>
         <button id="btn-bulk-v" onclick="createBulkVouchers()" class="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 text-white py-3.5 rounded-2xl font-extrabold text-xs uppercase active:scale-95 shadow-md">⚡ Generate Voucher Batch</button>
       </section>
 
       <section class="bg-white rounded-[26px] p-4 soft-card space-y-3">
-        <div class="bg-slate-100 rounded-2xl p-1 flex text-xs font-bold">
-          <button onclick="setVFilter('all')" id="vf-all" class="flex-1 py-2 rounded-xl bg-white shadow-sm">All Vouchers</button>
-          <button onclick="setVFilter('active')" id="vf-active" class="flex-1 py-2 rounded-xl text-slate-500">Active</button>
-          <button onclick="setVFilter('unused')" id="vf-unused" class="flex-1 py-2 rounded-xl text-slate-500">Unused</button>
-        </div>
-        <div class="flex gap-2">
-          <select id="v-val-filter" onchange="renderVouchers()" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="all">All Validity</option><option value="1 Day">1 Day</option><option value="7 Day">7 Days</option><option value="30 Day">30 Days</option></select>
-          <input id="v-search" oninput="renderVouchers()" placeholder="🔍 Search code..." class="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/>
-        </div>
+        <div class="bg-slate-100 rounded-2xl p-1 flex text-xs font-bold"><button onclick="setVFilter('all')" id="vf-all" class="flex-1 py-2 rounded-xl bg-white shadow-sm">All Vouchers</button><button onclick="setVFilter('active')" id="vf-active" class="flex-1 py-2 rounded-xl text-slate-500">Active</button><button onclick="setVFilter('unused')" id="vf-unused" class="flex-1 py-2 rounded-xl text-slate-500">Unused</button></div>
+        <div class="flex gap-2"><select id="v-val-filter" onchange="renderVouchers()" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="all">All Validity</option><option value="1 Day">1 Day</option><option value="7 Day">7 Days</option><option value="30 Day">30 Days</option></select><input id="v-search" oninput="renderVouchers()" placeholder="🔍 Search code..." class="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div>
         <div id="vouchers-list" class="divide-y divide-slate-100"></div>
       </section>
     </main>
 
-    <!-- 4. WALLET -->
     <main id="tab-wallet" class="tab-content space-y-4">
       <section class="bg-gradient-to-br from-[#0F172A] to-[#0F766E] text-white rounded-[28px] p-5 shadow-xl space-y-4">
         <div><div class="text-[11px] font-bold uppercase text-cyan-300">Available Balance</div><div id="w-balance" class="text-4xl font-extrabold mt-1">৳0.00</div></div>
@@ -196,145 +175,76 @@
         <div class="bg-white rounded-3xl p-4 soft-card"><div class="text-slate-400">Total Withdrawn</div><div id="w-withdrawn" class="text-xl font-extrabold mt-1">৳0</div></div>
         <div class="bg-white rounded-3xl p-4 soft-card"><div class="text-slate-400">Pending Payout</div><div id="w-pending" class="text-xl font-extrabold mt-1">৳0</div></div>
       </div>
-      <section class="bg-white rounded-[26px] p-4 soft-card space-y-3">
-        <div class="bg-slate-100 rounded-2xl p-1 flex text-xs font-bold"><button onclick="setWTab('all')" id="wt-all" class="flex-1 py-2 rounded-xl bg-white shadow-sm">Transactions</button><button onclick="setWTab('withdraw')" id="wt-withdraw" class="flex-1 py-2 rounded-xl text-slate-500">Withdrawals</button></div>
-        <div id="wallet-txs" class="text-xs text-slate-500"></div>
-      </section>
+      <section class="bg-white rounded-[26px] p-4 soft-card space-y-3"><div class="bg-slate-100 rounded-2xl p-1 flex text-xs font-bold"><button onclick="setWTab('all')" id="wt-all" class="flex-1 py-2 rounded-xl bg-white shadow-sm">Transactions</button><button onclick="setWTab('withdraw')" id="wt-withdraw" class="flex-1 py-2 rounded-xl text-slate-500">Withdrawals</button></div><div id="wallet-txs" class="text-xs text-slate-500"></div></section>
     </main>
 
-    <!-- 5. LINK ROUTER (with Router MAC Lock!) -->
     <main id="tab-link-router" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
       <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
-        <div class="flex items-center justify-between"><h3 class="font-extrabold text-base">🔗 Router Credentials</h3><span id="lr-live-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">⏳ Waiting...</span></div>
+        <div class="flex items-center justify-between"><h3 class="font-extrabold text-base">🔗 Router Setup & Diagnostics</h3><span id="lr-live-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">⏳ Waiting...</span></div>
+        <button onclick="generateOneTimeInstall()" class="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 text-white py-3 rounded-2xl text-xs font-extrabold shadow-md active:scale-95">🔐 Generate 15-Min One-Time Command</button>
         <pre id="cred-preview" class="bg-slate-900 text-cyan-300 p-3.5 rounded-2xl text-[11px] font-mono overflow-x-auto leading-relaxed whitespace-pre-wrap"></pre>
         <div id="install-cmd" class="hidden"></div>
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="copyText(document.getElementById('install-cmd').innerText)" class="bg-cyan-600 text-white py-3 rounded-2xl text-xs font-bold">Copy Script</button>
-          <button onclick="copyText(document.getElementById('cred-preview').innerText)" class="bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">Copy All</button>
-          <button onclick="downloadCredentials()" class="bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">⬇ .TXT</button>
-        </div>
-        <div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between text-xs">
-          <div><span class="text-slate-400">Bound Router MAC:</span><div id="lr-mac-val" class="font-mono font-bold text-slate-800">Waiting...</div></div>
-          <button onclick="unlockRouterMac()" class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl font-bold text-[11px]">🔓 Reset Lock</button>
-        </div>
+        <div class="grid grid-cols-3 gap-2"><button onclick="copyText(document.getElementById('install-cmd').innerText)" class="bg-cyan-600 text-white py-3 rounded-2xl text-xs font-bold">Copy Script</button><button onclick="copyText(document.getElementById('cred-preview').innerText)" class="bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">Copy All</button><button onclick="downloadCredentials()" class="bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">⬇ .TXT</button></div>
+        <div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between text-xs"><div><span class="text-slate-400">Ping Diagnostic:</span><div id="lr-pong-val" class="font-bold text-teal-700">Ready</div></div><button onclick="pingRouter()" class="bg-slate-900 text-cyan-300 px-3 py-1.5 rounded-xl font-bold text-[11px]">📡 Ping Router</button></div>
+        <div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between text-xs"><div><span class="text-slate-400">Bound Router MAC:</span><div id="lr-mac-val" class="font-mono font-bold text-slate-800">Waiting...</div></div><button onclick="unlockRouterMac()" class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl font-bold text-[11px]">🔓 Reset Lock</button></div>
+        <a href="/guide.html" class="block text-center bg-teal-50 text-teal-700 border border-teal-200 py-2.5 rounded-xl text-xs font-extrabold">📖 কীভাবে সেটআপ করবেন? (বাংলা গাইড দেখুন)</a>
       </section>
-      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
-        <h3 class="font-extrabold text-sm">নতুন আরেকটি রাউটার যোগ করুন</h3>
-        <input id="new-rid" placeholder="New Router ID (e.g. market_wifi)" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-sm font-bold outline-none"/>
-        <input id="new-rpass" placeholder="Router Admin Password (Optional)" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-sm font-bold outline-none"/>
-        <button onclick="addRouter()" class="w-full bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">+ Add New Router</button>
-      </section>
+      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-sm">নতুন আরেকটি রাউটার যোগ করুন</h3><input id="new-rid" placeholder="New Router ID (e.g. market_wifi)" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-sm font-bold outline-none"/><input id="new-rpass" placeholder="Router Admin Password (Optional)" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-sm font-bold outline-none"/><button onclick="addRouter()" class="w-full bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">+ Add New Router</button></section>
     </main>
 
-    <!-- 6. PACKAGES (Speed + Data Limit) -->
-    <main id="tab-packages" class="tab-content space-y-4">
-      <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
-        <h3 class="font-extrabold text-base">📦 প্যাকেজ তৈরি বা এডিট করুন</h3>
-        <input id="pkg-name" placeholder="Package Name (e.g. 30 Days)" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
-        <input id="pkg-bn" placeholder="Bangla Label (e.g. ৩০ দিন আনলিমিটেড)" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
-        <div class="grid grid-cols-2 gap-2">
-          <input id="pkg-price" type="number" placeholder="Price (৳)" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/>
-          <input id="pkg-mins" type="number" placeholder="Minutes (1440=1Day)" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <select id="pkg-speed" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="Unlimited">Unlimited Speed</option><option value="2">2 Mbps</option><option value="5">5 Mbps</option><option value="10">10 Mbps</option><option value="15">15 Mbps</option></select>
-          <select id="pkg-data" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="0">Unlimited Data</option><option value="1024">1 GB Limit</option><option value="2048">2 GB Limit</option><option value="5120">5 GB Limit</option><option value="10240">10 GB Limit</option></select>
-        </div>
-        <button onclick="addPackage()" class="w-full bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold">+ Add New Package</button>
-      </section>
-      <div id="packages-list" class="space-y-2.5"></div>
-    </main>
-
-    <!-- 7. REQUESTS, 8. CHAT, 9. WHITELIST, 10. RESET MAC, 11. LB, 12. INSIGHTS -->
+    <main id="tab-packages" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">📦 প্যাকেজ তৈরি বা এডিট করুন</h3><input id="pkg-name" placeholder="Package Name (e.g. 30 Days)" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/><input id="pkg-bn" placeholder="Bangla Label (e.g. ৩০ দিন আনলিমিটেড)" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/><div class="grid grid-cols-2 gap-2"><input id="pkg-price" type="number" placeholder="Price (৳)" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/><input id="pkg-mins" type="number" placeholder="Minutes (1440=1Day)" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/></div><div class="grid grid-cols-2 gap-2"><select id="pkg-speed" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="Unlimited">Unlimited Speed</option><option value="2">2 Mbps</option><option value="5">5 Mbps</option><option value="10">10 Mbps</option><option value="15">15 Mbps</option></select><select id="pkg-data" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="0">Unlimited Data</option><option value="1024">1 GB Limit</option><option value="2048">2 GB Limit</option><option value="5120">5 GB Limit</option><option value="10240">10 GB Limit</option></select></div><button onclick="addPackage()" class="w-full bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold">+ Add New Package</button></section><div id="packages-list" class="space-y-2.5"></div></main>
     <main id="tab-requests" class="tab-content space-y-3"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><div class="bg-white rounded-[24px] p-4 soft-card"><h3 class="font-extrabold text-base">🔔 Package Requests</h3><p class="text-xs text-slate-400">Approve করলেই কাস্টমারের পোর্টালে অটো ভাউচার চলে যাবে!</p></div><div id="requests-list" class="space-y-2.5"></div></main>
     <main id="tab-chat" class="tab-content space-y-3"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><div class="bg-white rounded-[26px] p-5 soft-card space-y-3"><div class="flex justify-between items-center"><h3 class="font-extrabold text-base">💬 Customer Chat</h3><button onclick="clearChat()" class="text-xs text-rose-500 font-bold">Clear</button></div><div id="chat-messages" class="bg-slate-100 rounded-2xl p-3 h-72 overflow-y-auto space-y-2 text-xs"></div><div class="flex gap-2"><input id="chat-reply-input" placeholder="রিপ্লাই লিখুন..." class="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 text-sm outline-none"/><button onclick="sendChatReply()" class="bg-slate-900 text-white px-4 rounded-2xl text-xs font-bold">Send</button></div></div></main>
     <main id="tab-whitelist" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">🛡️ MAC Whitelist</h3><input id="wl-mac" placeholder="MAC (e.g. aa:bb:cc:11:22:33)" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-mono outline-none"/><input id="wl-note" placeholder="Device Owner Name" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm outline-none"/><button onclick="addWhitelist()" class="w-full bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold">+ Add to Whitelist</button></section><div id="whitelist-list" class="space-y-2"></div></main>
     <main id="tab-reset-mac" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">🔄 Reset Voucher MAC</h3><input id="rm-code" placeholder="Enter Voucher Code" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-center font-mono font-bold uppercase outline-none"/><button onclick="resetMac()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">Reset MAC & Unlock</button></section><section class="bg-white rounded-[26px] p-4 soft-card space-y-2"><h4 class="font-bold text-xs text-slate-500 uppercase">Active / Bound Vouchers</h4><div id="bound-vouchers-list" class="divide-y text-xs"></div></section></main>
     <main id="tab-leaderboard" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><div class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">🏆 Top Data Users</h3><div id="lb-list" class="space-y-2 text-xs"></div></div><div class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">💎 Top Revenue Vouchers</h3><div id="lb-vouchers" class="space-y-2 text-xs"></div></div></main>
-    <main id="tab-insights" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><div class="bg-white rounded-[26px] p-5 soft-card space-y-4"><h3 class="font-extrabold text-base">📈 Business Insights</h3><div id="insights-box" class="grid grid-cols-2 gap-3 text-center"></div><div><div class="flex justify-between text-xs font-bold mb-1.5"><span>Voucher Usage Rate</span><span id="ins-pct">0%</span></div><div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div id="ins-bar" class="h-full bg-teal-600" style="width:0%"></div></div></div></div></main>
-
-    <!-- 13. REMOTE & 18. UPDATE -->
+    <main id="tab-insights" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><div class="bg-white rounded-[26px] p-5 soft-card space-y-4"><h3 class="font-extrabold text-base">📈 Business Insights</h3><div id="insights-box" class="grid grid-cols-2 gap-3 text-center"></div><div><div class="flex justify-between text-xs font-bold mb-1.5"><span>Voucher Usage Rate</span><span id="ins-pct">0%</span></div><div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div id="ins-bar" class="h-full bg-teal-600" style="width:0%"></div></div></div><button onclick="downloadCsvReport()" class="w-full bg-slate-900 text-cyan-300 py-3 rounded-2xl text-xs font-extrabold">📊 Download Excel / CSV Report</button></div></main>
     <main id="tab-remote-access" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><div class="flex justify-between items-center"><h3 class="font-extrabold text-base">📡 Remote Router Control</h3><span id="rem-status" class="text-xs font-bold text-slate-400">OFFLINE</span></div><div class="bg-slate-100 rounded-2xl p-3 text-xs space-y-1"><div>Router ID: <b id="rem-rid">-</b></div><div>Uptime: <b id="rem-up">0h 0m</b> • CPU: <b id="rem-cpu">0%</b></div></div><div class="grid grid-cols-2 gap-2.5"><button onclick="sendRemote('RESTART_NDS')" class="bg-sky-50 text-sky-700 py-3.5 rounded-2xl text-xs font-bold">↻ Restart Portal</button><button onclick="sendRemote('REBOOT')" class="bg-rose-50 text-rose-600 py-3.5 rounded-2xl text-xs font-bold">⚡ Reboot Router</button></div></section></main>
-    <main id="tab-update" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card text-center space-y-3"><div class="text-3xl">☁️</div><h3 class="font-extrabold text-base">Router Agent Update</h3><p class="text-xs text-slate-400">Installed Version: <strong id="agent-ver">v4.0.0</strong></p><button onclick="sendRemote('UPDATE_AGENT')" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">Push Remote Update</button></section></main>
+    <main id="tab-update" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card text-center space-y-3"><div class="text-3xl">☁️</div><h3 class="font-extrabold text-base">Router Agent Update</h3><p class="text-xs text-slate-400">Installed Version: <strong id="agent-ver">v5.0.0</strong></p><button onclick="sendRemote('UPDATE_AGENT')" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">Push Remote Update</button></section></main>
+    <main id="tab-portal-theme" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">🎨 সম্পূর্ণ পোর্টাল এডিটর</h3><div><label class="text-[10px] font-bold text-slate-400">HOTSPOT BRAND NAME</label><input id="th-brand" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">HERO BANNER TEXT</label><input id="th-htitle" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">SERVICE BANNER TITLE</label><input id="th-ptitle" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">PRINT VOUCHER FOOTER NOTE</label><input id="th-vfoot" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div><div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] font-bold text-slate-400">PORTAL COLOR</label><select id="th-accent" class="w-full bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="teal">Teal & Emerald</option><option value="indigo">Royal Indigo</option><option value="rose">Magenta Rose</option><option value="ocean">Ocean Blue</option></select></div><div><label class="text-[10px] font-bold text-slate-400">FREE TRIAL MINS</label><select id="th-tmins" class="w-full bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="5">5 Minutes</option><option value="10">10 Minutes</option><option value="15">15 Minutes</option></select></div></div><div class="space-y-2 text-xs font-bold"><label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Show Voucher Box</span><input id="th-vbox" type="checkbox" class="w-4 h-4 accent-teal-600"/></label><label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Show Packages</span><input id="th-pkgs" type="checkbox" class="w-4 h-4 accent-teal-600"/></label><label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Show Live Chat</span><input id="th-chat" type="checkbox" class="w-4 h-4 accent-teal-600"/></label><label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Enable Free Wi-Fi Trial (1/Day)</span><input id="th-trial" type="checkbox" class="w-4 h-4 accent-teal-600"/></label></div><button onclick="saveTheme()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">💾 Save Theme & Texts</button><a id="portal-preview-link" href="/p/shohel" target="_blank" class="block text-center bg-slate-900 text-cyan-300 py-3 rounded-2xl text-xs font-bold">Open My Public Portal ↗</a></section><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-sm">🖼️ পোর্টালের ৪টি ছবি পরিবর্তন (Max 1MB)</h3><div id="portal-img-slots" class="space-y-2.5"></div></section></main>
+    <main id="tab-telegram" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><div class="flex items-center justify-between"><h3 class="font-extrabold text-base">✈️ Telegram Bot Alerts</h3><span id="tg-saved-badge" class="hidden text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">✅ Token Saved</span></div><p class="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl">১. @BotFather থেকে টোকেন নিন • ২. নিজের বটে <b>/start</b> চাপুন • ৩. @userinfobot থেকে Chat ID নিন</p><div><label class="text-[10px] font-bold text-slate-400">BOT TOKEN</label><input id="tg-token" placeholder="7123456789:AAH..." class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">YOUR CHAT ID (NUMBERS ONLY)</label><input id="tg-chat" placeholder="e.g. 5123456789" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/></div><div class="grid grid-cols-2 gap-2"><button onclick="saveTelegram(false)" class="bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">Save</button><button onclick="saveTelegram(true)" class="bg-sky-500 text-white py-3 rounded-2xl text-xs font-bold">Save & Test</button></div></section></main>
 
-    <!-- 14. FULL PORTAL THEME & 4-IMAGE CUSTOM UPLOADER -->
-    <main id="tab-portal-theme" class="tab-content space-y-4">
+    <main id="tab-payment" class="tab-content space-y-4">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
       <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
-        <h3 class="font-extrabold text-base">🎨 সম্পূর্ণ পোর্টাল এডিটর</h3>
-        <div><label class="text-[10px] font-bold text-slate-400">HOTSPOT BRAND NAME</label><input id="th-brand" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
-        <div><label class="text-[10px] font-bold text-slate-400">HERO BANNER TEXT</label><input id="th-htitle" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div>
-        <div><label class="text-[10px] font-bold text-slate-400">SERVICE BANNER TITLE</label><input id="th-ptitle" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div>
-        <div><label class="text-[10px] font-bold text-slate-400">PRINT VOUCHER FOOTER NOTE</label><input id="th-vfoot" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-bold outline-none"/></div>
-        <div class="grid grid-cols-2 gap-2">
-          <div><label class="text-[10px] font-bold text-slate-400">PORTAL COLOR</label>
-            <select id="th-accent" class="w-full bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="teal">Teal & Emerald</option><option value="indigo">Royal Indigo</option><option value="rose">Magenta Rose</option><option value="ocean">Ocean Blue</option></select>
-          </div>
-          <div><label class="text-[10px] font-bold text-slate-400">FREE TRIAL MINS</label>
-            <select id="th-tmins" class="w-full bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"><option value="5">5 Minutes</option><option value="10">10 Minutes</option><option value="15">15 Minutes</option></select>
-          </div>
-        </div>
-        <div class="space-y-2 text-xs font-bold">
-          <label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Show Voucher Box</span><input id="th-vbox" type="checkbox" class="w-4 h-4 accent-teal-600"/></label>
-          <label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Show Packages</span><input id="th-pkgs" type="checkbox" class="w-4 h-4 accent-teal-600"/></label>
-          <label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Show Live Chat</span><input id="th-chat" type="checkbox" class="w-4 h-4 accent-teal-600"/></label>
-          <label class="flex justify-between bg-slate-100 p-3 rounded-xl"><span>Enable Free Wi-Fi Trial</span><input id="th-trial" type="checkbox" class="w-4 h-4 accent-teal-600"/></label>
-        </div>
-        <button onclick="saveTheme()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">💾 Save Theme & Texts</button>
-        <a id="portal-preview-link" href="/p/shohel" target="_blank" class="block text-center bg-slate-900 text-cyan-300 py-3 rounded-2xl text-xs font-bold">Open My Public Portal ↗</a>
+        <h3 class="font-extrabold text-base">💳 Manual Payment & Contact</h3>
+        <div><label class="text-[10px] font-bold text-slate-400">BKASH NUMBER</label><input id="pay-bkash" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">NAGAD NUMBER</label><input id="pay-nagad" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">ROCKET NUMBER</label><input id="pay-rocket" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">WHATSAPP (88017...)</label><input id="pay-wa" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">SUPPORT CALL NUMBER</label><input id="pay-phone" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div>
       </section>
-
-      <!-- 4 Image Slots (Max 1MB, Auto-Compressed!) -->
       <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
-        <h3 class="font-extrabold text-sm">🖼️ পোর্টালের ৪টি ছবি পরিবর্তন (Max 1MB)</h3>
-        <div id="portal-img-slots" class="space-y-2.5"></div>
+        <h3 class="font-extrabold text-sm">⚡ Auto bKash/Nagad (UddoktaPay API)</h3>
+        <label class="flex justify-between bg-teal-50 text-teal-800 p-3 rounded-xl text-xs font-bold"><span>Enable Auto Online Payment</span><input id="pay-auto" type="checkbox" class="w-4 h-4 accent-teal-600"/></label>
+        <div><label class="text-[10px] font-bold text-slate-400">GATEWAY BASE URL</label><input id="pay-gurl" placeholder="https://sandbox.uddoktapay.com" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/></div>
+        <div><label class="text-[10px] font-bold text-slate-400">API KEY</label><input id="pay-apikey" placeholder="Paste UddoktaPay API Key" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/></div>
+        <button onclick="savePayment()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">💾 Save All Payment Settings</button>
       </section>
     </main>
 
-    <!-- 15. TELEGRAM & 16. PAYMENT -->
-    <main id="tab-telegram" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><div class="flex items-center justify-between"><h3 class="font-extrabold text-base">✈️ Telegram Bot Alerts</h3><span id="tg-saved-badge" class="hidden text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">✅ Token Saved</span></div><p class="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl">১. @BotFather থেকে টোকেন নিন • ২. নিজের বটে <b>/start</b> চাপুন • ৩. @userinfobot থেকে Chat ID নিন</p><div><label class="text-[10px] font-bold text-slate-400">BOT TOKEN</label><input id="tg-token" placeholder="7123456789:AAH..." class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">YOUR CHAT ID</label><input id="tg-chat" placeholder="e.g. 5123456789" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-xs font-mono outline-none"/></div><div class="grid grid-cols-2 gap-2"><button onclick="saveTelegram(false)" class="bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">Save</button><button onclick="saveTelegram(true)" class="bg-sky-500 text-white py-3 rounded-2xl text-xs font-bold">Save & Test</button></div></section></main>
-    <main id="tab-payment" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">💳 Payment & Contact Setup</h3><div><label class="text-[10px] font-bold text-slate-400">BKASH NUMBER</label><input id="pay-bkash" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">NAGAD NUMBER</label><input id="pay-nagad" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">ROCKET NUMBER</label><input id="pay-rocket" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">WHATSAPP (88017...)</label><input id="pay-wa" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">SUPPORT CALL NUMBER</label><input id="pay-phone" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><button onclick="savePayment()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">Save Payment & Contact</button></section></main>
-
-    <!-- 17. ACCOUNT, 19. SETTINGS, 20. SUB-SELLERS -->
     <main id="tab-account" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">👤 My Account & Password</h3><div><label class="text-[10px] font-bold text-slate-400">FULL / BUSINESS NAME</label><input id="acc-name" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">EMAIL</label><input id="acc-email" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">CHANGE PASSWORD (4+ অক্ষর)</label><input id="acc-pass" type="password" placeholder="নতুন পাসওয়ার্ড লিখুন" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><button onclick="saveAccount()" class="w-full bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">Update Profile & Password</button></section></main>
+    <main id="tab-settings" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">📶 WiFi SSID Settings</h3><div><label class="text-[10px] font-bold text-slate-400">2.4 GHZ WIFI SSID</label><input id="set-ssid24" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">5 GHZ WIFI SSID</label><input id="set-ssid5" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><button onclick="saveWifiSettings()" class="w-full bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">💾 Save WiFi SSID</button></section><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><div class="flex items-center justify-between"><h3 class="font-extrabold text-sm">🛡️ Hotspot Anti-Tethering</h3><span id="tether-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100">DISABLED</span></div><select id="set-tether" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-xs font-bold outline-none"><option value="false">Allow Hotspot Sharing</option><option value="true">Block Hotspot Sharing (TTL=1)</option></select><button onclick="saveTether()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">Save Anti-Tethering</button></section><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-sm">🕒 Schedule Auto Reboot</h3><select id="set-reboot" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-xs font-bold outline-none"><option value="off">Disabled</option><option value="03">Daily 3:00 AM</option><option value="04">Daily 4:00 AM</option><option value="05">Daily 5:00 AM</option><option value="00">Daily 12:00 AM</option></select><button onclick="saveRebootSchedule()" class="w-full bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold">Save Reboot Schedule</button></section><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-sm">💾 Data Backup & Restore</h3><div class="grid grid-cols-2 gap-2.5"><button onclick="downloadBackup()" class="bg-sky-50 text-sky-700 py-3 rounded-2xl text-xs font-bold">⬇ Backup JSON</button><label class="bg-emerald-50 text-emerald-700 py-3 rounded-2xl text-xs font-bold text-center cursor-pointer">⬆ Restore JSON<input type="file" accept=".json" onchange="restoreBackup(this)" class="hidden"/></label></div></section><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-sm">⚡ Hardware Control & Gateway</h3><div class="flex gap-2"><input id="set-gw" placeholder="Gateway Name" class="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/><button onclick="saveSettings()" class="bg-cyan-600 text-white px-4 rounded-2xl text-xs font-bold">Save</button></div><button onclick="sendRemote('REBOOT')" class="w-full bg-amber-500 text-white py-3 rounded-2xl text-xs font-bold">↻ Reboot System</button><button onclick="confirmFactoryReset()" class="w-full bg-rose-600 text-white py-3 rounded-2xl text-xs font-bold">⚠️ Factory Reset Router</button></section></main>
+    <main id="tab-sellers" class="tab-content space-y-4"><button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button><section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">🏪 দোকানদার / রিসেলার যোগ করুন</h3><input id="sl-name" placeholder="Shop / Seller Name" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/><div class="grid grid-cols-2 gap-2"><input id="sl-user" placeholder="Username" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/><input id="sl-pass" placeholder="Password" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/></div><button onclick="addSeller()" class="w-full bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold">+ Create Seller Account</button></section><div id="sellers-list" class="space-y-2"></div></main>
 
-    <main id="tab-settings" class="tab-content space-y-4">
-      <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-base">📶 WiFi SSID Settings</h3><div><label class="text-[10px] font-bold text-slate-400">2.4 GHZ WIFI SSID</label><input id="set-ssid24" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><div><label class="text-[10px] font-bold text-slate-400">5 GHZ WIFI SSID</label><input id="set-ssid5" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/></div><button onclick="saveWifiSettings()" class="w-full bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold">💾 Save WiFi SSID</button></section>
-      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><div class="flex items-center justify-between"><h3 class="font-extrabold text-sm">🛡️ Hotspot Anti-Tethering</h3><span id="tether-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100">DISABLED</span></div><select id="set-tether" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-xs font-bold outline-none"><option value="false">Allow Hotspot Sharing</option><option value="true">Block Hotspot Sharing (TTL=1)</option></select><button onclick="saveTether()" class="w-full bg-teal-600 text-white py-3 rounded-2xl text-xs font-bold">Save Anti-Tethering</button></section>
-      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-sm">🕒 Schedule Auto Reboot</h3><select id="set-reboot" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-xs font-bold outline-none"><option value="off">Disabled</option><option value="03">Daily 3:00 AM</option><option value="04">Daily 4:00 AM</option><option value="05">Daily 5:00 AM</option><option value="00">Daily 12:00 AM</option></select><button onclick="saveRebootSchedule()" class="w-full bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold">Save Reboot Schedule</button></section>
-      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-sm">💾 Data Backup & Restore</h3><div class="grid grid-cols-2 gap-2.5"><button onclick="downloadBackup()" class="bg-sky-50 text-sky-700 py-3 rounded-2xl text-xs font-bold">⬇ Backup JSON</button><label class="bg-emerald-50 text-emerald-700 py-3 rounded-2xl text-xs font-bold text-center cursor-pointer">⬆ Restore JSON<input type="file" accept=".json" onchange="restoreBackup(this)" class="hidden"/></label></div></section>
-      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3"><h3 class="font-extrabold text-sm">⚡ Hardware Control & Gateway</h3><div class="flex gap-2"><input id="set-gw" placeholder="Gateway Name" class="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/><button onclick="saveSettings()" class="bg-cyan-600 text-white px-4 rounded-2xl text-xs font-bold">Save</button></div><button onclick="sendRemote('REBOOT')" class="w-full bg-amber-500 text-white py-3 rounded-2xl text-xs font-bold">↻ Reboot System</button><button onclick="confirmFactoryReset()" class="w-full bg-rose-600 text-white py-3 rounded-2xl text-xs font-bold">⚠️ Factory Reset Router</button></section>
-    </main>
-
-    <main id="tab-sellers" class="tab-content space-y-4">
-      <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
-      <section class="bg-white rounded-[26px] p-5 soft-card space-y-3">
-        <h3 class="font-extrabold text-base">🏪 দোকানদার / রিসেলার যোগ করুন</h3>
-        <p class="text-[11px] text-slate-400">দোকানদাররা শুধু ভাউচার বানিয়ে বিক্রি করতে পারবে, কোনো সেটিংস দেখতে পারবে না</p>
-        <input id="sl-name" placeholder="Shop / Seller Name" class="w-full bg-slate-100 rounded-2xl px-4 py-2.5 text-sm font-bold outline-none"/>
-        <div class="grid grid-cols-2 gap-2"><input id="sl-user" placeholder="Username" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/><input id="sl-pass" placeholder="Password" class="bg-slate-100 rounded-2xl px-3 py-2.5 text-xs font-bold outline-none"/></div>
-        <button onclick="addSeller()" class="w-full bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold">+ Create Seller Account</button>
-      </section>
-      <div id="sellers-list" class="space-y-2"></div>
-    </main>
-
-    <!-- 21. SUPER ADMIN COMMAND CENTER -->
-    <main id="tab-admin-users" class="tab-content space-y-4">
+    <main id="tab-admin-users" class="tab-content space-y-3.5">
       <button onclick="switchTab('monitor')" class="text-xs font-bold text-slate-500">← Back to Monitor</button>
       <div id="admin-summary" class="grid grid-cols-2 gap-2.5 text-center"></div>
-      <section class="bg-white rounded-[24px] p-4 soft-card space-y-2.5">
-        <h4 class="font-extrabold text-xs uppercase text-slate-500">📢 Broadcast Message to All Buyers</h4>
-        <div class="flex gap-2"><input id="bc-text" placeholder="সব বায়ারকে নোটিশ লিখুন..." class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-xs font-semibold outline-none"/><button onclick="sendBroadcast()" class="bg-slate-900 text-white px-4 rounded-xl text-xs font-bold">Send All</button></div>
-      </section>
+      <div class="bg-white rounded-full p-1.5 flex text-[10px] font-bold soft-card">
+        <button onclick="setBFilter('all')" id="bf-all" class="flex-1 py-2 rounded-full bg-slate-900 text-cyan-300">All</button>
+        <button onclick="setBFilter('router')" id="bf-router" class="flex-1 py-2 rounded-full text-teal-600">🟢 Router</button>
+        <button onclick="setBFilter('user')" id="bf-user" class="flex-1 py-2 rounded-full text-sky-600">🌐 User</button>
+        <button onclick="setBFilter('earn')" id="bf-earn" class="flex-1 py-2 rounded-full text-amber-600">💰 Earn</button>
+        <button onclick="setBFilter('trash')" id="bf-trash" class="flex-1 py-2 rounded-full text-rose-500">♻️ Trash</button>
+      </div>
+      <input id="b-search" oninput="renderBuyers()" placeholder="🔍 Search buyer or router..." class="w-full bg-white rounded-full px-4 py-2.5 text-xs font-bold outline-none soft-card"/>
+      <section class="bg-white rounded-[22px] p-3.5 soft-card"><div class="flex gap-2"><input id="bc-text" placeholder="📢 সব বায়ারকে Broadcast মেসেজ লিখুন..." class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-xs font-semibold outline-none"/><button onclick="sendBroadcast()" class="bg-slate-900 text-white px-4 rounded-xl text-xs font-bold">Send All</button></div></section>
       <button onclick="openAddBuyerModal()" class="w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white py-3 rounded-2xl text-xs font-extrabold">+ Create New Buyer Account</button>
       <div id="admin-users-list" class="space-y-2.5"></div>
     </main>
   </div>
 
-  <!-- Bottom Nav -->
   <nav class="fixed bottom-3.5 left-1/2 -translate-x-1/2 w-[92%] max-w-[400px] bg-slate-900/95 backdrop-blur-md text-slate-400 rounded-[28px] px-4 py-2 flex items-center justify-between shadow-2xl z-30 no-print border border-white/10">
     <button onclick="switchTab('monitor')" id="nav-monitor" class="flex flex-col items-center px-3 py-1.5 rounded-2xl bg-cyan-500/15 text-cyan-300 text-[11px] font-bold"><span class="text-base">⊞</span>Monitor</button>
     <button onclick="switchTab('devices')" id="nav-devices" class="owner-only flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]"><span class="text-base">📱</span>Devices</button>
@@ -343,77 +253,13 @@
     <button onclick="openModules()" class="flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]"><span class="text-base">🎛️</span>More</button>
   </nav>
 
-  <!-- ORIGINAL CATEGORIZED COMMAND DRAWER -->
-  <div id="modules-modal" onclick="if(event.target===this)closeModules()" style="display:none" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] z-[80] items-end justify-center no-print">
-    <div class="bg-[#EEF2F7] w-full max-w-[430px] rounded-t-[32px] p-5 pb-8 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
-      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div>
-      <div class="flex items-center justify-between"><h3 class="font-extrabold text-lg">Command Modules</h3><button onclick="closeModules()" class="w-9 h-9 rounded-full bg-white flex items-center justify-center font-bold shadow-sm">✕</button></div>
-      <div id="all-modules-grid" class="space-y-4"></div>
-    </div>
-  </div>
-
-  <!-- Voucher QR Code Modal (Branded Card) -->
-  <div id="qr-modal" style="display:none" class="fixed inset-0 bg-slate-900/60 z-[88] items-center justify-center p-4 no-print">
-    <div class="bg-white w-full max-w-xs rounded-[28px] p-5 text-center space-y-3 shadow-2xl border-2 border-teal-500/20">
-      <div id="qr-brand-top" class="text-sm font-extrabold text-teal-700"></div>
-      <div id="qr-box" class="qr-wrap w-44 mx-auto bg-white p-2 rounded-2xl border"></div>
-      <div id="qr-code-label" class="font-mono text-xl font-extrabold tracking-widest text-slate-900"></div>
-      <div id="qr-meta" class="text-xs text-slate-500 font-semibold"></div>
-      <div id="qr-foot-note" class="text-[10px] text-slate-400"></div>
-      <button onclick="$('qr-modal').style.display='none'" class="w-full bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">Close</button>
-    </div>
-  </div>
-
-  <!-- Create Buyer Modal (Super Admin) -->
-  <div id="add-buyer-modal" style="display:none" class="fixed inset-0 bg-slate-900/55 z-[88] items-center justify-center p-4 no-print">
-    <div class="bg-white w-full max-w-xs rounded-[28px] p-5 space-y-3 shadow-2xl">
-      <h3 class="font-extrabold text-base text-center">➕ Create New Buyer</h3>
-      <input id="nb-name" placeholder="Business Name" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none"/>
-      <input id="nb-user" placeholder="Username" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none"/>
-      <input id="nb-rid" placeholder="Router ID" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none"/>
-      <input id="nb-pass" placeholder="Password" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none"/>
-      <div class="grid grid-cols-2 gap-2"><button onclick="$('add-buyer-modal').style.display='none'" class="bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button><button onclick="submitNewBuyer()" class="bg-teal-600 text-white py-2.5 rounded-xl text-xs font-bold">Create</button></div>
-    </div>
-  </div>
-
-  <!-- Direct Chat Modal -->
-  <div id="direct-chat-modal" style="display:none" class="fixed inset-0 bg-slate-900/55 z-[85] items-center justify-center p-4 no-print">
-    <div class="bg-white w-full max-w-sm rounded-[28px] p-5 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between"><div><h3 id="dc-title" class="font-extrabold text-base">💬 Message</h3><p id="dc-sub" class="text-[11px] text-slate-400"></p></div><button onclick="closeDirectChat()" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-xs">✕</button></div>
-      <div id="dc-messages" class="bg-slate-100 rounded-2xl p-3 h-64 overflow-y-auto space-y-2 text-xs"></div>
-      <div class="flex gap-2"><input id="dc-input" placeholder="মেসেজ লিখুন..." class="flex-1 bg-slate-100 rounded-2xl px-3.5 py-2.5 text-xs font-semibold outline-none"/><button onclick="sendDirectMsg()" class="bg-gradient-to-r from-teal-600 to-cyan-600 text-white px-4 rounded-2xl text-xs font-bold">Send</button></div>
-    </div>
-  </div>
-
-  <!-- Confirm Modal -->
-  <div id="confirm-modal" style="display:none" class="fixed inset-0 bg-slate-900/55 z-[88] items-center justify-center p-4 no-print">
-    <div class="bg-white w-full max-w-xs rounded-[28px] p-5 text-center space-y-3 shadow-2xl">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">⚠️</div>
-      <h3 id="cm-title" class="font-extrabold text-base">Confirm Action</h3>
-      <p id="cm-text" class="text-xs text-slate-500"></p>
-      <div class="grid grid-cols-2 gap-2 pt-1"><button onclick="$('confirm-modal').style.display='none'" class="bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button><button onclick="executeConfirm()" class="bg-rose-600 text-white py-2.5 rounded-xl text-xs font-bold">Confirm</button></div>
-    </div>
-  </div>
-
-  <!-- Custom Input Modal -->
-  <div id="input-modal" style="display:none" class="fixed inset-0 bg-slate-900/50 z-[85] items-center justify-center p-4 no-print">
-    <div class="bg-white w-full max-w-xs rounded-[28px] p-5 space-y-3 shadow-2xl">
-      <h3 id="im-title" class="font-extrabold text-base text-center">Input</h3>
-      <input id="im-val" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-center font-extrabold text-base outline-none"/>
-      <div class="grid grid-cols-2 gap-2"><button onclick="$('input-modal').style.display='none'" class="bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button><button onclick="submitInputModal()" class="bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">Confirm</button></div>
-    </div>
-  </div>
-
-  <!-- Commercial Print Preview Modal (Hotspot Name + Logo + Side QR + Footer) -->
-  <div id="print-modal" style="display:none" class="fixed inset-0 bg-slate-900/60 z-[85] items-center justify-center p-4">
-    <div id="print-modal-box" class="bg-white w-full max-w-md rounded-[28px] p-5 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
-      <div class="flex justify-between items-center no-print">
-        <h3 class="font-extrabold text-base">🖨️ Commercial QR Vouchers</h3>
-        <div class="flex gap-2"><button onclick="window.print()" class="bg-teal-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Print / PDF</button><button onclick="$('print-modal').style.display='none'" class="bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-bold">✕</button></div>
-      </div>
-      <div id="print-area" class="grid grid-cols-1 gap-3"></div>
-    </div>
-  </div>
+  <div id="modules-modal" onclick="if(event.target===this)closeModules()" style="display:none" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] z-[80] items-end justify-center no-print"><div class="bg-[#EEF2F7] w-full max-w-[430px] rounded-t-[32px] p-5 pb-8 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div><div class="flex items-center justify-between"><h3 class="font-extrabold text-lg">Command Modules</h3><button onclick="closeModules()" class="w-9 h-9 rounded-full bg-white flex items-center justify-center font-bold shadow-sm">✕</button></div><div id="all-modules-grid" class="space-y-4"></div></div></div>
+  <div id="qr-modal" style="display:none" class="fixed inset-0 bg-slate-900/60 z-[88] items-center justify-center p-4 no-print"><div class="bg-white w-full max-w-xs rounded-[28px] p-5 text-center space-y-3 shadow-2xl border-2 border-teal-500/20"><div id="qr-brand-top" class="text-sm font-extrabold text-teal-700"></div><div id="qr-box" class="qr-wrap w-44 mx-auto bg-white p-2 rounded-2xl border"></div><div id="qr-code-label" class="font-mono text-xl font-extrabold tracking-widest text-slate-900"></div><div id="qr-meta" class="text-xs text-slate-500 font-semibold"></div><div id="qr-foot-note" class="text-[10px] text-slate-400"></div><button onclick="$('qr-modal').style.display='none'" class="w-full bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">Close</button></div></div>
+  <div id="add-buyer-modal" style="display:none" class="fixed inset-0 bg-slate-900/55 z-[88] items-center justify-center p-4 no-print"><div class="bg-white w-full max-w-xs rounded-[28px] p-5 space-y-3 shadow-2xl"><h3 class="font-extrabold text-base text-center">➕ Create New Buyer</h3><input id="nb-name" placeholder="Business Name" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none"/><input id="nb-user" placeholder="Username" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none"/><input id="nb-rid" placeholder="Router ID" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none"/><input id="nb-pass" placeholder="Password" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none"/><div class="grid grid-cols-2 gap-2"><button onclick="$('add-buyer-modal').style.display='none'" class="bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button><button onclick="submitNewBuyer()" class="bg-teal-600 text-white py-2.5 rounded-xl text-xs font-bold">Create</button></div></div></div>
+  <div id="direct-chat-modal" style="display:none" class="fixed inset-0 bg-slate-900/55 z-[85] items-center justify-center p-4 no-print"><div class="bg-white w-full max-w-sm rounded-[28px] p-5 space-y-3 shadow-2xl"><div class="flex items-center justify-between"><div><h3 id="dc-title" class="font-extrabold text-base">💬 Message</h3><p id="dc-sub" class="text-[11px] text-slate-400"></p></div><button onclick="closeDirectChat()" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-xs">✕</button></div><div id="dc-messages" class="bg-slate-100 rounded-2xl p-3 h-64 overflow-y-auto space-y-2 text-xs"></div><div class="flex gap-2"><input id="dc-input" placeholder="মেসেজ লিখুন..." class="flex-1 bg-slate-100 rounded-2xl px-3.5 py-2.5 text-xs font-semibold outline-none"/><button onclick="sendDirectMsg()" class="bg-gradient-to-r from-teal-600 to-cyan-600 text-white px-4 rounded-2xl text-xs font-bold">Send</button></div></div></div>
+  <div id="confirm-modal" style="display:none" class="fixed inset-0 bg-slate-900/55 z-[88] items-center justify-center p-4 no-print"><div class="bg-white w-full max-w-xs rounded-[28px] p-5 text-center space-y-3 shadow-2xl"><div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">⚠️</div><h3 id="cm-title" class="font-extrabold text-base">Confirm Action</h3><p id="cm-text" class="text-xs text-slate-500"></p><div class="grid grid-cols-2 gap-2 pt-1"><button onclick="$('confirm-modal').style.display='none'" class="bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button><button onclick="executeConfirm()" class="bg-rose-600 text-white py-2.5 rounded-xl text-xs font-bold">Confirm</button></div></div></div>
+  <div id="input-modal" style="display:none" class="fixed inset-0 bg-slate-900/50 z-[85] items-center justify-center p-4 no-print"><div class="bg-white w-full max-w-xs rounded-[28px] p-5 space-y-3 shadow-2xl"><h3 id="im-title" class="font-extrabold text-base text-center">Input</h3><input id="im-val" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-center font-extrabold text-base outline-none"/><div class="grid grid-cols-2 gap-2"><button onclick="$('input-modal').style.display='none'" class="bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button><button onclick="submitInputModal()" class="bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">Confirm</button></div></div></div>
+  <div id="print-modal" style="display:none" class="fixed inset-0 bg-slate-900/60 z-[85] items-center justify-center p-4"><div id="print-modal-box" class="bg-white w-full max-w-md rounded-[28px] p-5 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl"><div class="flex justify-between items-center no-print"><h3 class="font-extrabold text-base">🖨️ Commercial QR Vouchers</h3><div class="flex gap-2"><button onclick="window.print()" class="bg-teal-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Print / PDF</button><button onclick="$('print-modal').style.display='none'" class="bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-bold">✕</button></div></div><div id="print-area" class="grid grid-cols-1 gap-3"></div></div></div>
 
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
@@ -421,11 +267,12 @@
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('pwa-install-btn').classList.remove('hidden'); });
     function installPwa() { if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; $('pwa-install-btn').classList.add('hidden'); } }
 
-    const TOKEN = localStorage.getItem('hl_token'); if (!TOKEN) location.href = '/login.html';
+    const TOKEN = localStorage.getItem('hl_token');
+    if (!TOKEN || TOKEN === 'undefined' || TOKEN === 'null' || !TOKEN.includes('.')) { localStorage.clear(); location.href = '/login.html'; }
     let RID = localStorage.getItem('hl_rid') || 'shohel';
-    let currentFilter = 'all', vFilter = 'all', wTab = 'all';
-    let cachedDevices = [], cachedVouchers = [], cachedTxs = [], cachedOwnerMsgs = [], cachedTheme = {}, cachedPay = {}, uploadedSlots = [];
-    let isSuperAdmin = false, isSeller = false, formsPopulated = false, modalActionCb = null, confirmCb = null;
+    let currentFilter = 'all', vFilter = 'all', wTab = 'all', bFilter = 'all';
+    let cachedDevices = [], cachedVouchers = [], cachedTxs = [], cachedOwnerMsgs = [], cachedBuyers = [], cachedTrash = [], cachedTheme = {}, cachedPay = {}, uploadedSlots = [];
+    let isSuperAdmin = false, isSeller = false, formsPopulated = false, oneTimeCmd = '', modalActionCb = null, confirmCb = null;
     let activeChatMode = null, activeChatUid = null;
 
     const $ = id => document.getElementById(id);
@@ -442,7 +289,6 @@
       $('qr-modal').style.display = 'flex';
     }
 
-    // Categorized Original Command Drawer (No ShopnoLink clone!)
     function renderModulesGrid() {
       if (isSeller) {
         $('all-modules-grid').innerHTML = `<div class="grid grid-cols-2 gap-2.5"><button onclick="handleModuleClick('monitor')" class="bg-white rounded-2xl p-3.5 soft-card flex items-center gap-2.5 text-xs font-bold"><span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">⊞</span>Dashboard</button><button onclick="handleModuleClick('vouchers')" class="bg-white rounded-2xl p-3.5 soft-card flex items-center gap-2.5 text-xs font-bold"><span class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">🎟️</span>Vouchers</button><button onclick="handleModuleClick('logout')" class="bg-white rounded-2xl p-3.5 soft-card flex items-center gap-2.5 text-xs font-bold col-span-2 text-rose-600"><span class="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center">🚪</span>Logout</button></div>`;
@@ -450,104 +296,47 @@
       }
       const cats = [
         { title: 'Operations & Billing', items: [['monitor','⊞','Dashboard','bg-teal-600 text-white'],['devices','👥','Active Users','bg-emerald-600 text-white'],['vouchers','🎟️','Vouchers & QR','bg-cyan-600 text-white'],['packages','📦','Packages','bg-indigo-600 text-white'],['wallet','💼','Wallet','bg-slate-800 text-white'],['sellers','🏪','Sub-Sellers','bg-violet-600 text-white']] },
-        { title: 'Portal & Customer Care', items: [['portal-theme','🎨','Portal & Images','bg-rose-500 text-white'],['requests','🔔','Buy Requests','bg-amber-500 text-white'],['chat','💬','Live Chat','bg-sky-500 text-white'],['payment','💳','Pay & Contact','bg-emerald-600 text-white'],['leaderboard','🏆','Leaderboard','bg-orange-500 text-white'],['insights','📈','Insights','bg-blue-600 text-white']] },
-        { title: 'Router & System', items: [['link-router','🔗','Link & MAC Lock','bg-cyan-700 text-white'],['settings','🎛️','WiFi & TTL=1','bg-slate-700 text-white'],['whitelist','🛡️','Whitelist','bg-indigo-500 text-white'],['reset-mac','🔄','Reset MAC','bg-amber-600 text-white'],['remote-access','📡','Remote Control','bg-purple-600 text-white'],['telegram','✈️','Telegram Bot','bg-sky-600 text-white'],['update','☁️','Agent Update','bg-teal-700 text-white'],['account','👤','Account & Pass','bg-slate-900 text-cyan-300']] }
+        { title: 'Portal & Customer Care', items: [['portal-theme','🎨','Portal & Images','bg-rose-500 text-white'],['requests','🔔','Buy Requests','bg-amber-500 text-white'],['chat','💬','Live Chat','bg-sky-500 text-white'],['payment','💳','Pay & Auto API','bg-emerald-600 text-white'],['leaderboard','🏆','Leaderboard','bg-orange-500 text-white'],['insights','📈','Insights & CSV','bg-blue-600 text-white']] },
+        { title: 'Router & System', items: [['link-router','🔗','Link & Ping','bg-cyan-700 text-white'],['settings','🎛️','WiFi & TTL=1','bg-slate-700 text-white'],['whitelist','🛡️','Whitelist','bg-indigo-500 text-white'],['reset-mac','🔄','Reset MAC','bg-amber-600 text-white'],['remote-access','📡','Remote Control','bg-purple-600 text-white'],['telegram','✈️','Telegram Bot','bg-sky-600 text-white'],['update','☁️','Agent Update','bg-teal-700 text-white'],['account','👤','Account & Pass','bg-slate-900 text-cyan-300']] }
       ];
       if (isSuperAdmin) cats.unshift({ title: 'Platform Owner Control', items: [['admin-users','👑','Buyers Center','bg-amber-500 text-white'],['logout','🚪','Logout','bg-rose-600 text-white']] });
       else cats.push({ title: 'Support & Exit', items: [['owner-support','📩','Owner Support','bg-indigo-600 text-white'],['logout','🚪','Logout','bg-rose-600 text-white']] });
-
-      $('all-modules-grid').innerHTML = cats.map(c => `
-        <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 px-1">${c.title}</div>
-        <div class="grid grid-cols-2 gap-2">${c.items.map(([id, ico, label, cls]) => `
-          <button onclick="handleModuleClick('${id}')" class="bg-white rounded-2xl p-3 soft-card flex items-center gap-2.5 text-left active:scale-95">
-            <span class="w-9 h-9 rounded-xl ${cls} flex items-center justify-center text-sm shrink-0">${ico}</span>
-            <span class="text-xs font-bold text-slate-800 leading-tight">${label}</span>
-          </button>`).join('')}</div></div>`).join('');
+      $('all-modules-grid').innerHTML = cats.map(c => `<div><div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 px-1">${c.title}</div><div class="grid grid-cols-2 gap-2">${c.items.map(([id, ico, label, cls]) => `<button onclick="handleModuleClick('${id}')" class="bg-white rounded-2xl p-3 soft-card flex items-center gap-2.5 text-left active:scale-95"><span class="w-9 h-9 rounded-xl ${cls} flex items-center justify-center text-sm shrink-0">${ico}</span><span class="text-xs font-bold text-slate-800 leading-tight">${label}</span></button>`).join('')}</div></div>`).join('');
     }
     renderModulesGrid();
 
     function openModules() { renderModulesGrid(); $('modules-modal').style.display = 'flex'; }
     function closeModules() { $('modules-modal').style.display = 'none'; }
-    function handleModuleClick(id) {
-      closeModules(); if (id === 'logout') { localStorage.clear(); location.href = '/login.html'; return; }
-      if (id === 'owner-support') { openOwnerSupportModal(); return; }
-      switchTab(id); if (id === 'admin-users') loadAdminUsers();
-    }
+    function handleModuleClick(id) { closeModules(); if (id === 'logout') { localStorage.clear(); location.href = '/login.html'; return; } if (id === 'owner-support') { openOwnerSupportModal(); return; } switchTab(id); if (id === 'admin-users') loadAdminUsers(); }
 
-    async function api(url, opts = {}) {
-      opts.headers = Object.assign({}, opts.headers, { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' });
-      const res = await fetch(url, opts);
-      if (res.status === 401 || res.status === 403) { if (res.status === 401) { localStorage.clear(); location.href = '/login.html'; } }
-      return res;
-    }
+    async function api(url, opts = {}) { opts.headers = Object.assign({}, opts.headers, { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }); const res = await fetch(url, opts); if (res.status === 401) { localStorage.clear(); location.href = '/login.html'; } return res; }
     function showToast(msg) { const t = $('toast'); t.innerText = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2500); }
-    function copyText(txt) {
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => showToast('Copied!'));
-      else { const el = document.createElement('textarea'); el.value = txt; el.style.position = 'fixed'; el.style.opacity = '0'; document.body.appendChild(el); el.focus(); el.select(); document.execCommand('copy'); document.body.removeChild(el); showToast('Copied!'); }
-    }
-    function switchRouter(r) { RID = r; localStorage.setItem('hl_rid', r); formsPopulated = false; fetchDashboard(); }
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-      if ($('tab-' + tab)) $('tab-' + tab).classList.add('active');
-      ['monitor', 'devices', 'wallet'].forEach(t => { const nav = $('nav-' + t); if (nav) nav.className = t === tab ? 'flex flex-col items-center px-3 py-1.5 rounded-2xl bg-cyan-500/15 text-cyan-300 text-[11px] font-bold' : 'flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]'; });
-    }
+    function copyText(txt) { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => showToast('Copied!')); else { const el = document.createElement('textarea'); el.value = txt; el.style.position = 'fixed'; el.style.opacity = '0'; document.body.appendChild(el); el.focus(); el.select(); document.execCommand('copy'); document.body.removeChild(el); showToast('Copied!'); } }
+    function switchRouter(r) { RID = r; localStorage.setItem('hl_rid', r); formsPopulated = false; oneTimeCmd = ''; fetchDashboard(); }
+    function switchTab(tab) { document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); if ($('tab-' + tab)) $('tab-' + tab).classList.add('active'); ['monitor', 'devices', 'wallet'].forEach(t => { const nav = $('nav-' + t); if (nav) nav.className = t === tab ? 'flex flex-col items-center px-3 py-1.5 rounded-2xl bg-cyan-500/15 text-cyan-300 text-[11px] font-bold' : 'flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]'; }); }
     function setRing(id, pct) { if ($(id)) $(id).style.strokeDashoffset = 163.36 * (1 - Math.max(0, Math.min(100, pct)) / 100); }
     function setFilter(f) { currentFilter = f; renderDevices(); }
     function setVFilter(f) { vFilter = f; ['all','active','unused'].forEach(k => $('vf-'+k).className = k===f ? 'flex-1 py-2 rounded-xl bg-white shadow-sm' : 'flex-1 py-2 rounded-xl text-slate-500'); renderVouchers(); }
     function setWTab(t) { wTab = t; ['all','withdraw'].forEach(k => $('wt-'+k).className = k===t ? 'flex-1 py-2 rounded-xl bg-white shadow-sm' : 'flex-1 py-2 rounded-xl text-slate-500'); renderWalletTxs(); }
-    function renderWalletTxs() {
-      const list = wTab === 'withdraw' ? cachedTxs.filter(t => t.type === 'withdraw') : cachedTxs;
-      $('wallet-txs').innerHTML = list.length ? list.map(t => `<div class="flex justify-between py-2.5 border-b border-slate-50"><span>${t.type.toUpperCase()} • ${t.time}</span><b class="${t.type==='withdraw'?'text-rose-500':'text-teal-600'}">${t.type==='withdraw'?'-':'+'}৳${t.amount}</b></div>`).join('') : '<div class="py-4 text-center text-slate-400">No transactions yet</div>';
-    }
+    function renderWalletTxs() { const list = wTab === 'withdraw' ? cachedTxs.filter(t => t.type === 'withdraw') : cachedTxs; $('wallet-txs').innerHTML = list.length ? list.map(t => `<div class="flex justify-between py-2.5 border-b border-slate-50"><span>${t.type.toUpperCase()} • ${t.time}</span><b class="${t.type==='withdraw'?'text-rose-500':'text-teal-600'}">${t.type==='withdraw'?'-':'+'}৳${t.amount}</b></div>`).join('') : '<div class="py-4 text-center text-slate-400">No transactions yet</div>'; }
 
     function renderPortalImgSlots() {
       const slots = [['hero','১. টপ হিরো ব্যানার'],['slide1','২. স্লাইডার ছবি - ১'],['slide2','৩. স্লাইডার ছবি - ২'],['service','৪. সার্ভিস ব্যানার ছবি']];
-      $('portal-img-slots').innerHTML = slots.map(([k, label]) => {
-        const has = uploadedSlots.includes(k);
-        return `<div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div><div class="text-xs font-bold">${label}</div><div class="text-[10px] ${has?'text-teal-600 font-bold':'text-slate-400'}">${has?'✅ কাস্টম ছবি সেভ আছে':'ডিফল্ট ডিজাইন চলছে'}</div></div>
-          <div class="flex gap-1.5">
-            <label class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer">Upload<input type="file" accept="image/*" onchange="uploadPortalImg('${k}', this)" class="hidden"/></label>
-            ${has ? `<button onclick="deletePortalImg('${k}')" class="bg-rose-50 text-rose-600 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">✕</button>` : ''}
-          </div>
-        </div>`;
-      }).join('');
+      $('portal-img-slots').innerHTML = slots.map(([k, label]) => { const has = uploadedSlots.includes(k); return `<div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between gap-2"><div><div class="text-xs font-bold">${label}</div><div class="text-[10px] ${has?'text-teal-600 font-bold':'text-slate-400'}">${has?'✅ কাস্টম ছবি সেভ আছে':'ডিফল্ট ডিজাইন চলছে'}</div></div><div class="flex gap-1.5"><label class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer">Upload<input type="file" accept="image/*" onchange="uploadPortalImg('${k}', this)" class="hidden"/></label>${has ? `<button onclick="deletePortalImg('${k}')" class="bg-rose-50 text-rose-600 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">✕</button>` : ''}</div></div>`; }).join('');
     }
-
-    function uploadPortalImg(slot, inp) {
-      const file = inp.files[0]; if (!file) return;
-      if (file.size > 1048576) { showToast('ছবি অবশ্যই ১ MB-এর কম হতে হবে!'); inp.value = ''; return; }
-      const img = new Image(); const rd = new FileReader();
-      rd.onload = () => { img.src = rd.result; };
-      img.onload = async () => {
-        const canvas = document.createElement('canvas');
-        const maxW = 800; const scale = Math.min(1, maxW / img.width);
-        canvas.width = img.width * scale; canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-        const r = await api('/api/theme/image', { method: 'POST', body: JSON.stringify({ slot, dataUrl }) });
-        if (r.ok) { showToast('ছবি আপলোড হয়েছে!'); fetchDashboard(); } else showToast((await r.json()).error);
-      };
-      rd.readAsDataURL(file);
-    }
+    function uploadPortalImg(slot, inp) { const file = inp.files[0]; if (!file) return; if (file.size > 1048576) { showToast('ছবি অবশ্যই ১ MB-এর কম হতে হবে!'); inp.value = ''; return; } const img = new Image(); const rd = new FileReader(); rd.onload = () => { img.src = rd.result; }; img.onload = async () => { const canvas = document.createElement('canvas'); const scale = Math.min(1, 800 / img.width); canvas.width = img.width * scale; canvas.height = img.height * scale; canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); const dataUrl = canvas.toDataURL('image/jpeg', 0.78); const r = await api('/api/theme/image', { method: 'POST', body: JSON.stringify({ slot, dataUrl }) }); if (r.ok) { showToast('ছবি আপলোড হয়েছে!'); fetchDashboard(); } else showToast((await r.json()).error); }; rd.readAsDataURL(file); }
     async function deletePortalImg(slot) { await api('/api/theme/image/' + slot, { method: 'DELETE' }); showToast('ডিফল্ট ডিজাইনে ফিরিয়ে আনা হয়েছে'); fetchDashboard(); }
 
     async function fetchDashboard() {
       try {
-        const res = await api('/api/dashboard?rid=' + encodeURIComponent(RID));
-        if (!res.ok) return;
+        const res = await api('/api/dashboard?rid=' + encodeURIComponent(RID)); if (!res.ok) return;
         const data = await res.json();
         RID = data.router.id; isSuperAdmin = !!data.user.isAdmin; isSeller = !!data.user.isSeller;
-        cachedTheme = data.theme || {}; cachedPay = data.payment || {}; uploadedSlots = data.uploadedSlots || [];
-        cachedOwnerMsgs = data.adminMessages || [];
+        cachedTheme = data.theme || {}; cachedPay = data.payment || {}; uploadedSlots = data.uploadedSlots || []; cachedOwnerMsgs = data.adminMessages || [];
 
         document.querySelectorAll('.owner-only').forEach(el => el.classList.toggle('hidden', isSeller));
-        setTxt('header-sub', isSeller ? `Seller: ${data.user.sellerName}` : 'SMART WI-FI ENGINE');
-
-        if (!isSuperAdmin && !isSeller && cachedOwnerMsgs.length > 0) {
-          $('owner-notice-card').classList.remove('hidden'); setTxt('owner-last-msg', cachedOwnerMsgs[cachedOwnerMsgs.length - 1].text);
-          $('owner-new-badge').classList.toggle('hidden', !data.unreadOwnerMsg);
-        } else $('owner-notice-card').classList.add('hidden');
+        setTxt('header-sub', isSeller ? `Seller: ${data.user.sellerName}` : 'SMART WI-FI');
+        if (!isSuperAdmin && !isSeller && cachedOwnerMsgs.length > 0) { $('owner-notice-card').classList.remove('hidden'); setTxt('owner-last-msg', cachedOwnerMsgs[cachedOwnerMsgs.length - 1].text); $('owner-new-badge').classList.toggle('hidden', !data.unreadOwnerMsg); } else $('owner-notice-card').classList.add('hidden');
         if (activeChatMode === 'owner') renderDirectChatMsgs(cachedOwnerMsgs);
 
         setTxt('header-brand', cachedTheme.brandName || 'AmarHotspot');
@@ -555,44 +344,25 @@
         setTxt('earnings-val', '৳' + data.earnings); setTxt('balance-inline', '৳' + Number(data.wallet.balance).toFixed(0));
         $('status-pill').innerHTML = data.router.online ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-300">ONLINE</span> • ${data.router.uptime}` : `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-rose-300">OFFLINE</span>`;
 
-        setTxt('stat-total', data.stats.totalVouchers); setTxt('stat-used', data.stats.activeUsed);
-        setTxt('stat-unused', data.stats.unused); setTxt('stat-online', data.stats.onlineNow + ' Online');
+        setTxt('stat-total', data.stats.totalVouchers); setTxt('stat-used', data.stats.activeUsed); setTxt('stat-unused', data.stats.unused); setTxt('stat-online', data.stats.onlineNow + ' Online');
         setTxt('total-down', data.router.totalDownGb + ' GB'); setTxt('total-up', data.router.totalUpGb + ' GB');
         setTxt('cpu-val', data.router.cpu + '%'); setTxt('ram-val', data.router.ramMb + 'MB'); setTxt('health-val', data.router.health + '%');
         setRing('ring-cpu', data.router.cpu); setRing('ring-ram', Math.min(100, (data.router.ramMb / 128) * 100)); setRing('ring-health', data.router.health);
         setTxt('rem-status', data.router.online ? '● ONLINE' : '● OFFLINE'); setTxt('rem-rid', RID); setTxt('rem-up', data.router.uptime); setTxt('rem-cpu', data.router.cpu + '%');
         if ($('tg-saved-badge')) $('tg-saved-badge').classList.toggle('hidden', !data.telegram.botToken);
 
-        const tb = $('tether-badge'); tb.innerText = data.router.antiTether ? '● TTL=1 ACTIVE' : 'DISABLED';
-        tb.className = `text-[10px] font-bold px-2.5 py-1 rounded-full ${data.router.antiTether?'bg-teal-50 text-teal-700':'bg-slate-100 text-slate-500'}`;
-
-        $('submissions-list').innerHTML = data.submissions.length
-          ? data.submissions.map(s => `<div class="grid grid-cols-4 py-2 items-center"><span>${s.time}</span><span class="font-mono text-[10px] truncate">${s.mac}</span><span class="font-mono font-bold">${s.code}</span><span class="text-right font-bold ${s.status==='Active'?'text-teal-600':'text-rose-500'}">${s.status}</span></div>`).join('')
-          : `<div class="py-5 text-center text-slate-400">No recent activity.</div>`;
+        const tb = $('tether-badge'); tb.innerText = data.router.antiTether ? '● TTL=1 ACTIVE' : 'DISABLED'; tb.className = `text-[10px] font-bold px-2.5 py-1 rounded-full ${data.router.antiTether?'bg-teal-50 text-teal-700':'bg-slate-100 text-slate-500'}`;
+        $('submissions-list').innerHTML = data.submissions.length ? data.submissions.map(s => `<div class="grid grid-cols-4 py-2 items-center"><span>${s.time}</span><span class="font-mono text-[10px] truncate">${s.mac}</span><span class="font-mono font-bold">${s.code}</span><span class="text-right font-bold ${s.status==='Active'?'text-teal-600':'text-rose-500'}">${s.status}</span></div>`).join('') : `<div class="py-5 text-center text-slate-400">No recent activity.</div>`;
 
         setTxt('w-balance', '৳' + Number(data.wallet.balance).toFixed(2)); setTxt('w-paystation', '৳' + Number(data.wallet.paystationEarning).toFixed(2));
         setTxt('w-deposit', '৳' + Number(data.wallet.totalDeposit).toFixed(2)); setTxt('w-withdrawn', '৳' + Number(data.wallet.totalWithdrawn).toFixed(2));
-        setTxt('w-pending', '৳' + Number(data.wallet.pendingPayout).toFixed(2));
-        cachedTxs = data.wallet.transactions || []; renderWalletTxs();
+        setTxt('w-pending', '৳' + Number(data.wallet.pendingPayout).toFixed(2)); cachedTxs = data.wallet.transactions || []; renderWalletTxs();
 
-        $('packages-list').innerHTML = data.packages.map(p => `
-          <div class="bg-white rounded-2xl p-4 soft-card flex justify-between items-center">
-            <div><b>${p.name}</b><div class="text-xs text-slate-400">${p.labelBn} • ৳${p.price} • ${p.speed==='Unlimited'?'Unlim.':p.speed+'M'} • ${fmtData(p.dataLimitMb)}</div></div>
-            <div class="flex gap-2"><button onclick="openEditPkgModal(${p.id}, ${p.price})" class="bg-cyan-50 text-cyan-700 px-2.5 py-1 rounded-lg font-bold text-xs">Edit ৳</button><button onclick="delPackage(${p.id})" class="bg-rose-50 text-rose-500 px-2.5 py-1 rounded-lg font-bold text-xs">✕</button></div>
-          </div>`).join('');
-
-        $('sellers-list').innerHTML = (data.sellers || []).map(s => `
-          <div class="bg-white rounded-2xl p-4 soft-card flex justify-between items-center">
-            <div><b>${s.name}</b> <span class="text-xs text-slate-400">(@${s.username})</span><div class="text-xs text-teal-600 font-bold">Sold: ${s.salesCount} • ৳${s.salesAmount}</div></div>
-            <button onclick="delSeller('${s.username}')" class="bg-rose-50 text-rose-600 px-3 py-1 rounded-xl text-xs font-bold">Delete</button>
-          </div>`).join('') || '<div class="text-center text-xs text-slate-400 py-4">কোনো দোকানদার যোগ করা হয়নি</div>';
+        $('packages-list').innerHTML = data.packages.map(p => `<div class="bg-white rounded-2xl p-4 soft-card flex justify-between items-center"><div><b>${p.name}</b><div class="text-xs text-slate-400">${p.labelBn} • ৳${p.price} • ${p.speed==='Unlimited'?'Unlim.':p.speed+'M'} • ${fmtData(p.dataLimitMb)}</div></div><div class="flex gap-2"><button onclick="openEditPkgModal(${p.id}, ${p.price})" class="bg-cyan-50 text-cyan-700 px-2.5 py-1 rounded-lg font-bold text-xs">Edit ৳</button><button onclick="delPackage(${p.id})" class="bg-rose-50 text-rose-500 px-2.5 py-1 rounded-lg font-bold text-xs">✕</button></div></div>`).join('');
+        $('sellers-list').innerHTML = (data.sellers || []).map(s => `<div class="bg-white rounded-2xl p-4 soft-card flex justify-between items-center"><div><b>${s.name}</b> <span class="text-xs text-slate-400">(@${s.username})</span><div class="text-xs text-teal-600 font-bold">Sold: ${s.salesCount} • ৳${s.salesAmount}</div></div><button onclick="delSeller('${s.username}')" class="bg-rose-50 text-rose-600 px-3 py-1 rounded-xl text-xs font-bold">Delete</button></div>`).join('') || '<div class="text-center text-xs text-slate-400 py-4">কোনো দোকানদার যোগ করা হয়নি</div>';
 
         $('req-dot').classList.toggle('hidden', !data.requests.some(r => r.status === 'Pending'));
-        $('requests-list').innerHTML = data.requests.length ? data.requests.map(r => `
-          <div class="bg-white rounded-2xl p-4 soft-card flex justify-between items-center">
-            <div><div class="font-bold text-sm">${r.pkgName} (৳${r.price})</div><div class="text-xs text-slate-500">${r.phone} • Trx: <b>${r.trxId}</b></div>${r.voucherCode?`<div class="text-xs text-teal-600 font-bold">Sent Voucher: ${r.voucherCode}</div>`:''}</div>
-            ${r.status==='Pending' ? `<div class="flex gap-1.5"><button onclick="reqAction(${r.id},'approve')" class="bg-teal-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✓ Approve</button><button onclick="reqAction(${r.id},'reject')" class="bg-rose-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold">✕</button></div>` : `<span class="text-xs font-bold text-slate-400">${r.status}</span>`}
-          </div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">কোনো পেন্ডিং রিকোয়েস্ট নেই</div>`;
+        $('requests-list').innerHTML = data.requests.length ? data.requests.map(r => `<div class="bg-white rounded-2xl p-4 soft-card flex justify-between items-center"><div><div class="font-bold text-sm">${r.pkgName} (৳${r.price})</div><div class="text-xs text-slate-500">${r.phone} • Trx: <b>${r.trxId}</b></div>${r.voucherCode?`<div class="text-xs text-teal-600 font-bold">Sent Voucher: ${r.voucherCode}</div>`:''}</div>${r.status==='Pending' ? `<div class="flex gap-1.5"><button onclick="reqAction(${r.id},'approve')" class="bg-teal-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✓ Approve</button><button onclick="reqAction(${r.id},'reject')" class="bg-rose-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold">✕</button></div>` : `<span class="text-xs font-bold text-slate-400">${r.status}</span>`}</div>`).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">কোনো পেন্ডিং রিকোয়েস্ট নেই</div>`;
 
         $('chat-messages').innerHTML = data.chat.map(c => `<div class="${c.sender==='Admin'?'text-right':''}"><span class="inline-block px-3 py-2 rounded-2xl ${c.sender==='Admin'?'bg-slate-900 text-white':'bg-white'}"><b>${c.sender}:</b> ${c.text}</span></div>`).join('') || '<div class="text-center text-slate-400 py-10">No messages</div>';
         $('whitelist-list').innerHTML = data.whitelist.map(w => `<div class="bg-white rounded-2xl p-3.5 soft-card flex justify-between items-center"><div><div class="font-mono font-bold text-xs">${w.mac}</div><div class="text-[11px] text-slate-400">${w.note}</div></div><button onclick="delWhitelist('${w.mac}')" class="text-rose-500 font-bold text-xs">Remove</button></div>`).join('');
@@ -610,13 +380,13 @@
         $('insights-box').innerHTML = `<div class="bg-slate-100 rounded-2xl p-4"><div class="text-xs text-slate-400">Total Revenue</div><div class="text-2xl font-extrabold">৳${data.earnings}</div></div><div class="bg-slate-100 rounded-2xl p-4"><div class="text-xs text-slate-400">Unused Stock</div><div class="text-2xl font-extrabold text-teal-600">৳${stockVal}</div></div>`;
         setTxt('ins-pct', pct + '%'); $('ins-bar').style.width = pct + '%';
 
-        const cmdText = `wget -qO- "${location.origin}/api/v1/install?rid=${RID}" | sh`;
+        const cmdText = oneTimeCmd || `wget -qO- "${location.origin}/api/v1/install?rid=${RID}" | sh`;
         setTxt('install-cmd', cmdText);
         setTxt('cred-preview', `=========================================\nRouter Installation Credentials\n=========================================\nRouter ID      : ${RID}\nAdmin Password : ${data.router.adminPass || 'N/A'}\n\nInstallation Script:\n${cmdText}\n=========================================`);
         setTxt('lr-live-badge', data.router.online ? '● ONLINE' : '⏳ Waiting for router...');
-        setTxt('lr-mac-val', data.router.routerMac || 'Not locked yet (waiting)');
-        $('portal-preview-link').href = `/p/${RID}`;
-        renderPortalImgSlots();
+        setTxt('lr-mac-val', data.router.routerMac || 'Not locked yet');
+        setTxt('lr-pong-val', data.router.lastPong || 'Ready');
+        $('portal-preview-link').href = `/p/${RID}`; renderPortalImgSlots();
 
         if (!formsPopulated) {
           setValOnce('th-brand', cachedTheme.brandName); setValOnce('th-htitle', cachedTheme.heroTitle); setValOnce('th-ptitle', cachedTheme.promoTitle); setValOnce('th-vfoot', cachedTheme.voucherFooter);
@@ -625,6 +395,7 @@
           $('th-chat').checked = cachedTheme.showChat !== false; $('th-trial').checked = !!cachedTheme.enableTrial;
           setValOnce('pay-bkash', cachedPay.bkash); setValOnce('pay-nagad', cachedPay.nagad); setValOnce('pay-rocket', cachedPay.rocket);
           setValOnce('pay-wa', cachedPay.whatsapp); setValOnce('pay-phone', cachedPay.supportPhone);
+          $('pay-auto').checked = !!cachedPay.autoEnabled; setValOnce('pay-gurl', cachedPay.gatewayUrl); setValOnce('pay-apikey', cachedPay.apiKey);
           setValOnce('tg-token', data.telegram.botToken); setValOnce('tg-chat', data.telegram.chatId);
           setValOnce('acc-name', data.user.name); setValOnce('acc-email', data.user.email); setValOnce('set-gw', data.settings.gatewayName);
           setValOnce('set-ssid24', data.router.ssid24); setValOnce('set-ssid5', data.router.ssid5);
@@ -640,46 +411,14 @@
       const q = ($('device-search').value || '').toLowerCase();
       setTxt('cnt-all', cachedDevices.length); setTxt('cnt-online', cachedDevices.filter(d => d.online).length); setTxt('cnt-offline', cachedDevices.filter(d => !d.online).length);
       const list = cachedDevices.filter(d => (currentFilter==='all'||(currentFilter==='online'?d.online:!d.online)) && (!q||d.name.toLowerCase().includes(q)||d.mac.includes(q)));
-      $('devices-list').innerHTML = list.length ? list.map(d => `
-        <div class="bg-white rounded-[24px] p-4 soft-card">
-          <div class="flex justify-between items-center mb-2">
-            <div>
-              <div class="font-bold text-sm flex items-center gap-1.5">${d.name} ${d.voucherCode?`<span class="bg-cyan-50 text-cyan-700 font-mono text-[10px] px-2 py-0.5 rounded">${d.voucherCode}</span>`:''}</div>
-              <div class="text-[11px] font-mono text-slate-400">${d.mac}</div>
-            </div>
-            <div class="flex gap-1 items-center">
-              <button onclick="openRenameDevice('${d.mac}','${d.name.replace(/'/g,'')}')" class="px-2 py-1 bg-slate-100 rounded-lg text-xs">✏️</button>
-              <button onclick="deviceAction('${d.mac}','trust')" class="px-2 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-bold">✓</button>
-              <button onclick="deviceAction('${d.mac}','kick')" class="px-2 py-1 bg-rose-50 text-rose-600 rounded-lg text-xs font-bold">✕</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 bg-slate-50 rounded-xl py-2 text-center text-xs font-bold"><div class="text-teal-600">↓ ${d.downKbps}K</div><div class="text-indigo-600">↑ ${d.upKbps}K</div><div class="text-slate-500">${d.ip}</div></div>
-        </div>`).join('') : `<div class="bg-white rounded-[26px] p-8 text-center text-xs text-slate-400 soft-card">No Connected Devices</div>`;
+      $('devices-list').innerHTML = list.length ? list.map(d => `<div class="bg-white rounded-[24px] p-4 soft-card"><div class="flex justify-between items-center mb-2"><div><div class="font-bold text-sm flex items-center gap-1.5">${d.name} ${d.voucherCode?`<span class="bg-cyan-50 text-cyan-700 font-mono text-[10px] px-2 py-0.5 rounded">${d.voucherCode}</span>`:''}</div><div class="text-[11px] font-mono text-slate-400">${d.mac}</div></div><div class="flex gap-1 items-center"><button onclick="openRenameDevice('${d.mac}','${d.name.replace(/'/g,'')}')" class="px-2 py-1 bg-slate-100 rounded-lg text-xs">✏️</button><button onclick="deviceAction('${d.mac}','trust')" class="px-2 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-bold">✓</button><button onclick="deviceAction('${d.mac}','kick')" class="px-2 py-1 bg-rose-50 text-rose-600 rounded-lg text-xs font-bold">✕</button></div></div><div class="grid grid-cols-3 bg-slate-50 rounded-xl py-2 text-center text-xs font-bold"><div class="text-teal-600">↓ ${d.downKbps}K</div><div class="text-indigo-600">↑ ${d.upKbps}K</div><div class="text-slate-500">${d.ip}</div></div></div>`).join('') : `<div class="bg-white rounded-[26px] p-8 text-center text-xs text-slate-400 soft-card">No Connected Devices</div>`;
     }
-
-    function openRenameDevice(mac, oldName) {
-      $('im-title').innerText = 'কাস্টমারের নাম লিখুন'; $('im-val').type = 'text'; $('im-val').value = oldName;
-      modalActionCb = async (val) => { await api('/api/devices/rename', { method: 'POST', body: JSON.stringify({ rid: RID, mac, alias: val }) }); showToast('Name Saved!'); fetchDashboard(); };
-      $('input-modal').style.display = 'flex';
-    }
+    function openRenameDevice(mac, oldName) { $('im-title').innerText = 'কাস্টমারের নাম লিখুন'; $('im-val').type = 'text'; $('im-val').value = oldName; modalActionCb = async (val) => { await api('/api/devices/rename', { method: 'POST', body: JSON.stringify({ rid: RID, mac, alias: val }) }); showToast('Name Saved!'); fetchDashboard(); }; $('input-modal').style.display = 'flex'; }
 
     function renderVouchers() {
       const q = ($('v-search').value || '').toUpperCase(); const vf = $('v-val-filter').value;
       const list = cachedVouchers.filter(v => (vFilter==='all'||v.status===vFilter) && (vf==='all'||(v.validityLabel||'').includes(vf)) && (!q||v.code.includes(q)));
-      $('vouchers-list').innerHTML = list.length ? list.map(v => `
-        <div onclick="copyText('${v.code}')" class="py-3 flex justify-between items-center cursor-pointer active:bg-slate-50">
-          <div>
-            <div class="font-mono font-extrabold text-sm">${v.code} ❐</div>
-            <div class="text-[10px] text-slate-400"><b class="${v.status==='unused'?'text-teal-600':'text-amber-600'}">${v.status.toUpperCase()}</b> ${v.remainingMin!==null?`• ${v.remainingMin}m left`:''} ${v.usedByMac?`• ${v.usedMb}MB`:''}</div>
-          </div>
-          <div class="text-right">
-            <button onclick="event.stopPropagation();openQrModal('${v.code}',${v.price},'${v.validityLabel}')" class="bg-slate-900 text-cyan-300 text-[10px] font-bold px-2 py-0.5 rounded mr-1">QR</button>
-            <span class="bg-slate-100 text-[10px] font-bold px-1.5 py-0.5 rounded">${v.speedLimit==='Unlimited'?'Unlim':v.speedLimit+'M'} • ${fmtData(v.dataLimitMb)}</span>
-            <span class="bg-cyan-50 text-cyan-700 text-[10px] font-bold px-1.5 py-0.5 rounded">৳${v.price}</span>
-            ${isSeller ? '' : `<button onclick="event.stopPropagation();delVoucher('${v.code}')" class="text-rose-400 font-bold text-xs ml-1">✕</button>`}
-            <div class="text-[10px] text-slate-400 mt-0.5">${v.validityLabel}</div>
-          </div>
-        </div>`).join('') : '<div class="py-6 text-center text-xs text-slate-400">এখনো কোনো ভাউচার নেই</div>';
+      $('vouchers-list').innerHTML = list.length ? list.map(v => `<div onclick="copyText('${v.code}')" class="py-3 flex justify-between items-center cursor-pointer active:bg-slate-50"><div><div class="font-mono font-extrabold text-sm">${v.code} ❐</div><div class="text-[10px] text-slate-400"><b class="${v.status==='unused'?'text-teal-600':'text-amber-600'}">${v.status.toUpperCase()}</b> ${v.remainingMin!==null?`• ${v.remainingMin}m left`:''} ${v.usedByMac?`• ${v.usedMb}MB`:''}</div></div><div class="text-right"><button onclick="event.stopPropagation();openQrModal('${v.code}',${v.price},'${v.validityLabel}')" class="bg-slate-900 text-cyan-300 text-[10px] font-bold px-2 py-0.5 rounded mr-1">QR</button><span class="bg-slate-100 text-[10px] font-bold px-1.5 py-0.5 rounded">${v.speedLimit==='Unlimited'?'Unlim':v.speedLimit+'M'} • ${fmtData(v.dataLimitMb)}</span> <span class="bg-cyan-50 text-cyan-700 text-[10px] font-bold px-1.5 py-0.5 rounded">৳${v.price}</span> ${isSeller ? '' : `<button onclick="event.stopPropagation();delVoucher('${v.code}')" class="text-rose-400 font-bold text-xs ml-1">✕</button>`}<div class="text-[10px] text-slate-400 mt-0.5">${v.validityLabel}</div></div></div>`).join('') : '<div class="py-6 text-center text-xs text-slate-400">এখনো কোনো ভাউচার নেই</div>';
     }
 
     async function createSingleVoucher() {
@@ -693,7 +432,6 @@
         showToast('ভাউচার তৈরি হয়েছে: ' + v.code); await fetchDashboard();
       } catch { showToast('সার্ভার এরর!'); } finally { btn.disabled = false; btn.innerText = '+ Create Single Voucher'; }
     }
-
     async function createBulkVouchers() {
       const btn = $('btn-bulk-v'); btn.disabled = true; btn.innerText = 'Generating...';
       try {
@@ -705,42 +443,26 @@
         showToast(`${d.created.length}টি ভাউচার তৈরি হয়েছে!`); await fetchDashboard();
       } catch { showToast('সার্ভার এরর!'); } finally { btn.disabled = false; btn.innerText = '⚡ Generate Voucher Batch'; }
     }
-
     async function delVoucher(code) { await api('/api/vouchers/' + encodeURIComponent(code), { method: 'DELETE' }); fetchDashboard(); }
-
-    // Branded Commercial Voucher Tickets (Hotspot Name + Logo + Side QR + Footer Text!)
     function openPrintPreview() {
       const u = cachedVouchers.filter(v => v.status === 'unused'); if (!u.length) return showToast('প্রিন্ট করার মতো Unused ভাউচার নেই');
       const brand = cachedTheme.brandName || 'AmarHotspot';
       const foot = `${cachedTheme.voucherFooter || 'স্ক্যান বা কোড দিয়ে কানেক্ট করুন'} ${cachedPay.supportPhone ? '• ' + cachedPay.supportPhone : ''}`;
-      $('print-area').innerHTML = u.map(v => `
-        <div class="border-2 border-dashed border-slate-400 rounded-2xl p-3 flex items-center justify-between gap-3 bg-white">
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5 mb-1">
-              <span class="w-5 h-5 rounded-md bg-teal-600 text-white flex items-center justify-center text-[10px]">📶</span>
-              <span class="font-extrabold text-xs text-slate-900 truncate">${brand}</span>
-            </div>
-            <div class="font-mono font-extrabold text-xl tracking-widest text-teal-800">${v.code}</div>
-            <div class="text-[11px] font-bold text-slate-700 mt-0.5">৳${v.price} • ${v.speedLimit==='Unlimited'?'Unlim.':v.speedLimit+'M'} • ${fmtData(v.dataLimitMb)}</div>
-            <div class="text-[10px] font-semibold text-slate-500">${v.validityLabel}</div>
-            <div class="text-[9px] text-slate-400 mt-1 border-t pt-1 truncate">${foot}</div>
-          </div>
-          <div class="qr-wrap w-20 shrink-0 border rounded-xl p-1 bg-white">${makeQrSvg(`${location.origin}/p/${RID}?code=${encodeURIComponent(v.code)}`)}</div>
-        </div>`).join('');
+      $('print-area').innerHTML = u.map(v => `<div class="border-2 border-dashed border-slate-400 rounded-2xl p-3 flex items-center justify-between gap-3 bg-white"><div class="flex-1 min-w-0"><div class="flex items-center gap-1.5 mb-1"><span class="w-5 h-5 rounded-md bg-teal-600 text-white flex items-center justify-center text-[10px]">📶</span><span class="font-extrabold text-xs text-slate-900 truncate">${brand}</span></div><div class="font-mono font-extrabold text-xl tracking-widest text-teal-800">${v.code}</div><div class="text-[11px] font-bold text-slate-700 mt-0.5">৳${v.price} • ${v.speedLimit==='Unlimited'?'Unlim.':v.speedLimit+'M'} • ${fmtData(v.dataLimitMb)}</div><div class="text-[10px] font-semibold text-slate-500">${v.validityLabel}</div><div class="text-[9px] text-slate-400 mt-1 border-t pt-1 truncate">${foot}</div></div><div class="qr-wrap w-20 shrink-0 border rounded-xl p-1 bg-white">${makeQrSvg(`${location.origin}/p/${RID}?code=${encodeURIComponent(v.code)}`)}</div></div>`).join('');
       $('print-modal').style.display = 'flex';
     }
 
-    async function addRouter() { const r = await api('/api/routers', { method: 'POST', body: JSON.stringify({ rid: $('new-rid').value, adminPass: $('new-rpass').value }) }); const d = await r.json(); if (!r.ok) return showToast(d.error); RID = d.rid; localStorage.setItem('hl_rid', RID); formsPopulated = false; showToast('Router Added!'); fetchDashboard(); }
+    async function generateOneTimeInstall() { const r = await api(`/api/routers/${RID}/install-token`, { method: 'POST' }); const d = await r.json(); if (!r.ok) return showToast(d.error); oneTimeCmd = d.cmd; showToast('১৫-মিনিটের নিরাপদ কমান্ড তৈরি হয়েছে!'); fetchDashboard(); }
+    async function pingRouter() { setTxt('lr-pong-val', 'Pinging...'); await sendRemote('PING_TEST'); }
+    async function downloadCsvReport() { const res = await api('/api/report/csv'); const blob = await res.blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hotspot-report-${RID}.csv`; a.click(); }
+    async function addRouter() { const r = await api('/api/routers', { method: 'POST', body: JSON.stringify({ rid: $('new-rid').value, adminPass: $('new-rpass').value }) }); const d = await r.json(); if (!r.ok) return showToast(d.error); RID = d.rid; localStorage.setItem('hl_rid', RID); formsPopulated = false; oneTimeCmd = ''; showToast('Router Added!'); fetchDashboard(); }
     async function unlockRouterMac() { await api(`/api/routers/${RID}/mac-lock`, { method: 'POST', body: JSON.stringify({ unlock: true }) }); showToast('Router MAC Lock Reset!'); fetchDashboard(); }
     async function downloadCredentials() { const res = await api('/api/credentials/' + encodeURIComponent(RID)); const blob = await res.blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `credentials-${RID}.txt`; a.click(); }
-
     async function addPackage() { const r = await api('/api/packages', { method: 'POST', body: JSON.stringify({ name: $('pkg-name').value, labelBn: $('pkg-bn').value, price: $('pkg-price').value, minutes: $('pkg-mins').value, speed: $('pkg-speed').value, dataLimitMb: $('pkg-data').value }) }); if (!r.ok) return showToast((await r.json()).error); $('pkg-name').value = ''; $('pkg-bn').value = ''; showToast('Package Added!'); fetchDashboard(); }
     function openEditPkgModal(id, oldPrice) { $('im-title').innerText = 'প্যাকেজের নতুন দাম (৳)'; $('im-val').type = 'number'; $('im-val').value = oldPrice; modalActionCb = async (val) => { await api('/api/packages/' + id, { method: 'PUT', body: JSON.stringify({ price: val }) }); showToast('Updated!'); fetchDashboard(); }; $('input-modal').style.display = 'flex'; }
     async function delPackage(id) { await api('/api/packages/' + id, { method: 'DELETE' }); fetchDashboard(); }
-
     async function addSeller() { const r = await api('/api/sellers', { method: 'POST', body: JSON.stringify({ name: $('sl-name').value, username: $('sl-user').value, password: $('sl-pass').value }) }); if (!r.ok) return showToast((await r.json()).error); $('sl-name').value = ''; $('sl-user').value = ''; $('sl-pass').value = ''; showToast('Seller Added!'); fetchDashboard(); }
     async function delSeller(u) { await api('/api/sellers/' + encodeURIComponent(u), { method: 'DELETE' }); fetchDashboard(); }
-
     function openWalletModal(type) { $('im-title').innerText = type === 'deposit' ? 'কত টাকা Deposit করবেন?' : 'কত টাকা Withdraw করবেন?'; $('im-val').type = 'number'; $('im-val').value = ''; modalActionCb = async (val) => { const r = await api('/api/wallet/action', { method: 'POST', body: JSON.stringify({ type, amount: val }) }); if (!r.ok) return showToast((await r.json()).error); showToast('Done!'); fetchDashboard(); }; $('input-modal').style.display = 'flex'; }
     async function submitInputModal() { const val = $('im-val').value; if (!val) return showToast('মান লিখুন'); $('input-modal').style.display = 'none'; if (modalActionCb) await modalActionCb(val); }
 
@@ -751,7 +473,7 @@
     async function delWhitelist(mac) { await api('/api/whitelist/' + encodeURIComponent(mac), { method: 'DELETE' }); fetchDashboard(); }
     async function resetMac(codeArg) { const code = codeArg || $('rm-code').value; const r = await api('/api/reset-mac', { method: 'POST', body: JSON.stringify({ rid: RID, code }) }); if (!r.ok) return showToast((await r.json()).error); $('rm-code').value = ''; showToast('MAC Reset Successful!'); fetchDashboard(); }
     async function deviceAction(mac, action) { await api('/api/devices/action', { method: 'POST', body: JSON.stringify({ rid: RID, mac, action }) }); showToast('Command Queued!'); }
-    async function sendRemote(command) { await api('/api/remote/command', { method: 'POST', body: JSON.stringify({ rid: RID, command }) }); showToast('Remote Command Sent!'); }
+    async function sendRemote(command) { await api('/api/remote/command', { method: 'POST', body: JSON.stringify({ rid: RID, command }) }); showToast('Command Queued!'); }
 
     async function saveWifiSettings() { await api('/api/settings/wifi', { method: 'POST', body: JSON.stringify({ rid: RID, ssid24: $('set-ssid24').value, ssid5: $('set-ssid5').value }) }); showToast('WiFi SSID কমান্ড পাঠানো হয়েছে!'); }
     async function saveTether() { await api('/api/settings/tether', { method: 'POST', body: JSON.stringify({ rid: RID, antiTether: $('set-tether').value === 'true' }) }); showToast('Anti-Tethering সেভ হয়েছে!'); fetchDashboard(); }
@@ -761,66 +483,48 @@
     function confirmFactoryReset() { setTxt('cm-title', 'Factory Reset Router?'); setTxt('cm-text', 'সতর্কতা: রাউটার একদম নতুন অবস্থায় রিসেট হবে!'); confirmCb = async () => { await sendRemote('FACTORY_RESET'); }; $('confirm-modal').style.display = 'flex'; }
 
     async function saveTheme() { await api('/api/theme', { method: 'POST', body: JSON.stringify({ brandName: $('th-brand').value, heroTitle: $('th-htitle').value, promoTitle: $('th-ptitle').value, voucherFooter: $('th-vfoot').value, accent: $('th-accent').value, trialMinutes: Number($('th-tmins').value), showVoucherBox: $('th-vbox').checked, showPackages: $('th-pkgs').checked, showChat: $('th-chat').checked, enableTrial: $('th-trial').checked }) }); showToast('পোর্টাল থিম সেভ হয়েছে!'); fetchDashboard(); }
-    async function saveTelegram(test) { const r = await api('/api/telegram', { method: 'POST', body: JSON.stringify({ botToken: $('tg-token').value, chatId: $('tg-chat').value, test }) }); if (!r.ok) return showToast('Save failed!'); if ($('tg-token').value && !$('tg-token').value.includes('•')) $('tg-token').value = '••••••'; $('tg-saved-badge').classList.remove('hidden'); showToast(test ? 'Test Alert Sent!' : 'Saved!'); }
-    async function savePayment() { await api('/api/payment', { method: 'POST', body: JSON.stringify({ bkash: $('pay-bkash').value, nagad: $('pay-nagad').value, rocket: $('pay-rocket').value, whatsapp: $('pay-wa').value, supportPhone: $('pay-phone').value }) }); showToast('Payment Saved!'); }
+    async function saveTelegram(test) { const r = await api('/api/telegram', { method: 'POST', body: JSON.stringify({ botToken: $('tg-token').value, chatId: $('tg-chat').value, test }) }); if (!r.ok) return showToast((await r.json()).error || 'Save failed!'); if ($('tg-token').value && !$('tg-token').value.includes('•')) $('tg-token').value = '••••••'; $('tg-saved-badge').classList.remove('hidden'); showToast(test ? 'Test Alert Sent!' : 'Saved!'); }
+    async function savePayment() { await api('/api/payment', { method: 'POST', body: JSON.stringify({ bkash: $('pay-bkash').value, nagad: $('pay-nagad').value, rocket: $('pay-rocket').value, whatsapp: $('pay-wa').value, supportPhone: $('pay-phone').value, autoEnabled: $('pay-auto').checked, gatewayUrl: $('pay-gurl').value, apiKey: $('pay-apikey').value }) }); showToast('Payment Settings Saved!'); }
     async function saveAccount() { await api('/api/account', { method: 'POST', body: JSON.stringify({ name: $('acc-name').value, email: $('acc-email').value, newPassword: $('acc-pass').value }) }); $('acc-pass').value = ''; showToast('Profile & Password Updated!'); }
     async function saveSettings() { await api('/api/settings', { method: 'POST', body: JSON.stringify({ gatewayName: $('set-gw').value }) }); showToast('Gateway Saved!'); }
 
-    // Super Admin Center
+    function setBFilter(f) { bFilter = f; ['all','router','user','earn','trash'].forEach(k => { $('bf-'+k).className = k===f ? 'flex-1 py-2 rounded-full bg-slate-900 text-cyan-300' : 'flex-1 py-2 rounded-full text-slate-500'; }); renderBuyers(); }
     async function loadAdminUsers() {
       const r = await api('/api/admin/users'); if (!r.ok) return;
-      const d = await r.json(); const s = d.summary;
-      $('admin-summary').innerHTML = `
-        <div class="bg-white rounded-2xl p-3 soft-card"><div class="text-[10px] text-slate-400 font-bold">TOTAL BUYERS</div><div class="text-xl font-extrabold">${s.totalBuyers}</div></div>
-        <div class="bg-white rounded-2xl p-3 soft-card"><div class="text-[10px] text-slate-400 font-bold">ONLINE ROUTERS</div><div class="text-xl font-extrabold text-teal-600">${s.totalOnlineRouters}</div></div>
-        <div class="bg-white rounded-2xl p-3 soft-card"><div class="text-[10px] text-slate-400 font-bold">ALL VOUCHERS</div><div class="text-xl font-extrabold text-indigo-600">${s.totalVouchers}</div></div>
-        <div class="bg-white rounded-2xl p-3 soft-card"><div class="text-[10px] text-slate-400 font-bold">PLATFORM REV</div><div class="text-xl font-extrabold">৳${s.totalRev}</div></div>`;
-
-      $('admin-users-list').innerHTML = d.users.map(u => `
-        <div class="bg-white rounded-[22px] p-4 soft-card space-y-2.5">
-          <div class="flex justify-between items-start">
-            <div><div class="font-extrabold text-sm">${u.name} <span class="text-slate-400">(@${u.username})</span></div><div class="text-[11px] text-slate-400">Routers: <b>${u.routers.join(', ')}</b> (${u.onlineRouters} On) • ৳${u.earnings}</div></div>
-            ${u.isAdmin ? '<span class="text-xs font-extrabold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-full">OWNER</span>' : ''}
-          </div>
-          ${u.isAdmin ? '' : `
-          <div class="grid grid-cols-3 gap-1.5">
-            <button onclick="toggleBuyer('${u.uid}')" class="py-2 rounded-xl text-[11px] font-bold ${u.active?'bg-teal-50 text-teal-700':'bg-amber-50 text-amber-700'}">${u.active?'● Active':'⏸ Suspended'}</button>
-            <button onclick="openBuyerMsgModal('${u.uid}', '${u.name.replace(/'/g,'')}')" class="py-2 rounded-xl text-[11px] font-bold bg-sky-50 text-sky-700">💬 Message ${u.unreadFromBuyer ? '<span class="inline-block w-2 h-2 rounded-full bg-rose-500 ml-1"></span>' : ''}</button>
-            <button onclick="confirmDeleteBuyer('${u.uid}', '${u.name.replace(/'/g,'')}')" class="py-2 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-600">🗑 Delete</button>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button onclick="openResetBuyerPass('${u.uid}')" class="py-1.5 rounded-xl text-[10px] font-bold bg-slate-100 text-slate-700">🔑 Reset Password</button>
-            <button onclick="unlockBuyerMac('${u.uid}')" class="py-1.5 rounded-xl text-[10px] font-bold bg-amber-50 text-amber-700">🔓 Unlock Router MAC</button>
-          </div>`}
-        </div>`).join('');
+      const d = await r.json(); const s = d.summary; cachedBuyers = d.users || []; cachedTrash = d.trash || [];
+      $('admin-summary').innerHTML = `<div class="bg-white rounded-2xl p-3 soft-card"><div class="text-[10px] text-slate-400 font-bold">BUYERS / LIVE</div><div class="text-xl font-extrabold">${s.totalBuyers} <span class="text-xs text-sky-600">(${s.totalUserOnline||0} On)</span></div></div><div class="bg-white rounded-2xl p-3 soft-card"><div class="text-[10px] text-slate-400 font-bold">ROUTERS ONLINE</div><div class="text-xl font-extrabold text-teal-600">${s.totalOnlineRouters}</div></div><div class="bg-white rounded-2xl p-3 soft-card"><div class="text-[10px] text-slate-400 font-bold">LIVE WIFI USERS</div><div class="text-xl font-extrabold text-indigo-600">${s.totalLiveCustomers||0}</div></div><div class="bg-white rounded-2xl p-3 soft-card"><div class="text-[10px] text-slate-400 font-bold">PLATFORM REV</div><div class="text-xl font-extrabold">৳${s.totalRev}</div></div>`;
+      renderBuyers();
+    }
+    function renderBuyers() {
+      const q = ($('b-search').value || '').toLowerCase();
+      if (bFilter === 'trash') {
+        const tList = cachedTrash.filter(u => !q || u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q));
+        $('admin-users-list').innerHTML = tList.length ? tList.map(u => `<div class="bg-white rounded-[22px] p-4 soft-card flex justify-between items-center border-l-4 border-l-rose-400"><div><div class="font-bold text-sm">${u.name} (@${u.username})</div><div class="text-[10px] text-slate-400">Deleted: ${u.deletedAt} • লগইন করলে অটো ফিরবে</div></div><div class="flex gap-1.5"><button onclick="restoreBuyer('${u.uid}')" class="bg-emerald-50 text-emerald-700 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">♻️ Restore</button><button onclick="purgeBuyer('${u.uid}','${u.name.replace(/'/g,'')}')" class="bg-rose-50 text-rose-600 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">✕ Purge</button></div></div>`).join('') : '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">Trash খালি আছে</div>';
+        return;
+      }
+      const list = cachedBuyers.filter(u => {
+        if (bFilter === 'router' && u.onlineRouters <= 0) return false;
+        if (bFilter === 'user' && !u.userOnline) return false;
+        if (bFilter === 'earn' && u.earnings <= 0) return false;
+        if (q && !u.name.toLowerCase().includes(q) && !u.username.toLowerCase().includes(q) && !u.routers.join(',').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      $('admin-users-list').innerHTML = list.length ? list.map(u => `<div class="bg-white rounded-[22px] p-4 soft-card space-y-2.5 ${u.onlineRouters>0 ? 'border-l-4 border-l-teal-500' : ''}"><div class="flex justify-between items-start gap-2"><div><div class="font-extrabold text-sm flex items-center flex-wrap gap-1.5">${u.name} <span class="text-slate-400 font-semibold text-xs">(@${u.username})</span> ${u.userOnline ? '<span class="bg-sky-50 text-sky-600 text-[9px] font-extrabold px-2 py-0.5 rounded-full">🌐 App Online</span>' : ''}</div><div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] font-bold"><span class="px-2 py-0.5 rounded-full ${u.onlineRouters>0?'bg-teal-50 text-teal-700':'bg-slate-100 text-slate-400'}">${u.onlineRouters>0 ? `🟢 Router ON (${u.onlineRouters})` : `🔴 Router OFF (${u.lastActiveText})`}</span><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">👥 ${u.liveCustomers||0} Live</span><span class="bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">৳${u.earnings}</span></div><div class="text-[10px] text-slate-400 mt-1">RID: <b>${u.routers.join(', ')}</b> • Vouchers: ${u.activeVouchers||0}/${u.vouchersCount}</div></div>${u.isAdmin ? '<span class="text-xs font-extrabold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-full shrink-0">OWNER</span>' : ''}</div>${u.isAdmin ? '' : `<div class="grid grid-cols-3 gap-1.5"><button onclick="toggleBuyer('${u.uid}')" class="py-2 rounded-xl text-[11px] font-bold ${u.active?'bg-teal-50 text-teal-700':'bg-amber-50 text-amber-700'}">${u.active?'● Active':'⏸ Suspended'}</button><button onclick="openBuyerMsgModal('${u.uid}', '${u.name.replace(/'/g,'')}')" class="py-2 rounded-xl text-[11px] font-bold bg-sky-50 text-sky-700">💬 Message ${u.unreadFromBuyer ? '<span class="inline-block w-2 h-2 rounded-full bg-rose-500 ml-1"></span>' : ''}</button><button onclick="confirmDeleteBuyer('${u.uid}', '${u.name.replace(/'/g,'')}')" class="py-2 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-600">🗑 Delete</button></div><div class="grid grid-cols-2 gap-1.5"><button onclick="openResetBuyerPass('${u.uid}')" class="py-1.5 rounded-xl text-[10px] font-bold bg-slate-100 text-slate-700">🔑 Reset Password</button><button onclick="unlockBuyerMac('${u.uid}')" class="py-1.5 rounded-xl text-[10px] font-bold bg-amber-50 text-amber-700">🔓 Unlock Router MAC</button></div>`}</div>`).join('') : '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">কোনো ইউজার পাওয়া যায়নি</div>';
     }
     function openAddBuyerModal() { $('add-buyer-modal').style.display = 'flex'; }
-    async function submitNewBuyer() {
-      const r = await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ name: $('nb-name').value, username: $('nb-user').value, rid: $('nb-rid').value, password: $('nb-pass').value }) });
-      if (!r.ok) return showToast((await r.json()).error);
-      $('add-buyer-modal').style.display = 'none'; showToast('Buyer Created!'); loadAdminUsers();
-    }
-    function openResetBuyerPass(uid) {
-      $('im-title').innerText = 'নতুন পাসওয়ার্ড লিখুন'; $('im-val').type = 'text'; $('im-val').value = '';
-      modalActionCb = async (val) => { const r = await api(`/api/admin/users/${uid}/reset-pass`, { method: 'POST', body: JSON.stringify({ password: val }) }); if (r.ok) showToast('Password Reset!'); else showToast((await r.json()).error); };
-      $('input-modal').style.display = 'flex';
-    }
+    async function submitNewBuyer() { const r = await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ name: $('nb-name').value, username: $('nb-user').value, rid: $('nb-rid').value, password: $('nb-pass').value }) }); if (!r.ok) return showToast((await r.json()).error); $('add-buyer-modal').style.display = 'none'; showToast('Buyer Created!'); loadAdminUsers(); }
+    function openResetBuyerPass(uid) { $('im-title').innerText = 'নতুন পাসওয়ার্ড লিখুন'; $('im-val').type = 'text'; $('im-val').value = ''; modalActionCb = async (val) => { const r = await api(`/api/admin/users/${uid}/reset-pass`, { method: 'POST', body: JSON.stringify({ password: val }) }); if (r.ok) showToast('Password Reset!'); else showToast((await r.json()).error); }; $('input-modal').style.display = 'flex'; }
     async function unlockBuyerMac(uid) { await api(`/api/admin/users/${uid}/unlock-mac`, { method: 'POST' }); showToast('Buyer Router MAC Unlocked!'); }
     async function sendBroadcast() { const txt = $('bc-text').value; if (!txt) return; await api('/api/admin/broadcast', { method: 'POST', body: JSON.stringify({ text: txt }) }); $('bc-text').value = ''; showToast('সব বায়ারকে পাঠানো হয়েছে!'); }
     async function toggleBuyer(uid) { await api(`/api/admin/users/${uid}/toggle`, { method: 'POST' }); loadAdminUsers(); }
-    function confirmDeleteBuyer(uid, name) {
-      setTxt('cm-title', 'স্থায়ীভাবে ডিলিট করবেন?'); setTxt('cm-text', `"${name}" এবং তার সব রাউটার ও ভাউচার চিরতরে মুছে যাবে!`);
-      confirmCb = async () => { const r = await api(`/api/admin/users/${uid}`, { method: 'DELETE' }); if (r.ok) showToast('ইউজার স্থায়ীভাবে ডিলিট হয়েছে!'); loadAdminUsers(); };
-      $('confirm-modal').style.display = 'flex';
-    }
+    function confirmDeleteBuyer(uid, name) { setTxt('cm-title', 'Trash-এ পাঠাবেন?'); setTxt('cm-text', `"${name}" ডিলিট হলেও তার ডেটা Trash-এ থাকবে এবং পুনরায় লগইন করলে অটো ফিরে পাবে!`); confirmCb = async () => { const r = await api(`/api/admin/users/${uid}`, { method: 'DELETE' }); if (r.ok) showToast('Trash-এ সরানো হয়েছে!'); loadAdminUsers(); }; $('confirm-modal').style.display = 'flex'; }
+    async function restoreBuyer(uid) { const r = await api(`/api/admin/trash/${uid}/restore`, { method: 'POST' }); if (r.ok) showToast('ইউজার ফিরিয়ে আনা হয়েছে!'); loadAdminUsers(); }
+    function purgeBuyer(uid, name) { setTxt('cm-title', 'চিরতরে মুছে ফেলবেন?'); setTxt('cm-text', `"${name}" এবং তার সব ডেটা আর কখনো ফিরিয়ে আনা যাবে না!`); confirmCb = async () => { const r = await api(`/api/admin/trash/${uid}`, { method: 'DELETE' }); if (r.ok) showToast('চিরতরে মুছে ফেলা হয়েছে!'); loadAdminUsers(); }; $('confirm-modal').style.display = 'flex'; }
     async function executeConfirm() { $('confirm-modal').style.display = 'none'; if (confirmCb) await confirmCb(); confirmCb = null; }
 
     function renderDirectChatMsgs(msgs) {
       const box = $('dc-messages');
-      box.innerHTML = msgs.length ? msgs.map(m => {
-        const isMe = (activeChatMode === 'buyer' && m.sender === 'Owner') || (activeChatMode === 'owner' && m.sender === 'Buyer');
-        return `<div class="${isMe?'text-right':''}"><span class="inline-block px-3 py-2 rounded-2xl ${isMe?'bg-slate-900 text-white':'bg-white shadow-xs'}"><b>${m.sender}:</b> ${m.text} <span class="text-[9px] opacity-60 ml-1">${m.time||''}</span></span></div>`;
-      }).join('') : '<div class="text-center text-slate-400 py-10">এখনো কোনো মেসেজ নেই</div>';
+      box.innerHTML = msgs.length ? msgs.map(m => { const isMe = (activeChatMode === 'buyer' && m.sender === 'Owner') || (activeChatMode === 'owner' && m.sender === 'Buyer'); return `<div class="${isMe?'text-right':''}"><span class="inline-block px-3 py-2 rounded-2xl ${isMe?'bg-slate-900 text-white':'bg-white shadow-xs'}"><b>${m.sender}:</b> ${m.text} <span class="text-[9px] opacity-60 ml-1">${m.time||''}</span></span></div>`; }).join('') : '<div class="text-center text-slate-400 py-10">এখনো কোনো মেসেজ নেই</div>';
       box.scrollTop = box.scrollHeight;
     }
     async function openBuyerMsgModal(uid, name) { activeChatMode = 'buyer'; activeChatUid = uid; setTxt('dc-title', '💬 ' + name); setTxt('dc-sub', 'Direct personal message'); $('direct-chat-modal').style.display = 'flex'; const r = await api(`/api/admin/users/${uid}/messages`); if (r.ok) renderDirectChatMsgs((await r.json()).messages); }
@@ -837,3 +541,4 @@
   </script>
 </body>
 </html>
+```
