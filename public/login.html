@@ -242,7 +242,6 @@
           document.title = d.theme.brandName + ' — Smart Wi-Fi Platform';
         }
         if (d.payment) {
-          if (d.payment.supportPhone) document.getElementById('own-call-btn').href = 'tel:' + d.payment.supportPhone;
           if (d.payment.whatsapp) { ownerWa = d.payment.whatsapp.replace(/[^0-9]/g, ''); document.getElementById('own-wa-btn').href = 'https://wa.me/' + ownerWa; }
         }
       } catch {}
