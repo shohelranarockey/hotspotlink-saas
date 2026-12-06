@@ -12,12 +12,7 @@
     .stack > * + * { margin-top: 14px; }
     .hidden { display: none !important; }
 
-    .hero-banner {
-      background: linear-gradient(135deg, #0F172A 0%, var(--p1) 58%, var(--p2) 100%);
-      border-radius: 22px; padding: 16px; color: #fff;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.35);
-    }
+    .hero-banner { background: linear-gradient(135deg, #0F172A 0%, var(--p1) 58%, var(--p2) 100%); border-radius: 22px; padding: 16px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.35); }
     .custom-banner-img { width: 100%; border-radius: 22px; display: block; object-fit: cover; max-height: 175px; box-shadow: 0 10px 24px -8px rgba(15,23,42,0.2); }
     .bk-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px; margin-bottom: 6px; }
     .hero-tag { display: inline-block; background: #FACC15; color: #0F172A; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 6px; margin-bottom: 5px; }
@@ -50,6 +45,7 @@
     .pkg-checks { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #475569; margin-bottom: 14px; font-weight: 600; }
     .chk-g { color: #10B981; font-weight: 800; margin-right: 4px; }
     .btn-pkg { width: 100%; background: linear-gradient(135deg, var(--p1), var(--p2)); color: #fff; border: none; border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-auto { width: 100%; background: linear-gradient(135deg, #E11D62, #BE185D); color: #fff; border: none; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; margin-bottom: 10px; }
     .btn-more-pkg { display: block; margin: 6px auto 0; background: #fff; color: var(--p-text); border: 1.5px solid var(--p1); border-radius: 14px; padding: 10px 24px; font-size: 13px; font-weight: 800; cursor: pointer; }
 
     .slider-card { background: linear-gradient(135deg, #1E1B4B, var(--p2)); color: #fff; border-radius: 20px; padding: 18px; display: flex; align-items: center; justify-content: space-between; }
@@ -83,7 +79,6 @@
 <body>
   <div class="wrap stack">
 
-    <!-- 1. Hero Banner (Default or Custom Uploaded Image 1) -->
     <div id="hero-slot">
       <div class="hero-banner">
         <div style="flex:1">
@@ -99,7 +94,6 @@
       </div>
     </div>
 
-    <!-- Auto-Approved Tracker -->
     <div id="tracker-box" class="tracker hidden">
       <div id="tracker-status" style="font-size:12px;font-weight:700;color:#92400E">⏳ আপনার পেমেন্ট যাচাই করা হচ্ছে... অপেক্ষা করুন</div>
       <div id="tracker-code-wrap" class="hidden">
@@ -109,7 +103,6 @@
       </div>
     </div>
 
-    <!-- 2. Voucher Login Card -->
     <div id="voucher-card" class="card">
       <h2 id="t-vhead" class="v-title">ভাউচার কোড দিন</h2>
       <p id="t-vsub" class="v-sub">আপনার ভাউচার কোড দিয়ে ইন্টারনেটে সংযুক্ত হন</p>
@@ -120,17 +113,15 @@
       <div id="msg" class="msg hidden"></div>
     </div>
 
-    <!-- 3. Free Wi-Fi Card -->
     <div id="trial-card" onclick="submitVoucher(true)" class="trial-card">
       <div class="trial-ico">🎁</div>
       <div style="flex:1">
         <div id="t-trial-head" style="font-size:15px;font-weight:800">৫ মিনিট ফ্রি ওয়াইফাই</div>
-        <div id="t-trial-sub" style="font-size:12px;color:#64748B;margin-top:2px">ক্লিক করে ফ্রি ইন্টারনেট ব্যবহার করুন</div>
+        <div id="t-trial-sub" style="font-size:12px;color:#64748B;margin-top:2px">প্রতিদিন ১ বার ফ্রি ইন্টারনেট ব্যবহার করুন</div>
       </div>
       <div class="trial-arrow">›</div>
     </div>
 
-    <!-- 4. 4 Quick Action Cards (কিনুন | QR স্ক্যান | মেয়াদ/MB | যোগাযোগ) -->
     <div class="grid4">
       <a href="#packages-section" class="act-card"><div class="ico-box" style="background:#EEF2FF;color:#4F46E5">🛒</div><span id="t-buy">কিনুন</span></a>
       <button onclick="openScanner()" class="act-card"><div class="ico-box" style="background:#ECFEFF;color:#0284C7">📷</div><span id="t-scan">স্ক্যান</span></button>
@@ -138,30 +129,21 @@
       <button onclick="openBuyModal(null)" class="act-card"><div class="ico-box" style="background:#ECFDF5;color:#059669">📞</div><span id="t-contact">যোগাযোগ</span></button>
     </div>
 
-    <!-- 5. Packages Section -->
     <div id="packages-section">
       <div id="packages-list"></div>
       <button id="btn-more-pkgs" onclick="toggleMorePkgs()" class="btn-more-pkg">আরো প্যাকেজ দেখুন</button>
     </div>
 
-    <!-- 6. Promo Slider (Supports Custom Slider Images 1 & 2) -->
     <div>
       <div id="slider-slot">
         <div class="slider-card">
-          <div style="max-width:68%">
-            <div id="sl-title" style="font-size:16px;font-weight:800;line-height:1.3">দ্রুত গতির ইন্টারনেট ব্যবহার করুন</div>
-            <div id="sl-sub" style="font-size:11px;opacity:0.9;margin-top:4px">আনলিমিটেড ব্রাউজিং, স্ট্রিমিং এবং গেমিং! Wi-Fi ও 5G স্পিড</div>
-          </div>
-          <div style="background:rgba(15,23,42,0.5);border:2px solid #22D3EE;border-radius:16px;padding:10px 12px;text-align:center">
-            <div id="sl-speed" style="font-size:18px;font-weight:900;color:#FDE047">১০০</div>
-            <div style="font-size:10px;font-weight:700">Mbps</div>
-          </div>
+          <div style="max-width:68%"><div id="sl-title" style="font-size:16px;font-weight:800;line-height:1.3">দ্রুত গতির ইন্টারনেট ব্যবহার করুন</div><div id="sl-sub" style="font-size:11px;opacity:0.9;margin-top:4px">আনলিমিটেড ব্রাউজিং, স্ট্রিমিং এবং গেমিং! Wi-Fi ও 5G স্পিড</div></div>
+          <div style="background:rgba(15,23,42,0.5);border:2px solid #22D3EE;border-radius:16px;padding:10px 12px;text-align:center"><div id="sl-speed" style="font-size:18px;font-weight:900;color:#FDE047">১০০</div><div style="font-size:10px;font-weight:700">Mbps</div></div>
         </div>
       </div>
       <div class="dots"><div onclick="setSlide(0)" id="dot-0" class="dot active"></div><div onclick="setSlide(1)" id="dot-1" class="dot"></div></div>
     </div>
 
-    <!-- 7. Service Banner (Default or Custom Image 4) -->
     <div style="text-align:center;font-size:16px;font-weight:800;padding-top:4px">⚡ আমাদের সেবা উপভোগ করুন</div>
     <div id="service-slot">
       <div class="service-banner">
@@ -173,47 +155,40 @@
       </div>
     </div>
 
-    <footer class="foot">
-      <span>Powered by <strong id="footer-brand">AmarHotspot</strong></span>
-      <button onclick="toggleLang()" id="lang-btn" class="btn-sec" style="width:auto;padding:5px 12px;background:#fff">🌐 BN</button>
-    </footer>
+    <footer class="foot"><span>Powered by <strong id="footer-brand">AmarHotspot</strong></span><button onclick="toggleLang()" id="lang-btn" class="btn-sec" style="width:auto;padding:5px 12px;background:#fff">🌐 BN</button></footer>
   </div>
 
   <button id="fab-chat" onclick="openChatModal()" class="fab-chat">💬</button>
 
-  <!-- Customer Live Status Modal (Remaining Time & MB) -->
   <div id="status-modal" class="modal hidden">
     <div class="modal-box" style="text-align:center">
       <h3 style="font-size:16px;font-weight:800;margin-bottom:10px">📊 ভাউচারের মেয়াদ ও ডাটা চেক</h3>
-      <div class="v-row" style="margin-bottom:10px">
-        <input id="st-code-in" class="v-inp" placeholder="ভাউচার কোড লিখুন"/>
-        <button onclick="checkVoucherStatus()" class="btn-connect" style="padding:0 14px">Check</button>
-      </div>
+      <div class="v-row" style="margin-bottom:10px"><input id="st-code-in" class="v-inp" placeholder="ভাউচার কোড লিখুন"/><button onclick="checkVoucherStatus()" class="btn-connect" style="padding:0 14px">Check</button></div>
       <div id="st-result" style="background:#F8FAFC;border-radius:16px;padding:12px;font-size:12px;margin-bottom:10px">কোড দিয়ে আপনার বাকি সময় ও ব্যবহৃত MB দেখুন</div>
       <button onclick="document.getElementById('status-modal').classList.add('hidden')" class="btn-sec">বন্ধ করুন</button>
     </div>
   </div>
 
-  <!-- Real Camera QR Scanner Modal -->
   <div id="scan-modal" class="modal hidden">
     <div class="modal-box" style="text-align:center">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:16px;font-weight:800">📷 ভাউচার QR স্ক্যান</h3><button onclick="closeScanner()" class="btn-sec" style="width:auto;padding:4px 10px">✕</button></div>
       <div class="cam-wrap"><video id="qr-video" playsinline autoplay muted></video><div class="cam-frame"></div><div id="cam-status" style="position:absolute;bottom:8px;background:rgba(0,0,0,0.65);color:#fff;padding:3px 10px;border-radius:99px;font-size:10px">ক্যামেরা চালু হচ্ছে...</div></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-        <label class="btn-sec" style="background:#ECFEFF;color:#0284C7">📸 ছবি দিয়ে স্ক্যান<input type="file" accept="image/*" capture="environment" onchange="scanFile(this)" class="hidden"/></label>
-        <button onclick="closeScanner();pasteCode();" class="btn-sec">📋 কোড পেস্ট</button>
-      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><label class="btn-sec" style="background:#ECFEFF;color:#0284C7">📸 ছবি দিয়ে স্ক্যান<input type="file" accept="image/*" capture="environment" onchange="scanFile(this)" class="hidden"/></label><button onclick="closeScanner();pasteCode();" class="btn-sec">📋 কোড পেস্ট</button></div>
     </div>
   </div>
 
-  <!-- Payment & Contact Modal -->
+  <!-- Payment & Auto Online Pay Modal -->
   <div id="buy-modal" class="modal hidden">
     <div class="modal-box">
       <h3 id="modal-title" style="font-size:16px;font-weight:800;text-align:center;margin-bottom:10px">প্যাকেজ কিনুন</h3>
       <div id="pay-numbers" style="background:#F8FAFC;border-radius:14px;padding:10px;font-size:12px;font-weight:700;text-align:center;margin-bottom:10px"></div>
       <div id="contact-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"></div>
       <div id="req-form">
-        <input id="req-phone" class="inp" placeholder="আপনার মোবাইল নম্বর" />
+        <input id="req-phone" class="inp" placeholder="আপনার মোবাইল নম্বর (যেমন: 017...)" />
+        <div id="auto-pay-box" class="hidden">
+          <button onclick="payOnlineAuto()" id="btn-auto-pay" class="btn-auto">⚡ Pay Online (bKash/Nagad অটো)</button>
+          <div style="text-align:center;font-size:10px;color:#64748B;margin-bottom:8px">— অথবা ম্যানুয়ালি TrxID দিয়ে কিনুন —</div>
+        </div>
         <input id="req-trx" class="inp" placeholder="bKash / Nagad TrxID দিন" style="text-transform:uppercase" />
         <button onclick="submitRequest()" class="btn-pkg" style="margin-bottom:8px">রিকোয়েস্ট পাঠান</button>
       </div>
@@ -221,7 +196,6 @@
     </div>
   </div>
 
-  <!-- Chat Modal -->
   <div id="chat-modal" class="modal hidden">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px;font-weight:800">💬 অ্যাডমিনের সাথে মেসেজ</h3><button onclick="document.getElementById('chat-modal').classList.add('hidden')" class="btn-sec" style="width:auto;padding:4px 10px">✕</button></div>
@@ -236,7 +210,7 @@
     let RID = location.pathname.startsWith('/p/') ? location.pathname.split('/')[2] : (qp.get('rid') || 'shohel');
     const PAGE_TS = Date.now();
     let selectedPkgId = null, lang = 'bn', showAll = false, camStream = null, scanTimer = null, sIdx = 0;
-    let uploadedSlots = [], imgsRendered = false;
+    let uploadedSlots = [], imgsRendered = false, autoPayReady = false;
     let cachedPkgs = [
       { id: 1, name: '5 Minutes', labelBn: '৫ মিনিট আনলিমিটেড', speed: 'Unlimited', dataLimitMb: 0, price: 5, minutes: 5 },
       { id: 2, name: '1 Day Package', labelBn: '২৪ ঘণ্টা আনলিমিটেড', speed: '5', dataLimitMb: 2048, price: 15, minutes: 1440 },
@@ -244,23 +218,23 @@
       { id: 4, name: '30 Days Package', labelBn: '৩০ দিন আনলিমিটেড', speed: '15', dataLimitMb: 0, price: 150, minutes: 43200 }
     ];
     let activeReqId = localStorage.getItem('hl_req_' + RID), approvedVoucher = '';
-    if (qp.get('code')) document.getElementById('voucher-input').value = qp.get('code').trim().toUpperCase();
+    if (qp.get('code')) {
+      document.getElementById('voucher-input').value = qp.get('code').trim().toUpperCase();
+      if (qp.get('paid') === '1') {
+        const m = document.getElementById('msg');
+        m.className = 'msg msg-ok';
+        m.innerText = '✅ অটো পেমেন্ট সফল! আপনার ভাউচার কোডটি বসানো হয়েছে — "→ সংযোগ" চাপুন।';
+      }
+    }
 
     function apiUrl(ep, extra) { return IS_CGI ? '/cgi-bin/portal?api=' + ep + (extra ? '&' + extra : '') : '/api/portal/' + ep + (extra ? '?' + extra : ''); }
     function imgSrc(slot) { return IS_CGI ? `/cgi-bin/portal?api=img&slot=${slot}&v=${PAGE_TS}` : `/api/portal/img?rid=${encodeURIComponent(RID)}&slot=${slot}&v=${PAGE_TS}`; }
 
     function applyThemeColor(acc) {
-      const map = {
-        teal: ['#0F766E','#0284C7','#ECFDF5','#0F766E'],
-        indigo: ['#4338CA','#7C3AED','#EEF2FF','#4338CA'],
-        rose: ['#E11D62','#BE185D','#FFF1F5','#E11D62'],
-        ocean: ['#0369A1','#06B6D4','#ECFEFF','#0369A1']
-      };
+      const map = { teal: ['#0F766E','#0284C7','#ECFDF5','#0F766E'], indigo: ['#4338CA','#7C3AED','#EEF2FF','#4338CA'], rose: ['#E11D62','#BE185D','#FFF1F5','#E11D62'], ocean: ['#0369A1','#06B6D4','#ECFEFF','#0369A1'] };
       const [p1, p2, soft, txt] = map[acc] || map.teal;
-      document.documentElement.style.setProperty('--p1', p1);
-      document.documentElement.style.setProperty('--p2', p2);
-      document.documentElement.style.setProperty('--p-soft', soft);
-      document.documentElement.style.setProperty('--p-text', txt);
+      document.documentElement.style.setProperty('--p1', p1); document.documentElement.style.setProperty('--p2', p2);
+      document.documentElement.style.setProperty('--p-soft', soft); document.documentElement.style.setProperty('--p-text', txt);
     }
 
     function extractVoucherCode(txt) {
@@ -292,17 +266,11 @@
 
     function setSlide(idx) {
       sIdx = idx;
-      document.getElementById('dot-0').classList.toggle('active', idx === 0);
-      document.getElementById('dot-1').classList.toggle('active', idx === 1);
+      document.getElementById('dot-0').classList.toggle('active', idx === 0); document.getElementById('dot-1').classList.toggle('active', idx === 1);
       const slotKey = idx === 0 ? 'slide1' : 'slide2';
-      if (uploadedSlots.includes(slotKey)) {
-        document.getElementById('slider-slot').innerHTML = `<img src="${imgSrc(slotKey)}" class="custom-banner-img" alt="Promo"/>`;
-      } else {
-        document.getElementById('slider-slot').innerHTML = `
-          <div class="slider-card">
-            <div style="max-width:68%"><div style="font-size:16px;font-weight:800;line-height:1.3">${idx===0?'দ্রুত গতির ইন্টারনেট ব্যবহার করুন':'বিকাশ পেমেন্টে সাথে সাথেই অটো প্যাক!'}</div><div style="font-size:11px;opacity:0.9;margin-top:4px">${idx===0?'আনলিমিটেড ব্রাউজিং, স্ট্রিমিং এবং গেমিং!':'২৪ ঘণ্টা আনলিমিটেড হাই-স্পিড ইন্টারনেট মাত্র ১৫ টাকায়'}</div></div>
-            <div style="background:rgba(15,23,42,0.5);border:2px solid #22D3EE;border-radius:16px;padding:10px 12px;text-align:center"><div style="font-size:18px;font-weight:900;color:#FDE047">${idx===0?'১০০':'৫G'}</div><div style="font-size:10px;font-weight:700">Mbps</div></div>
-          </div>`;
+      if (uploadedSlots.includes(slotKey)) { document.getElementById('slider-slot').innerHTML = `<img src="${imgSrc(slotKey)}" class="custom-banner-img" alt="Promo"/>`; }
+      else {
+        document.getElementById('slider-slot').innerHTML = `<div class="slider-card"><div style="max-width:68%"><div style="font-size:16px;font-weight:800;line-height:1.3">${idx===0?'দ্রুত গতির ইন্টারনেট ব্যবহার করুন':'বিকাশ পেমেন্টে সাথে সাথেই অটো প্যাক!'}</div><div style="font-size:11px;opacity:0.9;margin-top:4px">${idx===0?'আনলিমিটেড ব্রাউজিং, স্ট্রিমিং এবং গেমিং!':'২৪ ঘণ্টা আনলিমিটেড হাই-স্পিড ইন্টারনেট মাত্র ১৫ টাকায়'}</div></div><div style="background:rgba(15,23,42,0.5);border:2px solid #22D3EE;border-radius:16px;padding:10px 12px;text-align:center"><div style="font-size:18px;font-weight:900;color:#FDE047">${idx===0?'১০০':'৫G'}</div><div style="font-size:10px;font-weight:700">Mbps</div></div></div>`;
       }
     }
 
@@ -323,34 +291,24 @@
       const moreBtn = document.getElementById('btn-more-pkgs');
       moreBtn.innerText = showAll ? 'কম প্যাকেজ দেখুন' : 'আরো প্যাকেজ দেখুন';
       moreBtn.classList.toggle('hidden', cachedPkgs.length <= 3);
-
       document.getElementById('packages-list').innerHTML = list.map((p, idx) => {
         const isPop = idx === 1;
         const speedTxt = p.speed === 'Unlimited' ? 'আনলিমিটেড স্পিড' : p.speed + ' Mbps স্পিড';
         const dataTxt = p.dataLimitMb > 0 ? (p.dataLimitMb >= 1024 ? (p.dataLimitMb/1024).toFixed(0)+' GB ডেটা' : p.dataLimitMb+' MB ডেটা') : 'আনলিমিটেড ইন্টারনেট';
-        return `
-        <div class="pkg-card ${isPop ? 'popular' : ''}">
-          <div class="pkg-head">
-            <div><div class="pkg-name">${p.name}</div><div class="pkg-dur">🕒 ${p.labelBn}</div></div>
-            <div><div class="pkg-price">${p.price}৳ ${isPop ? '⭐' : ''}</div><div class="pkg-per">/${p.minutes >= 43200 ? 'মাস' : p.minutes >= 10080 ? 'সপ্তাহ' : p.minutes >= 1440 ? 'দিন' : p.minutes + ' মিনিট'}</div></div>
-          </div>
-          <div class="pkg-checks"><span><span class="chk-g">✓</span>${dataTxt}</span><span><span class="chk-g">✓</span>${speedTxt}</span></div>
-          <button onclick='openBuyModal(${JSON.stringify(p)})' class="btn-pkg">🛒 কিনুন</button>
-        </div>`;
+        return `<div class="pkg-card ${isPop ? 'popular' : ''}"><div class="pkg-head"><div><div class="pkg-name">${p.name}</div><div class="pkg-dur">🕒 ${p.labelBn}</div></div><div><div class="pkg-price">${p.price}৳ ${isPop ? '⭐' : ''}</div><div class="pkg-per">/${p.minutes >= 43200 ? 'মাস' : p.minutes >= 10080 ? 'সপ্তাহ' : p.minutes >= 1440 ? 'দিন' : p.minutes + ' মিনিট'}</div></div></div><div class="pkg-checks"><span><span class="chk-g">✓</span>${dataTxt}</span><span><span class="chk-g">✓</span>${speedTxt}</span></div><button onclick='openBuyModal(${JSON.stringify(p)})' class="btn-pkg">🛒 কিনুন</button></div>`;
       }).join('');
     }
     function toggleMorePkgs() { showAll = !showAll; renderPackages(); }
 
     async function loadPortal() {
       try {
-        const res = await fetch(apiUrl('config', 'rid=' + encodeURIComponent(RID)));
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.error) return;
+        const res = await fetch(apiUrl('config', 'rid=' + encodeURIComponent(RID))); if (!res.ok) return;
+        const data = await res.json(); if (data.error) return;
         if (data.rid) RID = data.rid;
 
         applyThemeColor(data.theme.accent || 'teal');
         uploadedSlots = data.uploadedSlots || [];
+        autoPayReady = !!(data.payment && data.payment.autoPayReady);
         if (!imgsRendered) {
           if (uploadedSlots.includes('hero')) document.getElementById('hero-slot').innerHTML = `<img src="${imgSrc('hero')}" class="custom-banner-img" alt="Banner"/>`;
           if (uploadedSlots.includes('service')) document.getElementById('service-slot').innerHTML = `<img src="${imgSrc('service')}" class="custom-banner-img" alt="Service"/>`;
@@ -371,7 +329,6 @@
           ${data.payment.bkash ? `<div>bKash: <span style="color:#E11D62">${data.payment.bkash}</span></div>` : ''}
           ${data.payment.nagad ? `<div>Nagad: <span style="color:#EA580C">${data.payment.nagad}</span></div>` : ''}
           ${data.payment.rocket ? `<div>Rocket: <span style="color:#7C3AED">${data.payment.rocket}</span></div>` : ''}`;
-
         document.getElementById('contact-btns').innerHTML = `
           ${data.payment.supportPhone ? `<a href="tel:${data.payment.supportPhone}" style="background:#EFF6FF;color:#1D4ED8;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;text-decoration:none">📞 কল করুন</a>` : ''}
           ${data.payment.whatsapp ? `<a href="https://wa.me/${data.payment.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" style="background:#ECFDF5;color:#047857;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;text-decoration:none">💬 WhatsApp</a>` : ''}`;
@@ -383,12 +340,7 @@
       } catch {}
     }
 
-    function openStatusModal() {
-      const last = localStorage.getItem('hl_last_v_' + RID) || '';
-      if (last) document.getElementById('st-code-in').value = last;
-      document.getElementById('status-modal').classList.remove('hidden');
-      if (last) checkVoucherStatus();
-    }
+    function openStatusModal() { const last = localStorage.getItem('hl_last_v_' + RID) || ''; if (last) document.getElementById('st-code-in').value = last; document.getElementById('status-modal').classList.remove('hidden'); if (last) checkVoucherStatus(); }
     async function checkVoucherStatus() {
       const code = document.getElementById('st-code-in').value.trim(); if (!code) return;
       const box = document.getElementById('st-result'); box.innerText = 'চেক করা হচ্ছে...';
@@ -397,12 +349,7 @@
         const d = await res.json();
         if (!res.ok || d.error) { box.innerHTML = `<span style="color:#E11D42;font-weight:700">${d.error || 'পাওয়া যায়নি'}</span>`; return; }
         const hrs = Math.floor(d.remainingMin / 60), mins = d.remainingMin % 60;
-        const limitTxt = d.dataLimitMb > 0 ? d.dataLimitMb + ' MB' : 'Unlimited';
-        box.innerHTML = `
-          <div>স্ট্যাটাস: <b style="color:#059669">${d.status.toUpperCase()}</b></div>
-          <div style="margin-top:4px">বাকি সময়: <b>${hrs} ঘণ্টা ${mins} মিনিট</b></div>
-          <div style="margin-top:4px">খরচ হয়েছে: <b>${d.usedMb} MB</b> / ${limitTxt}</div>
-          <div style="margin-top:4px">স্পিড: <b>${d.speedLimit==='Unlimited'?'Unlimited':d.speedLimit+' Mbps'}</b></div>`;
+        box.innerHTML = `<div>স্ট্যাটাস: <b style="color:#059669">${d.status.toUpperCase()}</b></div><div style="margin-top:4px">বাকি সময়: <b>${hrs} ঘণ্টা ${mins} মিনিট</b></div><div style="margin-top:4px">খরচ হয়েছে: <b>${d.usedMb} MB</b> / ${d.dataLimitMb > 0 ? d.dataLimitMb + ' MB' : 'Unlimited'}</div><div style="margin-top:4px">স্পিড: <b>${d.speedLimit==='Unlimited'?'Unlimited':d.speedLimit+' Mbps'}</b></div>`;
       } catch { box.innerText = 'সার্ভারের সাথে সংযোগ নেই'; }
     }
 
@@ -410,8 +357,7 @@
       if (!activeReqId) return;
       document.getElementById('tracker-box').classList.remove('hidden');
       try {
-        const res = await fetch(apiUrl('request-status', `rid=${encodeURIComponent(RID)}&id=${activeReqId}`));
-        if (!res.ok) return;
+        const res = await fetch(apiUrl('request-status', `rid=${encodeURIComponent(RID)}&id=${activeReqId}`)); if (!res.ok) return;
         const d = await res.json();
         if (d.status === 'Approved' && d.voucherCode) {
           approvedVoucher = d.voucherCode;
@@ -419,17 +365,32 @@
           document.getElementById('tracker-code-wrap').classList.remove('hidden');
           document.getElementById('tracker-code').innerText = d.voucherCode;
           localStorage.removeItem('hl_req_' + RID); activeReqId = null;
-        } else if (d.status === 'Rejected') {
-          document.getElementById('tracker-status').innerText = '❌ দুঃখিত! আপনার রিকোয়েস্টটি বাতিল হয়েছে।';
-          localStorage.removeItem('hl_req_' + RID); activeReqId = null;
-        }
+        } else if (d.status === 'Rejected') { document.getElementById('tracker-status').innerText = '❌ দুঃখিত! আপনার রিকোয়েস্টটি বাতিল হয়েছে।'; localStorage.removeItem('hl_req_' + RID); activeReqId = null; }
       } catch {}
     }
 
     function autoConnectApproved() { document.getElementById('voucher-input').value = approvedVoucher; submitVoucher(false); }
-    function openBuyModal(pkg) { selectedPkgId = pkg ? pkg.id : null; document.getElementById('modal-title').innerText = pkg ? `${pkg.name} — ৳${pkg.price}` : 'যোগাযোগ ও পেমেন্ট'; document.getElementById('req-form').classList.toggle('hidden', !pkg); document.getElementById('buy-modal').classList.remove('hidden'); }
+    function openBuyModal(pkg) {
+      selectedPkgId = pkg ? pkg.id : null;
+      document.getElementById('modal-title').innerText = pkg ? `${pkg.name} — ৳${pkg.price}` : 'যোগাযোগ ও পেমেন্ট';
+      document.getElementById('req-form').classList.toggle('hidden', !pkg);
+      document.getElementById('auto-pay-box').classList.toggle('hidden', !(pkg && autoPayReady));
+      document.getElementById('buy-modal').classList.remove('hidden');
+    }
     function openChatModal() { document.getElementById('chat-modal').classList.remove('hidden'); loadPortal(); }
     async function pasteCode() { try { document.getElementById('voucher-input').value = extractVoucherCode(await navigator.clipboard.readText()); } catch { document.getElementById('voucher-input').focus(); } }
+
+    async function payOnlineAuto() {
+      const phone = document.getElementById('req-phone').value.trim();
+      if (phone.length < 10) return alert('আগে আপনার মোবাইল নম্বর লিখুন!');
+      const btn = document.getElementById('btn-auto-pay'); btn.disabled = true; btn.innerText = 'Loading Checkout...';
+      try {
+        const res = await fetch('/api/portal/pay-auto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rid: RID, packageId: selectedPkgId, phone }) });
+        const d = await res.json();
+        if (!res.ok || !d.payment_url) { alert(d.error || 'অটো পেমেন্ট শুরু করা যায়নি'); btn.disabled = false; btn.innerText = '⚡ Pay Online (bKash/Nagad অটো)'; return; }
+        location.href = d.payment_url;
+      } catch { alert('সার্ভারের সাথে সংযোগ নেই'); btn.disabled = false; btn.innerText = '⚡ Pay Online (bKash/Nagad অটো)'; }
+    }
 
     async function submitRequest() {
       try {
@@ -440,10 +401,7 @@
       } catch { alert('সার্ভার চালু আছে কিনা দেখুন'); }
     }
 
-    async function sendPortalChat() {
-      const text = document.getElementById('p-chat-in').value; if (!text) return;
-      try { await fetch(apiUrl('chat'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rid: RID, text }) }); document.getElementById('p-chat-in').value = ''; loadPortal(); } catch {}
-    }
+    async function sendPortalChat() { const text = document.getElementById('p-chat-in').value; if (!text) return; try { await fetch(apiUrl('chat'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rid: RID, text }) }); document.getElementById('p-chat-in').value = ''; loadPortal(); } catch {} }
 
     async function submitVoucher(trial) {
       const msg = document.getElementById('msg'); msg.className = 'msg'; msg.innerText = 'যাচাই হচ্ছে...';
