@@ -9,96 +9,98 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    html { scroll-behavior: smooth; }
     body {
-      background: linear-gradient(180deg, #0F172A 0%, #0F172A 240px, #EEF2F7 240px, #EEF2F7 100%);
+      background: linear-gradient(180deg, #0F172A 0%, #0F172A 290px, #EEF2F7 290px, #EEF2F7 100%);
       font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    .soft-card { box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.14); }
+    .soft-card { box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.12); border: 1px solid rgba(148, 163, 184, 0.16); }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+    .shake { animation: shake 0.28s ease-in-out; }
   </style>
 </head>
-<body class="min-h-screen text-slate-900 pb-10">
+<body class="min-h-screen text-slate-900 pb-12">
 
-  <div class="max-w-[430px] mx-auto px-4 pt-5 space-y-5">
+  <!-- Top Bar -->
+  <nav class="max-w-[440px] mx-auto px-4 pt-3.5 flex items-center justify-between text-white">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 via-cyan-400 to-indigo-500 p-[2px]">
+        <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.5" fill="#FACC15"/></svg>
+        </div>
+      </div>
+      <span id="nav-brand" class="font-extrabold text-base tracking-tight">AmarHotspot</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="/guide.html" class="bg-white/10 border border-white/20 text-cyan-200 px-3 py-1.5 rounded-full text-xs font-bold active:scale-95">📖 রাউটার গাইড</a>
+      <a href="#auth-box" class="bg-gradient-to-r from-teal-400 to-cyan-400 text-slate-950 px-3 py-1.5 rounded-full text-xs font-extrabold active:scale-95">লগইন</a>
+    </div>
+  </nav>
 
-    <!-- 1. Top Brand Hero Header -->
-    <header class="text-white space-y-3 text-center pt-1">
+  <div class="max-w-[440px] mx-auto px-4 pt-5 space-y-5">
+
+    <!-- 1. Hero Section -->
+    <header class="text-white space-y-2.5 text-center">
       <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur-md px-3.5 py-1 rounded-full text-[11px] font-bold text-cyan-300">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        Cloud Engine Online • OpenWrt Ready
+        24/7 Cloud Engine • OpenWrt Ready
       </div>
-
-      <div class="flex items-center justify-center gap-2.5">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-400 via-cyan-400 to-indigo-500 p-[2px] shadow-lg">
-          <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-              <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="12" cy="19.5" r="1.5" fill="#FACC15"/>
-            </svg>
-          </div>
-        </div>
-        <div class="text-left">
-          <h1 id="plat-brand" class="text-2xl font-extrabold tracking-tight leading-none">AmarHotspot</h1>
-          <p class="text-[11px] text-cyan-300 font-semibold mt-0.5">Smart Wi-Fi Hotspot & Billing SaaS</p>
-        </div>
-      </div>
-
+      <h1 class="text-2xl font-extrabold tracking-tight leading-snug">
+        আপনার ওয়াই-ফাই রাউটারকে বানান <span class="text-cyan-300">স্মার্ট হটস্পট বিজনেস!</span>
+      </h1>
       <p class="text-xs text-slate-300 leading-relaxed max-w-xs mx-auto">
-        কম্পিউটার ছাড়াই মোবাইল দিয়ে আপনার OpenWrt রাউটারে ভাউচার, স্পিড লিমিট ও পেমেন্ট নিয়ন্ত্রণ করুন!
+        কম্পিউটার বা রিয়েল আইপি ছাড়াই মোবাইল দিয়ে ভাউচার, স্পিড/GB লিমিট ও পেমেন্ট নিয়ন্ত্রণ করুন।
       </p>
     </header>
 
-    <!-- 2. Auth Card (Login & Professional Registration) -->
-    <section class="bg-white rounded-[30px] p-5 soft-card border border-slate-100 space-y-4">
+    <!-- 2. Auth Card -->
+    <section id="auth-box" class="bg-white rounded-[30px] p-5 soft-card space-y-4">
       <div class="bg-slate-100 rounded-2xl p-1 flex text-xs font-extrabold">
         <button onclick="setMode('login')" id="btn-m-login" class="flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900">Sign In</button>
         <button onclick="setMode('register')" id="btn-m-reg" class="flex-1 py-2.5 rounded-xl text-slate-500">Create Account</button>
       </div>
 
       <div class="space-y-2.5">
-        <!-- Registration Extra Fields -->
         <div id="reg-fields" class="hidden space-y-2.5">
           <div>
             <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">আপনার পূর্ণ নাম *</label>
-            <input id="u-name" type="text" placeholder="যেমন: মোঃ রহিম উদ্দিন" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-bold outline-none transition" />
+            <input id="u-name" type="text" placeholder="যেমন: মোঃ রহিম উদ্দিন" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-bold outline-none" />
           </div>
           <div>
             <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">হটস্পট / ব্যবসার নাম *</label>
-            <input id="u-brand" type="text" placeholder="যেমন: মায়ের দোয়া Wi-Fi Zone" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-bold outline-none transition" />
+            <input id="u-brand" type="text" placeholder="যেমন: মায়ের দোয়া Wi-Fi Zone" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-bold outline-none" />
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">মোবাইল / WhatsApp *</label>
-              <input id="u-phone" type="tel" placeholder="017XXXXXXXX" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none transition" />
+              <input id="u-phone" type="tel" placeholder="017XXXXXXXX" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none" />
             </div>
             <div>
               <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">ইমেইল (ঐচ্ছিক)</label>
-              <input id="u-email" type="email" placeholder="mail@site.com" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none transition" />
+              <input id="u-email" type="email" placeholder="mail@site.com" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-3.5 py-2.5 text-xs font-bold outline-none" />
             </div>
           </div>
         </div>
 
-        <!-- Common Username + Router ID -->
         <div>
           <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Username *</label>
-          <input id="u-user" type="text" oninput="syncRidHint(this.value)" placeholder="ইংরেজিতে লিখুন (যেমন: rahim24)" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-bold outline-none transition" />
+          <input id="u-user" type="text" oninput="syncRidHint(this.value)" placeholder="ইংরেজিতে লিখুন (যেমন: rahim24)" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-bold outline-none" />
         </div>
 
         <div id="rid-field" class="hidden">
           <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Router ID (রাউটারের ইউনিক আইডি) *</label>
-          <input id="u-rid" type="text" placeholder="যেমন: rahim_wifi" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-mono font-bold outline-none transition" />
+          <input id="u-rid" type="text" placeholder="যেমন: rahim_wifi" class="w-full mt-0.5 bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 text-sm font-mono font-bold outline-none" />
         </div>
 
-        <!-- Password with Show/Hide Eye -->
         <div>
           <div class="flex justify-between items-center mx-1">
             <label class="text-[10px] font-bold text-slate-400 uppercase">Password *</label>
-            <button id="forgot-btn" onclick="openForgotModal()" class="text-[11px] font-bold text-teal-600 hover:underline">Forgot Password?</button>
+            <button type="button" id="forgot-btn" onclick="openForgotModal()" class="text-[11px] font-bold text-teal-600 hover:underline">Forgot Password?</button>
           </div>
           <div class="relative mt-0.5">
-            <input id="u-pass" type="password" placeholder="••••••" class="w-full bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 pr-11 text-sm font-bold outline-none transition" />
-            <button type="button" onclick="togglePass()" id="eye-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">👁️</button>
+            <input id="u-pass" type="password" onkeydown="if(event.key==='Enter')submitAuth()" placeholder="••••••" class="w-full bg-slate-50 border border-slate-200 focus:border-teal-600 focus:bg-white rounded-2xl px-4 py-2.5 pr-11 text-sm font-bold outline-none" />
+            <button type="button" onclick="togglePass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">👁️</button>
           </div>
         </div>
       </div>
@@ -107,47 +109,61 @@
         ✅ আপনার ব্যবসার নাম ও মোবাইল নম্বর অটোমেটিক আপনার কাস্টমার পোর্টাল ও পেমেন্টে যুক্ত হয়ে যাবে।
       </div>
 
-      <div id="auth-err" class="text-xs font-bold text-rose-600 text-center hidden bg-rose-50 py-2.5 px-3 rounded-xl"></div>
+      <!-- Fixed Prominent Error Box -->
+      <div id="auth-err" class="hidden bg-rose-50 border-2 border-rose-200 text-rose-700 text-xs font-extrabold text-center py-3 px-3 rounded-2xl"></div>
 
       <button onclick="submitAuth()" id="auth-submit" class="w-full bg-gradient-to-r from-[#0F172A] via-[#0F766E] to-[#0284C7] text-white py-3.5 rounded-2xl font-extrabold text-sm shadow-lg active:scale-95 transition">
         Sign In to Dashboard →
       </button>
     </section>
 
-    <!-- 3. 3-Step Quick Guide -->
-    <section class="bg-white rounded-[24px] p-4 soft-card">
+    <!-- 3. 3-Step Quick Guide + Setup Guide Button -->
+    <section class="bg-white rounded-[26px] p-4 soft-card space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">🚀 কীভাবে শুরু করবেন?</h3>
+        <a href="/guide.html" class="text-xs font-extrabold text-teal-600">পূর্ণাঙ্গ গাইড দেখুন →</a>
+      </div>
       <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-slate-700">
         <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-base mb-1">1️⃣</div>অ্যাকাউন্ট খুলুন</div>
         <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-base mb-1">2️⃣</div>রাউটার লিংক</div>
-        <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-base mb-1">3️⃣</div>আয় শুরু করুন</div>
+        <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-base mb-1">3️⃣</div>ভাউচার বিক্রি</div>
+      </div>
+      <a href="/guide.html" class="block w-full bg-teal-50 border border-teal-200 text-teal-800 py-2.5 rounded-xl text-xs font-extrabold text-center active:scale-95">
+        📖 OpenWrt রাউটার সেটআপ গাইড পড়ুন
+      </a>
+    </section>
+
+    <!-- 4. Complete Features Showcase (6 Cards) -->
+    <section class="space-y-2.5">
+      <h3 class="text-sm font-extrabold px-1 text-slate-800">✨ আমাদের সব প্রিমিয়াম ফিচার</h3>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">⚡</div><div class="text-xs font-extrabold">৩০ সেকেন্ডে সেটআপ</div><div class="text-[10px] text-slate-400">নিরাপদ ১৫-মিনিট টোকেন ও Ping টেস্ট</div></div>
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">🎟️</div><div class="text-xs font-extrabold">QR ভাউচার প্রিন্ট</div><div class="text-[10px] text-slate-400">নিজের লোগো, QR ও ক্যামেরা স্ক্যানার</div></div>
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">💳</div><div class="text-xs font-extrabold">অটো ও ম্যানুয়াল পেমেন্ট</div><div class="text-[10px] text-slate-400">bKash/Nagad, PayStation/UddoktaPay</div></div>
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">🛡️</div><div class="text-xs font-extrabold">TTL=1 ও GB/Mbps</div><div class="text-[10px] text-slate-400">হটস্পট শেয়ার বন্ধ ও স্পিড/ডাটা লিমিট</div></div>
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">🎨</div><div class="text-xs font-extrabold">কাস্টম পোর্টাল</div><div class="text-[10px] text-slate-400">৪টি নিজের ছবি, কালার ও লাইভ চ্যাট</div></div>
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">✈️</div><div class="text-xs font-extrabold">টেলিগ্রাম ও রিসেলার</div><div class="text-[10px] text-slate-400">লাইভ মেসেজ ও দোকানদার অ্যাকাউন্ট</div></div>
       </div>
     </section>
 
-    <!-- 4. Feature Highlights -->
-    <section class="grid grid-cols-2 gap-2.5">
-      <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1">
-        <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base">⚡</div>
-        <div class="text-xs font-extrabold">৩০ সেকেন্ডে সেটআপ</div>
-        <div class="text-[10px] text-slate-400">১-লাইন wget ও কাস্টম ফার্মওয়্যার</div>
+    <!-- 5. FAQ Accordion -->
+    <section class="bg-white rounded-[26px] p-4 soft-card space-y-2">
+      <h3 class="text-sm font-extrabold mb-1">❓ সাধারণ প্রশ্ন-উত্তর</h3>
+      <div class="border-b border-slate-100 pb-2">
+        <button onclick="toggleFaq(0)" class="w-full text-left text-xs font-bold flex justify-between items-center py-1"><span>কম্পিউটার ছাড়া শুধু মোবাইল দিয়ে কি হবে?</span><span>▾</span></button>
+        <div id="faq-0" class="hidden text-[11px] text-slate-500 pt-1">হ্যাঁ, OpenWrt রাউটারের Wi-Fi চালু থাকলে শুধু মোবাইল ফোনের Termius বা Termux অ্যাপ দিয়েই পুরো সেটআপ করা যায়।</div>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1">
-        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">🎟️</div>
-        <div class="text-xs font-extrabold">ব্র্যান্ডেড QR ভাউচার</div>
-        <div class="text-[10px] text-slate-400">লোগো ও QR সহ প্রিন্ট ও স্ক্যান</div>
+      <div class="border-b border-slate-100 pb-2">
+        <button onclick="toggleFaq(1)" class="w-full text-left text-xs font-bold flex justify-between items-center py-1"><span>ISP থেকে কি রিয়েল আইপি নিতে হবে?</span><span>▾</span></button>
+        <div id="faq-1" class="hidden text-[11px] text-slate-500 pt-1">না! কোনো রিয়েল আইপি বা পোর্ট ফরওয়ার্ডিং লাগবে না। রাউটার নিজেই ক্লাউডের সাথে যোগাযোগ রাখে।</div>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1">
-        <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">🛡️</div>
-        <div class="text-xs font-extrabold">TTL=1 ও স্পিড লিমিট</div>
-        <div class="text-[10px] text-slate-400">হটস্পট শেয়ার বন্ধ ও Mbps/GB প্যাক</div>
-      </div>
-      <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1">
-        <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center text-base">🎨</div>
-        <div class="text-xs font-extrabold">কাস্টম পোর্টাল</div>
-        <div class="text-[10px] text-slate-400">নিজের ছবি, বিকাশ ও লাইভ চ্যাট</div>
+      <div>
+        <button onclick="toggleFaq(2)" class="w-full text-left text-xs font-bold flex justify-between items-center py-1"><span>পাসওয়ার্ড ভুলে গেলে বা অ্যাকাউন্ট হারালে?</span><span>▾</span></button>
+        <div id="faq-2" class="hidden text-[11px] text-slate-500 pt-1">Forgot Password থেকে ওনারকে WhatsApp করলেই সাথে সাথে নতুন পাসওয়ার্ড পাবেন। আপনার কোনো ভাউচার বা ডেটা হারাবে না।</div>
       </div>
     </section>
 
-    <!-- 5. Contact Platform Owner Card (Synced automatically!) -->
+    <!-- 6. Contact Owner Card -->
     <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-[26px] p-5 shadow-xl space-y-3">
       <div class="flex items-center justify-between">
         <div>
@@ -157,12 +173,13 @@
         <span class="text-2xl">🤝</span>
       </div>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <a id="own-call-btn" href="tel:01700000000" class="bg-white text-slate-900 py-2.5 rounded-xl text-xs font-extrabold text-center active:scale-95">📞 Call Owner</a>
         <a id="own-wa-btn" href="https://wa.me/8801700000000" target="_blank" class="bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-extrabold text-center active:scale-95">💬 WhatsApp</a>
       </div>
     </section>
 
     <footer class="text-center text-[11px] text-slate-400 pt-1">
-      © 2026 <strong id="foot-brand" class="text-slate-600">AmarHotspot</strong> • OpenWrt Cloud system
+      © 2026 <strong id="foot-brand" class="text-slate-600">AmarHotspot</strong> • OpenWrt Cloud SaaS
     </footer>
   </div>
 
@@ -179,19 +196,16 @@
   </div>
 
   <script>
-    if (localStorage.getItem('hl_token')) location.href = '/';
-    let mode = 'login', ownerWa = '8801700000000', ridEdited = false;
+    const existingTok = localStorage.getItem('hl_token');
+    if (existingTok && existingTok !== 'undefined' && existingTok !== 'null' && existingTok.includes('.')) location.href = '/';
 
+    let mode = 'login', ownerWa = '8801700000000', ridEdited = false;
     document.getElementById('u-rid').addEventListener('input', () => { ridEdited = true; });
-    function syncRidHint(val) {
-      if (mode === 'register' && !ridEdited) {
-        document.getElementById('u-rid').value = val.toLowerCase().replace(/[^a-z0-9_-]/g, '');
-      }
-    }
+    function syncRidHint(val) { if (mode === 'register' && !ridEdited) document.getElementById('u-rid').value = val.toLowerCase().replace(/[^a-z0-9_-]/g, ''); }
+    function toggleFaq(i) { document.getElementById('faq-' + i).classList.toggle('hidden'); }
 
     function setMode(m) {
-      mode = m;
-      const isReg = m === 'register';
+      mode = m; const isReg = m === 'register';
       document.getElementById('reg-fields').classList.toggle('hidden', !isReg);
       document.getElementById('rid-field').classList.toggle('hidden', !isReg);
       document.getElementById('reg-note').classList.toggle('hidden', !isReg);
@@ -202,48 +216,41 @@
       document.getElementById('auth-err').classList.add('hidden');
     }
 
-    function togglePass() {
-      const inp = document.getElementById('u-pass');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-
-    function openForgotModal() {
-      document.getElementById('fg-user').value = document.getElementById('u-user').value.trim();
-      document.getElementById('forgot-modal').classList.replace('hidden', 'flex');
-    }
-
+    function togglePass() { const inp = document.getElementById('u-pass'); inp.type = inp.type === 'password' ? 'text' : 'password'; }
+    function openForgotModal() { document.getElementById('fg-user').value = document.getElementById('u-user').value.trim(); document.getElementById('forgot-modal').classList.replace('hidden', 'flex'); }
     function sendForgotWa() {
-      const uname = document.getElementById('fg-user').value.trim();
-      if (!uname) return alert('আপনার Username লিখুন');
-      const msg = encodeURIComponent(`হ্যালো অ্যাডমিন, আমি পাসওয়ার্ড ভুলে গেছি। আমার Username: ${uname} — দয়া করে পাসওয়ার্ড রিসেট করে দিন।`);
-      window.open(`https://wa.me/${ownerWa}?text=${msg}`, '_blank');
+      const uname = document.getElementById('fg-user').value.trim(); if (!uname) return alert('আপনার Username লিখুন');
+      window.open(`https://wa.me/${ownerWa}?text=${encodeURIComponent(`হ্যালো অ্যাডমিন, আমি পাসওয়ার্ড ভুলে গেছি। আমার Username: ${uname} — দয়া করে পাসওয়ার্ড রিসেট করে দিন।`)}`, '_blank');
       document.getElementById('forgot-modal').classList.replace('flex', 'hidden');
+    }
+
+    function showErr(msg) {
+      const err = document.getElementById('auth-err');
+      err.innerText = '❌ ' + msg;
+      err.classList.remove('hidden', 'shake');
+      void err.offsetWidth;
+      err.classList.add('shake');
     }
 
     async function loadOwnerInfo() {
       try {
-        const res = await fetch('/api/portal/config?rid=shohel');
-        if (!res.ok) return;
+        const res = await fetch('/api/portal/config?rid=shohel'); if (!res.ok) return;
         const d = await res.json();
         if (d.theme && d.theme.brandName) {
-          document.getElementById('plat-brand').innerText = d.theme.brandName;
+          document.getElementById('nav-brand').innerText = d.theme.brandName;
           document.getElementById('foot-brand').innerText = d.theme.brandName;
           document.title = d.theme.brandName + ' — Smart Wi-Fi Platform';
         }
         if (d.payment) {
-          if (d.payment.whatsapp) {
-            ownerWa = d.payment.whatsapp.replace(/[^0-9]/g, '');
-            document.getElementById('own-wa-btn').href = 'https://wa.me/' + ownerWa;
-          }
+          if (d.payment.supportPhone) document.getElementById('own-call-btn').href = 'tel:' + d.payment.supportPhone;
+          if (d.payment.whatsapp) { ownerWa = d.payment.whatsapp.replace(/[^0-9]/g, ''); document.getElementById('own-wa-btn').href = 'https://wa.me/' + ownerWa; }
         }
       } catch {}
     }
 
     async function submitAuth() {
-      const err = document.getElementById('auth-err');
-      const btn = document.getElementById('auth-submit');
+      const err = document.getElementById('auth-err'), btn = document.getElementById('auth-submit');
       err.classList.add('hidden');
-
       const username = document.getElementById('u-user').value.trim();
       const password = document.getElementById('u-pass').value;
       const name = document.getElementById('u-name').value.trim();
@@ -252,27 +259,23 @@
       const email = document.getElementById('u-email').value.trim();
       const rid = document.getElementById('u-rid').value.trim() || username;
 
-      if (mode === 'register' && (!name || !brandName || phone.length < 10)) {
-        err.innerText = 'আপনার নাম, ব্যবসার নাম এবং সঠিক মোবাইল নম্বর দিন!';
-        err.classList.remove('hidden'); return;
-      }
+      if (!username || !password) return showErr('Username এবং Password লিখুন!');
+      if (mode === 'register' && (!name || !brandName || phone.length < 10)) return showErr('আপনার নাম, ব্যবসার নাম এবং সঠিক মোবাইল নম্বর দিন!');
 
-      btn.disabled = true; btn.innerText = 'Processing...';
+      btn.disabled = true; btn.innerText = 'যাচাই হচ্ছে...';
       try {
         const res = await fetch(mode === 'login' ? '/api/auth/login' : '/api/auth/register', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password, name, rid })
         });
         const data = await res.json();
-        if (!res.ok) {
-          err.innerText = data.error || 'সমস্যা হয়েছে!';
-          err.classList.remove('hidden');
-          btn.disabled = false; setMode(mode);
+        if (!res.ok || !data.token) {
+          showErr(data.error || 'ভুল ইউজারনেম বা পাসওয়ার্ড!');
+          btn.disabled = false;
+          btn.innerText = mode === 'register' ? 'Create Account & Setup Portal →' : 'Sign In to Dashboard →';
           return;
         }
-
-        // রেজিস্ট্রেশন সফল হলে ব্যবসার নাম ও মোবাইল নম্বর অটোমেটিক পোর্টাল ও পেমেন্টে সেভ করা
-        if (mode === 'register' && data.token) {
+        if (mode === 'register') {
           const cleanPh = phone.replace(/[^0-9]/g, '');
           const waNum = cleanPh.startsWith('88') ? cleanPh : ('88' + cleanPh);
           const hdrs = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + data.token };
@@ -283,14 +286,13 @@
             fetch('/api/account', { method: 'POST', headers: hdrs, body: JSON.stringify({ name, email }) })
           ]).catch(() => {});
         }
-
         localStorage.setItem('hl_token', data.token);
         localStorage.setItem('hl_rid', data.rid);
         location.href = '/';
       } catch {
-        err.innerText = 'সার্ভারের সাথে সংযোগ হচ্ছে না!';
-        err.classList.remove('hidden');
-        btn.disabled = false; setMode(mode);
+        showErr('সার্ভারের সাথে সংযোগ হচ্ছে না!');
+        btn.disabled = false;
+        btn.innerText = mode === 'register' ? 'Create Account & Setup Portal →' : 'Sign In to Dashboard →';
       }
     }
 
