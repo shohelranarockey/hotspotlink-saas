@@ -12,6 +12,11 @@
     .stack > * + * { margin-top: 14px; }
     .hidden { display: none !important; }
 
+    /* Scrolling Notice Ticker */
+    .notice-bar { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; border-radius: 14px; padding: 8px 12px; font-size: 12px; font-weight: 700; overflow: hidden; white-space: nowrap; }
+    .notice-txt { display: inline-block; padding-left: 100%; animation: marquee 14s linear infinite; }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
     .hero-banner { background: linear-gradient(135deg, #0F172A 0%, var(--p1) 58%, var(--p2) 100%); border-radius: 22px; padding: 16px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.35); }
     .custom-banner-img { width: 100%; border-radius: 22px; display: block; object-fit: cover; max-height: 175px; box-shadow: 0 10px 24px -8px rgba(15,23,42,0.2); }
     .bk-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px; margin-bottom: 6px; }
@@ -48,6 +53,11 @@
     .btn-auto { width: 100%; background: linear-gradient(135deg, #E11D62, #BE185D); color: #fff; border: none; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; margin-bottom: 10px; }
     .btn-more-pkg { display: block; margin: 6px auto 0; background: #fff; color: var(--p-text); border: 1.5px solid var(--p1); border-radius: 14px; padding: 10px 24px; font-size: 13px; font-weight: 800; cursor: pointer; }
 
+    .hl-card { background: #fff; border-radius: 20px; padding: 14px 16px; border: 1px solid #E2E8F0; }
+    .hl-item { font-size: 12px; font-weight: 600; color: #334155; padding: 5px 0; display: flex; align-items: center; gap: 8px; }
+    .cl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .cl-btn { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 11px 10px; text-decoration: none; color: #0F172A; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px -4px rgba(0,0,0,0.05); }
+
     .slider-card { background: linear-gradient(135deg, #1E1B4B, var(--p2)); color: #fff; border-radius: 20px; padding: 18px; display: flex; align-items: center; justify-content: space-between; }
     .dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
     .dot { width: 8px; height: 6px; border-radius: 99px; background: #CBD5E1; cursor: pointer; }
@@ -78,6 +88,9 @@
 </head>
 <body>
   <div class="wrap stack">
+
+    <!-- Scrolling Notice Ticker -->
+    <div id="notice-bar" class="notice-bar hidden"><span id="notice-txt" class="notice-txt"></span></div>
 
     <div id="hero-slot">
       <div class="hero-banner">
@@ -134,6 +147,12 @@
       <button id="btn-more-pkgs" onclick="toggleMorePkgs()" class="btn-more-pkg">আরো প্যাকেজ দেখুন</button>
     </div>
 
+    <!-- Custom Owner Highlights / Rules -->
+    <div id="highlights-box" class="hl-card hidden"></div>
+
+    <!-- Custom Owner Links (Speedtest, Facebook, etc.) -->
+    <div id="custom-links-box" class="cl-grid hidden"></div>
+
     <div>
       <div id="slider-slot">
         <div class="slider-card">
@@ -177,7 +196,6 @@
     </div>
   </div>
 
-  <!-- Payment & Auto Online Pay Modal -->
   <div id="buy-modal" class="modal hidden">
     <div class="modal-box">
       <h3 id="modal-title" style="font-size:16px;font-weight:800;text-align:center;margin-bottom:10px">প্যাকেজ কিনুন</h3>
@@ -220,11 +238,7 @@
     let activeReqId = localStorage.getItem('hl_req_' + RID), approvedVoucher = '';
     if (qp.get('code')) {
       document.getElementById('voucher-input').value = qp.get('code').trim().toUpperCase();
-      if (qp.get('paid') === '1') {
-        const m = document.getElementById('msg');
-        m.className = 'msg msg-ok';
-        m.innerText = '✅ অটো পেমেন্ট সফল! আপনার ভাউচার কোডটি বসানো হয়েছে — "→ সংযোগ" চাপুন।';
-      }
+      if (qp.get('paid') === '1') { const m = document.getElementById('msg'); m.className = 'msg msg-ok'; m.innerText = '✅ অটো পেমেন্ট সফল! কোড বসানো হয়েছে — "→ সংযোগ" চাপুন।'; }
     }
 
     function apiUrl(ep, extra) { return IS_CGI ? '/cgi-bin/portal?api=' + ep + (extra ? '&' + extra : '') : '/api/portal/' + ep + (extra ? '?' + extra : ''); }
@@ -237,11 +251,7 @@
       document.documentElement.style.setProperty('--p-soft', soft); document.documentElement.style.setProperty('--p-text', txt);
     }
 
-    function extractVoucherCode(txt) {
-      txt = (txt || '').trim();
-      if (txt.indexOf('code=') !== -1) { const m = txt.match(/code=([A-Za-z0-9_-]+)/); if (m) return m[1].toUpperCase(); }
-      return txt.toUpperCase();
-    }
+    function extractVoucherCode(txt) { txt = (txt || '').trim(); if (txt.indexOf('code=') !== -1) { const m = txt.match(/code=([A-Za-z0-9_-]+)/); if (m) return m[1].toUpperCase(); } return txt.toUpperCase(); }
 
     async function openScanner() {
       document.getElementById('scan-modal').classList.remove('hidden');
@@ -251,8 +261,7 @@
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         video.srcObject = camStream; await video.play();
         if (!('BarcodeDetector' in window)) { status.innerText = 'ছবি দিয়ে স্ক্যান বা কোড পেস্ট ব্যবহার করুন'; return; }
-        const detector = new BarcodeDetector({ formats: ['qr_code'] });
-        status.innerText = 'QR কোডের সামনে ক্যামেরা ধরুন...';
+        const detector = new BarcodeDetector({ formats: ['qr_code'] }); status.innerText = 'QR কোডের সামনে ক্যামেরা ধরুন...';
         scanTimer = setInterval(async () => { try { const c = await detector.detect(video); if (c.length && c[0].rawValue) handleDecodedQr(c[0].rawValue); } catch {} }, 300);
       } catch { status.innerText = 'ক্যামেরা পারমিশন নেই—নিচে "ছবি দিয়ে স্ক্যান" চাপুন'; }
     }
@@ -265,13 +274,10 @@
     function handleDecodedQr(raw) { closeScanner(); document.getElementById('voucher-input').value = extractVoucherCode(raw); submitVoucher(false); }
 
     function setSlide(idx) {
-      sIdx = idx;
-      document.getElementById('dot-0').classList.toggle('active', idx === 0); document.getElementById('dot-1').classList.toggle('active', idx === 1);
+      sIdx = idx; document.getElementById('dot-0').classList.toggle('active', idx === 0); document.getElementById('dot-1').classList.toggle('active', idx === 1);
       const slotKey = idx === 0 ? 'slide1' : 'slide2';
       if (uploadedSlots.includes(slotKey)) { document.getElementById('slider-slot').innerHTML = `<img src="${imgSrc(slotKey)}" class="custom-banner-img" alt="Promo"/>`; }
-      else {
-        document.getElementById('slider-slot').innerHTML = `<div class="slider-card"><div style="max-width:68%"><div style="font-size:16px;font-weight:800;line-height:1.3">${idx===0?'দ্রুত গতির ইন্টারনেট ব্যবহার করুন':'বিকাশ পেমেন্টে সাথে সাথেই অটো প্যাক!'}</div><div style="font-size:11px;opacity:0.9;margin-top:4px">${idx===0?'আনলিমিটেড ব্রাউজিং, স্ট্রিমিং এবং গেমিং!':'২৪ ঘণ্টা আনলিমিটেড হাই-স্পিড ইন্টারনেট মাত্র ১৫ টাকায়'}</div></div><div style="background:rgba(15,23,42,0.5);border:2px solid #22D3EE;border-radius:16px;padding:10px 12px;text-align:center"><div style="font-size:18px;font-weight:900;color:#FDE047">${idx===0?'১০০':'৫G'}</div><div style="font-size:10px;font-weight:700">Mbps</div></div></div>`;
-      }
+      else { document.getElementById('slider-slot').innerHTML = `<div class="slider-card"><div style="max-width:68%"><div style="font-size:16px;font-weight:800;line-height:1.3">${idx===0?'দ্রুত গতির ইন্টারনেট ব্যবহার করুন':'বিকাশ পেমেন্টে সাথে সাথেই অটো প্যাক!'}</div><div style="font-size:11px;opacity:0.9;margin-top:4px">${idx===0?'আনলিমিটেড ব্রাউজিং, স্ট্রিমিং এবং গেমিং!':'২৪ ঘণ্টা আনলিমিটেড হাই-স্পিড ইন্টারনেট মাত্র ১৫ টাকায়'}</div></div><div style="background:rgba(15,23,42,0.5);border:2px solid #22D3EE;border-radius:16px;padding:10px 12px;text-align:center"><div style="font-size:18px;font-weight:900;color:#FDE047">${idx===0?'১০০':'৫G'}</div><div style="font-size:10px;font-weight:700">Mbps</div></div></div>`; }
     }
 
     function toggleLang() {
@@ -315,6 +321,23 @@
           setSlide(sIdx); imgsRendered = true;
         }
 
+        // Notice Ticker
+        const nb = document.getElementById('notice-bar');
+        if (data.theme.noticeText && data.theme.noticeText.trim()) { nb.classList.remove('hidden'); document.getElementById('notice-txt').innerText = '📢 ' + data.theme.noticeText; }
+        else nb.classList.add('hidden');
+
+        // Custom Highlights
+        const hb = document.getElementById('highlights-box');
+        const hls = data.theme.highlights || [];
+        hb.classList.toggle('hidden', hls.length === 0);
+        hb.innerHTML = hls.map(h => `<div class="hl-item"><span style="color:#10B981;font-weight:900">✔</span><span>${h.text}</span></div>`).join('');
+
+        // Custom Links
+        const cb = document.getElementById('custom-links-box');
+        const cls = data.theme.customLinks || [];
+        cb.classList.toggle('hidden', cls.length === 0);
+        cb.innerHTML = cls.map(l => `<a href="${l.url}" target="_blank" class="cl-btn"><span>${l.icon||'🔗'}</span><span>${l.title}</span></a>`).join('');
+
         if (document.getElementById('brand-badge')) document.getElementById('brand-badge').innerText = data.theme.brandName + ' • bKash';
         document.getElementById('footer-brand').innerText = data.theme.brandName;
         if (document.getElementById('hero-title') && data.theme.heroTitle) document.getElementById('hero-title').innerText = data.theme.heroTitle;
@@ -325,13 +348,8 @@
         document.getElementById('fab-chat').classList.toggle('hidden', data.theme.showChat === false);
         document.getElementById('trial-card').classList.toggle('hidden', data.theme.enableTrial === false);
 
-        document.getElementById('pay-numbers').innerHTML = `
-          ${data.payment.bkash ? `<div>bKash: <span style="color:#E11D62">${data.payment.bkash}</span></div>` : ''}
-          ${data.payment.nagad ? `<div>Nagad: <span style="color:#EA580C">${data.payment.nagad}</span></div>` : ''}
-          ${data.payment.rocket ? `<div>Rocket: <span style="color:#7C3AED">${data.payment.rocket}</span></div>` : ''}`;
-        document.getElementById('contact-btns').innerHTML = `
-          ${data.payment.supportPhone ? `<a href="tel:${data.payment.supportPhone}" style="background:#EFF6FF;color:#1D4ED8;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;text-decoration:none">📞 কল করুন</a>` : ''}
-          ${data.payment.whatsapp ? `<a href="https://wa.me/${data.payment.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" style="background:#ECFDF5;color:#047857;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;text-decoration:none">💬 WhatsApp</a>` : ''}`;
+        document.getElementById('pay-numbers').innerHTML = `${data.payment.bkash ? `<div>bKash: <span style="color:#E11D62">${data.payment.bkash}</span></div>` : ''}${data.payment.nagad ? `<div>Nagad: <span style="color:#EA580C">${data.payment.nagad}</span></div>` : ''}${data.payment.rocket ? `<div>Rocket: <span style="color:#7C3AED">${data.payment.rocket}</span></div>` : ''}`;
+        document.getElementById('contact-btns').innerHTML = `${data.payment.supportPhone ? `<a href="tel:${data.payment.supportPhone}" style="background:#EFF6FF;color:#1D4ED8;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;text-decoration:none">📞 কল করুন</a>` : ''}${data.payment.whatsapp ? `<a href="https://wa.me/${data.payment.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" style="background:#ECFDF5;color:#047857;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;text-decoration:none">💬 WhatsApp</a>` : ''}`;
 
         if (data.packages && data.packages.length) { cachedPkgs = data.packages; renderPackages(); }
         const box = document.getElementById('p-chat-box');
@@ -360,10 +378,8 @@
         const res = await fetch(apiUrl('request-status', `rid=${encodeURIComponent(RID)}&id=${activeReqId}`)); if (!res.ok) return;
         const d = await res.json();
         if (d.status === 'Approved' && d.voucherCode) {
-          approvedVoucher = d.voucherCode;
-          document.getElementById('tracker-status').classList.add('hidden');
-          document.getElementById('tracker-code-wrap').classList.remove('hidden');
-          document.getElementById('tracker-code').innerText = d.voucherCode;
+          approvedVoucher = d.voucherCode; document.getElementById('tracker-status').classList.add('hidden');
+          document.getElementById('tracker-code-wrap').classList.remove('hidden'); document.getElementById('tracker-code').innerText = d.voucherCode;
           localStorage.removeItem('hl_req_' + RID); activeReqId = null;
         } else if (d.status === 'Rejected') { document.getElementById('tracker-status').innerText = '❌ দুঃখিত! আপনার রিকোয়েস্টটি বাতিল হয়েছে।'; localStorage.removeItem('hl_req_' + RID); activeReqId = null; }
       } catch {}
