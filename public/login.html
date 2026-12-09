@@ -22,7 +22,6 @@
 </head>
 <body class="min-h-screen text-slate-900 pb-12">
 
-  <!-- Top Bar -->
   <nav class="max-w-[440px] mx-auto px-4 pt-3.5 flex items-center justify-between text-white">
     <div class="flex items-center gap-2">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 via-cyan-400 to-indigo-500 p-[2px]">
@@ -40,7 +39,6 @@
 
   <div class="max-w-[440px] mx-auto px-4 pt-5 space-y-5">
 
-    <!-- 1. Hero Section -->
     <header class="text-white space-y-2.5 text-center">
       <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur-md px-3.5 py-1 rounded-full text-[11px] font-bold text-cyan-300">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -54,7 +52,6 @@
       </p>
     </header>
 
-    <!-- 2. Auth Card -->
     <section id="auth-box" class="bg-white rounded-[30px] p-5 soft-card space-y-4">
       <div class="bg-slate-100 rounded-2xl p-1 flex text-xs font-extrabold">
         <button onclick="setMode('login')" id="btn-m-login" class="flex-1 py-2.5 rounded-xl bg-white shadow-sm text-slate-900">Sign In</button>
@@ -109,7 +106,6 @@
         ✅ আপনার ব্যবসার নাম ও মোবাইল নম্বর অটোমেটিক আপনার কাস্টমার পোর্টাল ও পেমেন্টে যুক্ত হয়ে যাবে।
       </div>
 
-      <!-- Fixed Prominent Error Box -->
       <div id="auth-err" class="hidden bg-rose-50 border-2 border-rose-200 text-rose-700 text-xs font-extrabold text-center py-3 px-3 rounded-2xl"></div>
 
       <button onclick="submitAuth()" id="auth-submit" class="w-full bg-gradient-to-r from-[#0F172A] via-[#0F766E] to-[#0284C7] text-white py-3.5 rounded-2xl font-extrabold text-sm shadow-lg active:scale-95 transition">
@@ -117,7 +113,6 @@
       </button>
     </section>
 
-    <!-- 3. 3-Step Quick Guide + Setup Guide Button -->
     <section class="bg-white rounded-[26px] p-4 soft-card space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold">🚀 কীভাবে শুরু করবেন?</h3>
@@ -133,56 +128,39 @@
       </a>
     </section>
 
-    <!-- 4. Complete Features Showcase (6 Cards) -->
     <section class="space-y-2.5">
       <h3 class="text-sm font-extrabold px-1 text-slate-800">✨ আমাদের সব প্রিমিয়াম ফিচার</h3>
       <div class="grid grid-cols-2 gap-2.5">
-        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">⚡</div><div class="text-xs font-extrabold">৩০ সেকেন্ডে সেটআপ</div><div class="text-[10px] text-slate-400">নিরাপদ ১৫-মিনিট টোকেন ও Ping টেস্ট</div></div>
-        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">🎟️</div><div class="text-xs font-extrabold">QR ভাউচার প্রিন্ট</div><div class="text-[10px] text-slate-400">নিজের লোগো, QR ও ক্যামেরা স্ক্যানার</div></div>
-        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">💳</div><div class="text-xs font-extrabold">অটো ও ম্যানুয়াল পেমেন্ট</div><div class="text-[10px] text-slate-400">bKash/Nagad, PayStation/UddoktaPay</div></div>
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">⚡</div><div class="text-xs font-extrabold">অটো-হিলিং ও সেটআপ</div><div class="text-[10px] text-slate-400">১৫-মিনিট টোকেন ও অটো Watchdog</div></div>
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">🎟️</div><div class="text-xs font-extrabold">QR ভাউচার ও শেয়ার</div><div class="text-[10px] text-slate-400">১ ক্লিকে PNG কার্ড WhatsApp-এ শেয়ার</div></div>
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">🌙</div><div class="text-xs font-extrabold">Night 2x ও Referral</div><div class="text-[10px] text-slate-400">হ্যাপি আওয়ার ও বন্ধু আনলেই বোনাস</div></div>
         <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">🛡️</div><div class="text-xs font-extrabold">TTL=1 ও GB/Mbps</div><div class="text-[10px] text-slate-400">হটস্পট শেয়ার বন্ধ ও স্পিড/ডাটা লিমিট</div></div>
-        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">🎨</div><div class="text-xs font-extrabold">কাস্টম পোর্টাল</div><div class="text-[10px] text-slate-400">৪টি নিজের ছবি, কালার ও লাইভ চ্যাট</div></div>
+        <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">🎨</div><div class="text-xs font-extrabold">কাস্টম পোর্টাল</div><div class="text-[10px] text-slate-400">৪টি ছবি, নোটিশ, অটো পে ও চ্যাট</div></div>
         <div class="bg-white rounded-2xl p-3.5 soft-card space-y-1"><div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">✈️</div><div class="text-xs font-extrabold">টেলিগ্রাম ও রিসেলার</div><div class="text-[10px] text-slate-400">লাইভ মেসেজ ও দোকানদার অ্যাকাউন্ট</div></div>
       </div>
     </section>
 
-    <!-- 5. FAQ Accordion -->
     <section class="bg-white rounded-[26px] p-4 soft-card space-y-2">
       <h3 class="text-sm font-extrabold mb-1">❓ সাধারণ প্রশ্ন-উত্তর</h3>
-      <div class="border-b border-slate-100 pb-2">
-        <button onclick="toggleFaq(0)" class="w-full text-left text-xs font-bold flex justify-between items-center py-1"><span>কম্পিউটার ছাড়া শুধু মোবাইল দিয়ে কি হবে?</span><span>▾</span></button>
-        <div id="faq-0" class="hidden text-[11px] text-slate-500 pt-1">হ্যাঁ, OpenWrt রাউটারের Wi-Fi চালু থাকলে শুধু মোবাইল ফোনের Termius বা Termux অ্যাপ দিয়েই পুরো সেটআপ করা যায়।</div>
-      </div>
-      <div class="border-b border-slate-100 pb-2">
-        <button onclick="toggleFaq(1)" class="w-full text-left text-xs font-bold flex justify-between items-center py-1"><span>ISP থেকে কি রিয়েল আইপি নিতে হবে?</span><span>▾</span></button>
-        <div id="faq-1" class="hidden text-[11px] text-slate-500 pt-1">না! কোনো রিয়েল আইপি বা পোর্ট ফরওয়ার্ডিং লাগবে না। রাউটার নিজেই ক্লাউডের সাথে যোগাযোগ রাখে।</div>
-      </div>
-      <div>
-        <button onclick="toggleFaq(2)" class="w-full text-left text-xs font-bold flex justify-between items-center py-1"><span>পাসওয়ার্ড ভুলে গেলে বা অ্যাকাউন্ট হারালে?</span><span>▾</span></button>
-        <div id="faq-2" class="hidden text-[11px] text-slate-500 pt-1">Forgot Password থেকে ওনারকে WhatsApp করলেই সাথে সাথে নতুন পাসওয়ার্ড পাবেন। আপনার কোনো ভাউচার বা ডেটা হারাবে না।</div>
-      </div>
+      <div class="border-b border-slate-100 pb-2"><button onclick="toggleFaq(0)" class="w-full text-left text-xs font-bold flex justify-between items-center py-1"><span>কম্পিউটার ছাড়া শুধু মোবাইল দিয়ে কি হবে?</span><span>▾</span></button><div id="faq-0" class="hidden text-[11px] text-slate-500 pt-1">হ্যাঁ, OpenWrt রাউটারের Wi-Fi চালু থাকলে শুধু মোবাইল ফোনের Termius বা Termux অ্যাপ দিয়েই পুরো সেটআপ করা যায়।</div></div>
+      <div class="border-b border-slate-100 pb-2"><button onclick="toggleFaq(1)" class="w-full text-left text-xs font-bold flex justify-between items-center py-1"><span>ISP থেকে কি রিয়েল আইপি নিতে হবে?</span><span>▾</span></button><div id="faq-1" class="hidden text-[11px] text-slate-500 pt-1">না! কোনো রিয়েল আইপি বা পোর্ট ফরওয়ার্ডিং লাগবে না। রাউটার নিজেই ক্লাউডের সাথে যোগাযোগ রাখে।</div></div>
+      <div><button onclick="toggleFaq(2)" class="w-full text-left text-xs font-bold flex justify-between items-center py-1"><span>পাসওয়ার্ড ভুলে গেলে বা অ্যাকাউন্ট হারালে?</span><span>▾</span></button><div id="faq-2" class="hidden text-[11px] text-slate-500 pt-1">Forgot Password থেকে ওনারকে WhatsApp করলেই সাথে সাথে নতুন পাসওয়ার্ড পাবেন। আপনার কোনো ভাউচার বা ডেটা হারাবে না।</div></div>
     </section>
 
-    <!-- 6. Contact Owner Card -->
     <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-[26px] p-5 shadow-xl space-y-3">
       <div class="flex items-center justify-between">
-        <div>
-          <div class="text-[10px] font-bold text-cyan-300 uppercase tracking-wider">24/7 Owner Support</div>
-          <h3 class="text-base font-extrabold mt-0.5">সাহায্য বা অ্যাকাউন্ট পেতে যোগাযোগ করুন</h3>
-        </div>
+        <div><div class="text-[10px] font-bold text-cyan-300 uppercase tracking-wider">24/7 Owner Support</div><h3 class="text-base font-extrabold mt-0.5">সাহায্য বা অ্যাকাউন্ট পেতে যোগাযোগ করুন</h3></div>
         <span class="text-2xl">🤝</span>
       </div>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <a id="own-call-btn" href="tel:01700000000" class="bg-white text-slate-900 py-2.5 rounded-xl text-xs font-extrabold text-center active:scale-95">📞 Call Owner</a>
         <a id="own-wa-btn" href="https://wa.me/8801700000000" target="_blank" class="bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-extrabold text-center active:scale-95">💬 WhatsApp</a>
       </div>
     </section>
 
-    <footer class="text-center text-[11px] text-slate-400 pt-1">
-      © 2026 <strong id="foot-brand" class="text-slate-600">AmarHotspot</strong> • OpenWrt Cloud SaaS
-    </footer>
+    <footer class="text-center text-[11px] text-slate-400 pt-1">© 2026 <strong id="foot-brand" class="text-slate-600">AmarHotspot</strong> • OpenWrt Cloud SaaS</footer>
   </div>
 
-  <!-- Forgot Password Modal -->
   <div id="forgot-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-[28px] p-5 text-center space-y-3 shadow-2xl">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl">🔑</div>
@@ -223,13 +201,7 @@
       document.getElementById('forgot-modal').classList.replace('flex', 'hidden');
     }
 
-    function showErr(msg) {
-      const err = document.getElementById('auth-err');
-      err.innerText = '❌ ' + msg;
-      err.classList.remove('hidden', 'shake');
-      void err.offsetWidth;
-      err.classList.add('shake');
-    }
+    function showErr(msg) { const err = document.getElementById('auth-err'); err.innerText = '❌ ' + msg; err.classList.remove('hidden', 'shake'); void err.offsetWidth; err.classList.add('shake'); }
 
     async function loadOwnerInfo() {
       try {
@@ -264,33 +236,20 @@
       try {
         const res = await fetch(mode === 'login' ? '/api/auth/login' : '/api/auth/register', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password, name, rid })
+          body: JSON.stringify(mode === 'login' ? { username, password } : { username, password, name, brandName, phone, email, rid })
         });
         const data = await res.json();
         if (!res.ok || !data.token) {
           showErr(data.error || 'ভুল ইউজারনেম বা পাসওয়ার্ড!');
-          btn.disabled = false;
-          btn.innerText = mode === 'register' ? 'Create Account & Setup Portal →' : 'Sign In to Dashboard →';
+          btn.disabled = false; btn.innerText = mode === 'register' ? 'Create Account & Setup Portal →' : 'Sign In to Dashboard →';
           return;
-        }
-        if (mode === 'register') {
-          const cleanPh = phone.replace(/[^0-9]/g, '');
-          const waNum = cleanPh.startsWith('88') ? cleanPh : ('88' + cleanPh);
-          const hdrs = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + data.token };
-          await Promise.all([
-            fetch('/api/theme', { method: 'POST', headers: hdrs, body: JSON.stringify({ brandName }) }),
-            fetch('/api/settings', { method: 'POST', headers: hdrs, body: JSON.stringify({ gatewayName: brandName }) }),
-            fetch('/api/payment', { method: 'POST', headers: hdrs, body: JSON.stringify({ supportPhone: phone, whatsapp: waNum, bkash: phone, nagad: phone }) }),
-            fetch('/api/account', { method: 'POST', headers: hdrs, body: JSON.stringify({ name, email }) })
-          ]).catch(() => {});
         }
         localStorage.setItem('hl_token', data.token);
         localStorage.setItem('hl_rid', data.rid);
         location.href = '/';
       } catch {
         showErr('সার্ভারের সাথে সংযোগ হচ্ছে না!');
-        btn.disabled = false;
-        btn.innerText = mode === 'register' ? 'Create Account & Setup Portal →' : 'Sign In to Dashboard →';
+        btn.disabled = false; btn.innerText = mode === 'register' ? 'Create Account & Setup Portal →' : 'Sign In to Dashboard →';
       }
     }
 
