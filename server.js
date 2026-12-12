@@ -9,7 +9,7 @@ const { MongoClient } = require('mongodb');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const AUTH_SECRET = process.env.AUTH_SECRET || 'hotspot_commercial_secret_2026';
-const FAS_KEY = process.env.FAS_KEY || 'my_secret_fas_key_123';
+const FAS_KEY = process.env.FAS_KEY || 'amarhotspot2026';
 const MONGO_URI = process.env.MONGO_URI || '';
 
 const DATA_DIR = path.join(__dirname, 'data');
@@ -64,7 +64,7 @@ function createRouterObj(rid, name, location = 'Bangladesh', heartbeatSec = 15, 
     ssid24: 'Hotspot_2.4G', ssid5: 'Hotspot_5G', antiTether: false, rebootSchedule: 'off',
     totalDownKb: 0, totalUpKb: 0, liveDownMbps: '0.00', liveUpMbps: '0.00',
     bwHistory: Array(12).fill({ down: 0, up: 0 }), recentHeartbeats: [], recentCommands: [], recentLogs: [],
-    agentVersion: 'v9.1.0', devices: {}, deviceAliases: {}, pendingCommands: []
+    agentVersion: 'v9.2.0', devices: {}, deviceAliases: {}, pendingCommands: []
   };
 }
 
@@ -110,18 +110,12 @@ function addRevenue(t, amt, isCentral = false, ownerT = null) {
   if (isCentral && ownerT && t.uid !== 'u_shohel') {
     const pct = Number(ownerT.payment.centralCommissionPct) || 0;
     const fee = Math.round((n * pct) / 100); const net = Math.max(0, n - fee);
-    t.wallet.centralGross = (t.wallet.centralGross || 0) + n;
-    t.wallet.centralFeePaid = (t.wallet.centralFeePaid || 0) + fee;
-    t.wallet.balance = (t.wallet.balance || 0) + net;
-    t.wallet.paystationEarning = (t.wallet.paystationEarning || 0) + net;
-    ownerT.wallet.balance = (ownerT.wallet.balance || 0) + fee;
-    ownerT.earnings = (ownerT.earnings || 0) + fee;
+    t.wallet.centralGross = (t.wallet.centralGross || 0) + n; t.wallet.centralFeePaid = (t.wallet.centralFeePaid || 0) + fee;
+    t.wallet.balance = (t.wallet.balance || 0) + net; t.wallet.paystationEarning = (t.wallet.paystationEarning || 0) + net;
+    ownerT.wallet.balance = (ownerT.wallet.balance || 0) + fee; ownerT.earnings = (ownerT.earnings || 0) + fee;
     ownerT.wallet.transactions.unshift({ id: Date.now(), type: `Central (${t.theme.brandName})`, amount: n, fee, time: bdTime() });
-    ownerT.wallet.transactions = ownerT.wallet.transactions.slice(0, 40);
-    saveTenant('u_shohel', ownerT);
-  } else {
-    t.wallet.balance = (t.wallet.balance || 0) + n;
-  }
+    ownerT.wallet.transactions = ownerT.wallet.transactions.slice(0, 40); saveTenant('u_shohel', ownerT);
+  } else { t.wallet.balance = (t.wallet.balance || 0) + n; }
 }
 
 function loadImages(uid) { if (imgCache[uid]) return imgCache[uid]; const file = path.join(DATA_DIR, `imgs_${uid}.json`); if (!storeCol && fs.existsSync(file)) { imgCache[uid] = JSON.parse(fs.readFileSync(file, 'utf8')); return imgCache[uid]; } imgCache[uid] = {}; return imgCache[uid]; }
@@ -146,7 +140,7 @@ async function initStorage() {
   }
 }
 
-function saveTenant(uid, data) { if (!uid || !data) return; if (data.uid && data.uid !== uid) { console.error('BLOCKED CROSS-TENANT WRITE:', uid, data.uid); return; } data.uid = uid; tenantCache[uid] = data; if (storeCol) storeCol.replaceOne({ _id: uid }, { _id: uid, ...data }, { upsert: true }).catch(() => {}); else fs.writeFileSync(path.join(TENANTS_DIR, `${uid}.json`), JSON.stringify(data, null, 2)); }
+function saveTenant(uid, data) { if (!uid || !data) return; if (data.uid && data.uid !== uid) return; data.uid = uid; tenantCache[uid] = data; if (storeCol) storeCol.replaceOne({ _id: uid }, { _id: uid, ...data }, { upsert: true }).catch(() => {}); else fs.writeFileSync(path.join(TENANTS_DIR, `${uid}.json`), JSON.stringify(data, null, 2)); }
 function loadTenant(uid) {
   let d = tenantCache[uid]; if (!d) { const file = path.join(TENANTS_DIR, `${uid}.json`); if (!fs.existsSync(file)) return null; d = JSON.parse(fs.readFileSync(file, 'utf8')); tenantCache[uid] = d; }
   d.uid = uid; d.trialSessions = d.trialSessions || []; d.trialHistory = d.trialHistory || {}; d.monthlyUsers = d.monthlyUsers || [];
@@ -197,7 +191,7 @@ async function checkExpiredAll(uidFilter) {
     t.monthlyUsers.forEach(mu => { if (mu.active && mu.expiresAt && now > mu.expiresAt) { mu.active = false; changed = true; Object.values(t.routers).forEach(r => { r.pendingCommands.push(`UNTRUST ${mu.mac}`); r.pendingCommands.push(`KICK ${mu.mac}`); }); alerts.push({ tg: t.telegram, msg: `🏠 Monthly Plan Expired!\nCustomer: ${mu.name} (${mu.phone})\nMAC: ${mu.mac}` }); } });
     const prevTrials = t.trialSessions.length;
     t.trialSessions = t.trialSessions.filter(ts => { if (now > ts.expiresAt) { if (ts.mac && ts.mac !== 'demo-device') Object.values(t.routers).forEach(r => r.pendingCommands.push(`KICK ${ts.mac}`)); return false; } return true; });
-    if (t.trialSessions.length !== prevTrials) { changed = true; alerts.push({ tg: t.telegram, msg: `⌛ Free Trial Expired (${bdTime()})` }); }
+    if (t.trialSessions.length !== prevTrials) { changed = true; alerts.push({ tg: t.telegram, msg: `⌛ Free Trial Expired & Disconnected (${bdTime()})` }); }
     if (changed) saveTenant(uid, t);
   }
   for (const a of alerts) await sendTelegram(a.tg, a.msg);
@@ -261,7 +255,7 @@ app.post('/api/auth/login', (req, res) => {
   res.status(401).json({ error: 'ভুল ইউজারনেম বা পাসওয়ার্ড!' });
 });
 
-// Super Admin + Central Ledger + Payout Center
+// Super Admin
 app.get('/api/admin/users', authRequired, (req, res) => {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
   const idx = loadIndex(); const now = Date.now(); const today = bdDate();
@@ -285,14 +279,7 @@ app.get('/api/admin/users', authRequired, (req, res) => {
   const trash = Object.values(idx.trashUsers || {}).map(tu => ({ uid: tu.uid, username: tu.username, name: tu.name, deletedAt: tu.deletedAt || '-' }));
   res.json({ summary: { totalBuyers: users.length, totalUserOnline, totalOnlineRouters, totalLiveCustomers, totalRev, totalTodayRev, totalVouchers }, users, trash, payouts });
 });
-app.post('/api/admin/payouts/:uid/:pid/action', authRequired, async (req, res) => {
-  if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
-  const t = loadTenant(req.params.uid); if (!t) return res.status(404).json({ error: 'Not found' });
-  const p = (t.wallet.payouts || []).find(x => String(x.id) === req.params.pid); if (!p || p.status !== 'Pending') return res.status(400).json({ error: 'Already processed' });
-  if (req.body.action === 'paid') { p.status = 'Paid'; t.wallet.pendingPayout = Math.max(0, (t.wallet.pendingPayout || 0) - p.amount); t.wallet.totalWithdrawn += p.amount; }
-  else { p.status = 'Rejected'; t.wallet.pendingPayout = Math.max(0, (t.wallet.pendingPayout || 0) - p.amount); t.wallet.balance += p.amount; }
-  saveTenant(req.params.uid, t); await sendTelegram(t.telegram, `💸 Withdraw ${p.status}!\nAmount: ৳${p.amount} (${p.method})`); res.json({ ok: true });
-});
+app.post('/api/admin/payouts/:uid/:pid/action', authRequired, async (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); const t = loadTenant(req.params.uid); if (!t) return res.status(404).json({ error: 'Not found' }); const p = (t.wallet.payouts || []).find(x => String(x.id) === req.params.pid); if (!p || p.status !== 'Pending') return res.status(400).json({ error: 'Already processed' }); if (req.body.action === 'paid') { p.status = 'Paid'; t.wallet.pendingPayout = Math.max(0, (t.wallet.pendingPayout || 0) - p.amount); t.wallet.totalWithdrawn += p.amount; } else { p.status = 'Rejected'; t.wallet.pendingPayout = Math.max(0, (t.wallet.pendingPayout || 0) - p.amount); t.wallet.balance += p.amount; } saveTenant(req.params.uid, t); await sendTelegram(t.telegram, `💸 Withdraw ${p.status}!\nAmount: ৳${p.amount} (${p.method})`); res.json({ ok: true }); });
 app.post('/api/admin/users', authRequired, (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); const username = (req.body.username || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); const password = req.body.password || '123456'; const name = (req.body.name || username).trim(); const rid = (req.body.rid || username).trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); const idx = loadIndex(); if (!username || idx.users[username] || idx.routerMap[rid]) return res.status(400).json({ error: 'Username বা Router ID ইতিমধ্যে আছে' }); const uid = 'u_' + crypto.randomBytes(6).toString('hex'); idx.users[username] = { uid, username, name, email: '', passHash: hashPassword(password), isAdmin: false, active: true, createdAt: bdDate() }; idx.routerMap[rid] = uid; saveIndex(idx); saveTenant(uid, createDefaultTenant(uid, rid, name)); res.json({ ok: true }); });
 app.post('/api/admin/users/:uid/toggle', authRequired, (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); const idx = loadIndex(); const u = Object.values(idx.users).find(x => x.uid === req.params.uid); if (!u || u.isAdmin) return res.status(400).json({ error: 'Cannot modify' }); u.active = !(u.active !== false); saveIndex(idx); res.json({ ok: true }); });
 app.post('/api/admin/users/:uid/reset-pass', authRequired, (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); const idx = loadIndex(); const u = Object.values(idx.users).find(x => x.uid === req.params.uid); if (!u || !req.body.password || req.body.password.length < 4) return res.status(400).json({ error: 'পাসওয়ার্ড ৪+ অক্ষর দিন' }); u.passHash = hashPassword(req.body.password); saveIndex(idx); res.json({ ok: true }); });
@@ -349,7 +336,6 @@ app.get('/api/report/csv', authRequired, ownerOnly, (req, res) => { const rows =
 app.post('/api/promos', authRequired, ownerOnly, (req, res) => { const code = (req.body.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ''); const pct = Math.min(90, Math.max(1, Number(req.body.discountPct) || 10)); if (code.length < 2) return res.status(400).json({ error: 'সঠিক প্রোমো কোড দিন' }); if (req.tenant.promos.some(p => p.code === code)) return res.status(400).json({ error: 'এই কোডটি ইতিমধ্যে আছে' }); req.tenant.promos.push({ id: Date.now(), code, discountPct: pct }); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.delete('/api/promos/:id', authRequired, ownerOnly, (req, res) => { req.tenant.promos = req.tenant.promos.filter(p => String(p.id) !== req.params.id); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 
-// Personal SMS Auto-Verify Webhook (Supports both Buyer & Central Owner SMS!)
 app.post('/api/sms-webhook/:uid/:smsKey', async (req, res) => {
   const t = loadTenant(req.params.uid);
   if (!t || !t.payment.smsEnabled || t.payment.smsKey !== req.params.smsKey) return res.status(403).json({ error: 'SMS Webhook disabled' });
@@ -450,7 +436,7 @@ app.post('/api/settings', authRequired, ownerOnly, (req, res) => { req.tenant.se
 app.post('/api/telegram', authRequired, ownerOnly, async (req, res) => { if (req.body.botToken && !req.body.botToken.includes('•')) req.tenant.telegram.botToken = req.body.botToken.trim(); req.tenant.telegram.chatId = (req.body.chatId || '').trim(); req.tenant.telegram.notifyLogin = true; req.tenant.telegram.notifyRequest = true; saveTenant(req.uid, req.tenant); if (req.body.test) { const tgRes = await sendTelegram(req.tenant.telegram, `✅ ${req.tenant.theme.brandName} Telegram Alert Active!\nTime: ${bdTime()}`); if (!tgRes.ok) return res.status(400).json({ error: 'Telegram Error: ' + tgRes.error }); } res.json({ ok: true }); });
 app.post('/api/account', authRequired, ownerOnly, (req, res) => { const idx = loadIndex(); const u = Object.values(idx.users).find(x => x.uid === req.uid); if (u) { if (req.body.name) u.name = req.body.name; if (req.body.email !== undefined) u.email = req.body.email; if (req.body.newPassword && req.body.newPassword.length >= 4) u.passHash = hashPassword(req.body.newPassword); saveIndex(idx); } res.json({ ok: true }); });
 
-// Public Portal + Central/Own Payment Methods
+// Public Portal
 app.get(['/portal', '/p/:rid'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'portal.html')));
 app.get('/api/portal/config', (req, res) => {
   const rid = req.query.rid || 'shohel'; const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const r = t ? t.routers[rid] : null;
@@ -478,7 +464,6 @@ function resolvePayContext(rid, packageId, promoCode) {
   const ownerT = loadTenant('u_shohel'); const isCentral = !!(t.payment.useCentralPay && ownerT && ownerT.payment.centralPayEnabled);
   return { uid, t, pkg, finalPrice, promoUsed: pr ? pr.code : '', isCentral, gp: isCentral ? ownerT.payment : t.payment, ownerT };
 }
-
 async function mintPaidVoucher(uid, t, rItem, trxId, methodLabel, ownerT) {
   if (rItem.status === 'Approved' && rItem.voucherCode) return rItem.voucherCode;
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = ''; for (let j = 0; j < 6; j++) code += chars[Math.floor(Math.random() * chars.length)];
@@ -589,8 +574,9 @@ app.post('/api/portal/login', async (req, res) => {
       await sendTelegram(t.telegram, `⚡ Voucher Activated [${rid}]\nCode: ${v.code} (৳${v.price})${bonusNote}\nValidity: ${v.validityLabel}\nSpeed: ${v.speedLimit} | Limit: ${fmtMb(v.dataLimitMb)}\nMAC: ${mac} | Time: ${timeStr}`);
     }
   }
-  if (!params.hid || !params.gatewayaddress) return res.json({ ok: true, demo: true, message: 'সফল! ইন্টারনেট চালু হয়েছে' + bonusNote });
-  const tok = crypto.createHash('sha256').update(params.hid + FAS_KEY).digest('hex');
+  const hid = params.hid || params.client_hid;
+  if (!hid || !params.gatewayaddress) return res.json({ ok: true, demo: true, message: 'সফল! ইন্টারনেট চালু হয়েছে' + bonusNote });
+  const tok = crypto.createHash('sha256').update(hid + FAS_KEY).digest('hex');
   res.json({ ok: true, clientip: params.clientip || '', minutes, kbps, qkb, originurl: params.originurl || 'https://www.google.com', redirectUrl: `http://${params.gatewayaddress}/${params.authdir || 'opennds_auth'}/?tok=${tok}&redir=${encodeURIComponent(params.originurl || 'https://www.google.com')}` });
 });
 
@@ -713,33 +699,26 @@ case "$API" in
 esac
 CGI
 chmod +x /www_hotspot/cgi-bin/portal
-uci set uhttpd.hotspot=uhttpd; uci delete uhttpd.hotspot.listen_http 2>/dev/null; uci add_list uhttpd.hotspot.listen_http='0.0.0.0:2080'; uci set uhttpd.hotspot.home='/www_hotspot'; uci set uhttpd.hotspot.cgi_prefix='/cgi-bin'; uci set uhttpd.hotspot.script_timeout='30'; uci commit uhttpd && /etc/init.d/uhttpd restart
-uci set opennds.@opennds[0].enabled='1'; uci set opennds.@opennds[0].login_option_enabled='0'; uci set opennds.@opennds[0].checkinterval='20'; uci set opennds.@opennds[0].gatewayname='${brandHost}'; uci set opennds.@opennds[0].fasport='2080'; uci set opennds.@opennds[0].faspath='/cgi-bin/portal'; uci set opennds.@opennds[0].fas_secure_enabled='1'; uci set opennds.@opennds[0].faskey='${FAS_KEY}'; uci set opennds.@opennds[0].sessiontimeout='43200'; uci delete opennds.@opennds[0].fasremotefqdn 2>/dev/null; uci delete opennds.@opennds[0].fasremoteip 2>/dev/null
+uci set uhttpd.hotspot=uhttpd; uci delete uhttpd.hotspot.listen_http 2>/dev/null; uci add_list uhttpd.hotspot.listen_http='0.0.0.0:2080'; uci set uhttpd.hotspot.home='/www_hotspot'; uci set uhttpd.hotspot.cgi_prefix='/cgi-bin'; uci set uhttpd.hotspot.script_timeout='30'; uci set uhttpd.hotspot.rfc1918_filter='0'; uci commit uhttpd && /etc/init.d/uhttpd restart
+uci set opennds.@opennds[0].enabled='1'; uci set opennds.@opennds[0].auto_run='1'; uci set opennds.@opennds[0].gatewayinterface='br-lan'; uci set opennds.@opennds[0].gatewayfqdn='disable'; uci set opennds.@opennds[0].login_option_enabled='0'; uci set opennds.@opennds[0].checkinterval='20'; uci set opennds.@opennds[0].gatewayname='${brandHost}'; uci set opennds.@opennds[0].fasport='2080'; uci set opennds.@opennds[0].faspath='/cgi-bin/portal'; uci set opennds.@opennds[0].fas_secure_enabled='1'; uci set opennds.@opennds[0].faskey='${FAS_KEY}'; uci set opennds.@opennds[0].sessiontimeout='43200'; uci delete opennds.@opennds[0].fasremotefqdn 2>/dev/null; uci delete opennds.@opennds[0].fasremoteip 2>/dev/null
 uci show opennds | grep -q "allow tcp port 2080" || uci add_list opennds.@opennds[0].users_to_router='allow tcp port 2080'
 uci commit opennds && /etc/init.d/opennds restart
 uci set system.@system[0].hostname='${brandHost}'; uci set system.@system[0].zonename='Asia/Dhaka'; uci set system.@system[0].timezone='<+06>-6'; uci set system.ntp.enabled='1' 2>/dev/null; uci commit system && /etc/init.d/system reload >/dev/null 2>&1
+# Restore broken LuCI templates if backed up, and only apply safe CSS styling
 TDIR="/usr/share/ucode/luci/template/themes/bootstrap"; [ ! -d "$TDIR" ] && TDIR="/usr/lib/lua/luci/view/themes/bootstrap"
-if [ -d "$TDIR" ]; then
-  [ ! -d /root/luci-backup ] && mkdir -p /root/luci-backup && cp -r "$TDIR" /root/luci-backup/ 2>/dev/null
-  for f in "$TDIR"/sysauth.*; do [ -f "$f" ] && ! grep -q "AH_LOGIN_BANNER" "$f" && sed -i 's|<form|<div class="ah-login-banner"><!-- AH_LOGIN_BANNER -->📶 ${brandHtml}<div class="ah-sub">Smart Router Control • Powered by AmarHotspot</div></div><form|' "$f"; done
-  for f in "$TDIR"/footer.*; do [ -f "$f" ] && ! grep -q "AH_FOOTER_BAR" "$f" && sed -i 's|</body>|<div class="ah-footer"><!-- AH_FOOTER_BAR --><b>${brandHtml}</b> • <a href="${serverUrl}" target="_blank">☁️ Cloud Panel</a> • <a href="http://192.168.1.1:2080/cgi-bin/portal" target="_blank">📶 Portal</a></div></body>|' "$f"; done
-fi
+[ -d /root/luci-backup/bootstrap ] && cp -rf /root/luci-backup/bootstrap/* "$TDIR"/ 2>/dev/null
 CSS="/www/luci-static/bootstrap/cascade.css"
 if [ -f "$CSS" ] && ! grep -q "AH_CUSTOM_THEME" "$CSS"; then
   cat << 'TCSS' >> "$CSS"
 /* AH_CUSTOM_THEME */
-body { background: #EEF2F7 !important; }
-header, .navbar { background: linear-gradient(135deg, #0F172A, #0F766E) !important; border: none !important; box-shadow: 0 4px 16px rgba(15,23,42,0.2) !important; }
+header, .navbar { background: linear-gradient(135deg, #0F172A, #0F766E) !important; border: none !important; }
 header .brand, header a, .navbar a { color: #fff !important; font-weight: 800 !important; }
-.cbi-section, .table, fieldset { border-radius: 16px !important; border: 1px solid #E2E8F0 !important; }
-.cbi-button-apply, .cbi-button-save, .cbi-button-positive, .btn.primary { background: linear-gradient(135deg, #0F766E, #0284C7) !important; color: #fff !important; border: none !important; border-radius: 10px !important; font-weight: 700 !important; }
-.ah-login-banner { background: linear-gradient(135deg, #0F172A, #0F766E); color: #fff; text-align: center; padding: 18px; border-radius: 18px; margin: 14px auto 12px; max-width: 420px; font-size: 20px; font-weight: 800; }
-.ah-sub { font-size: 11px; color: #67E8F9; font-weight: 600; margin-top: 4px; }
-.ah-footer { text-align: center; padding: 12px; font-size: 12px; color: #475569; background: #fff; border-top: 1px solid #E2E8F0; margin-top: 20px; }
-.ah-footer a { color: #0F766E; font-weight: 700; text-decoration: none; margin: 0 4px; }
+.cbi-button-apply, .cbi-button-save, .cbi-button-positive, .btn.primary { background: linear-gradient(135deg, #0F766E, #0284C7) !important; color: #fff !important; border: none !important; }
 TCSS
 fi
 rm -rf /tmp/luci-indexcache /tmp/luci-modulecache 2>/dev/null
+sed -i '/hotspot-agent.sh/d' /etc/rc.local 2>/dev/null
+killall hotspot-agent.sh 2>/dev/null
 cat << 'EOF' > /usr/bin/hotspot-agent.sh
 #!/bin/sh
 SERVER="${serverUrl}"
@@ -762,7 +741,12 @@ while true; do
   S24=$(uci get wireless.@wifi-iface[0].ssid 2>/dev/null | tr -cd 'a-zA-Z0-9 ._-')
   S5=$(uci get wireless.@wifi-iface[1].ssid 2>/dev/null | tr -cd 'a-zA-Z0-9 ._-')
   LEASES=$(awk '{printf "%s|%s|%s;", $2, $3, $4}' /tmp/dhcp.leases 2>/dev/null | tr -cd 'a-zA-Z0-9.:|;_-')
-  NDS=$(ndsctl json 2>/dev/null | tr -d '\\n\\r'); NDSOK=0; echo "$NDS" | grep -q '^{' && NDSOK=1 || NDS='{}'
+  NDS=$(ndsctl json 2>/dev/null | sed 's/^[[:space:]]*//' | tr -d '\\n\\r')
+  NDSOK=0
+  case "$NDS" in
+    \\{*) NDSOK=1 ;;
+    *) NDS='{}'; pgrep -x opennds >/dev/null 2>&1 && ndsctl status >/dev/null 2>&1 && NDSOK=1 ;;
+  esac
   PAYLOAD="{\\"rid\\":\\"$RID\\",\\"rmac\\":\\"$RMAC\\",\\"pong\\":$PONG,\\"ndsOk\\":$NDSOK,\\"healed\\":\\"$HEALED\\",\\"wanDown\\":\\"$WANDN\\",\\"wanPing\\":$ISPPING,\\"sigs\\":\\"$SIGS\\",\\"logs\\":\\"$LOGS\\",\\"cpu\\":$CPU,\\"ramMb\\":$RAM,\\"uptime\\":\\"$UPTIME\\",\\"ssid24\\":\\"$S24\\",\\"ssid5\\":\\"$S5\\",\\"leases\\":\\"$LEASES\\",\\"nds\\":$NDS}"
   PONG=0
   CMDS=$(curl -sk -m 8 -X POST -H "Content-Type: application/json" -H "x-router-secret: $SECRET" -d "$PAYLOAD" "$SERVER/api/router/heartbeat")
@@ -779,7 +763,15 @@ while true; do
         RESTART_NDS) /etc/init.d/opennds restart >/dev/null 2>&1 ;;
         SET_SSID_24) uci set wireless.@wifi-iface[0].ssid="$arg" && uci commit wireless && wifi reload >/dev/null 2>&1 ;;
         SET_SSID_5G) uci set wireless.@wifi-iface[1].ssid="$arg" && uci commit wireless && wifi reload >/dev/null 2>&1 ;;
-        ANTI_TETHER) mkdir -p /usr/share/nftables.d/chain-pre/mangle_postrouting; if [ "$arg" = "ON" ]; then echo 'oifname "br-lan" ip ttl set 1' > /usr/share/nftables.d/chain-pre/mangle_postrouting/01-anti-tether.nft; else rm -f /usr/share/nftables.d/chain-pre/mangle_postrouting/01-anti-tether.nft; fi; fw4 reload >/dev/null 2>&1 ;;
+        ANTI_TETHER)
+          if command -v fw4 >/dev/null 2>&1; then
+            mkdir -p /usr/share/nftables.d/chain-pre/mangle_postrouting
+            if [ "$arg" = "ON" ]; then echo 'oifname "br-lan" ip ttl set 1' > /usr/share/nftables.d/chain-pre/mangle_postrouting/01-anti-tether.nft; else rm -f /usr/share/nftables.d/chain-pre/mangle_postrouting/01-anti-tether.nft; fi
+            fw4 reload >/dev/null 2>&1
+          elif command -v iptables >/dev/null 2>&1; then
+            iptables -t mangle -D POSTROUTING -o br-lan -j TTL --ttl-set 1 2>/dev/null
+            [ "$arg" = "ON" ] && iptables -t mangle -A POSTROUTING -o br-lan -j TTL --ttl-set 1 2>/dev/null
+          fi ;;
         REBOOT_CRON) touch /etc/crontabs/root; sed -i '/#HOTSPOT_REBOOT/d' /etc/crontabs/root; [ "$arg" != "off" ] && echo "0 $arg * * * reboot #HOTSPOT_REBOOT" >> /etc/crontabs/root; /etc/init.d/cron restart >/dev/null 2>&1 ;;
         SAFE_DNS) MODE=\${arg%%|*}; DOMS=\${arg#*|} ; uci delete dhcp.@dnsmasq[0].server 2>/dev/null; uci delete dhcp.@dnsmasq[0].address 2>/dev/null; if [ "$MODE" = "ON" ]; then uci set dhcp.@dnsmasq[0].noresolv='1'; uci add_list dhcp.@dnsmasq[0].server='1.1.1.3'; uci add_list dhcp.@dnsmasq[0].server='1.0.0.3'; else uci set dhcp.@dnsmasq[0].noresolv='0'; fi; for d in $(echo "$DOMS" | tr ',' ' '); do [ -n "$d" ] && uci add_list dhcp.@dnsmasq[0].address="/$d/0.0.0.0"; done; uci commit dhcp && /etc/init.d/dnsmasq restart >/dev/null 2>&1 ;;
         WALLED_GARDEN) uci delete opennds.@opennds[0].walledgarden_fqdn_list 2>/dev/null; for d in $(echo "$arg" | tr ',' ' '); do [ -n "$d" ] && uci add_list opennds.@opennds[0].walledgarden_fqdn_list="$d"; done; uci commit opennds && /etc/init.d/opennds restart >/dev/null 2>&1 ;;
