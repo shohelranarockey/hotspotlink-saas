@@ -55,13 +55,13 @@ function createRouterObj(rid, name, location = 'Bangladesh', heartbeatSec = 15, 
   return {
     id: rid, name: name || `Router ${rid}`, location, heartbeatSec: Math.max(5, Math.min(120, Number(heartbeatSec) || 15)),
     enabled: true, maintenanceMode: false, adminPass, secret: crypto.randomBytes(12).toString('hex'),
-    routerMac: '', macLock: true, online: false, lastSeen: 0, firstSeenAt: '', lastIp: '', lastPong: '',
+    routerMac: '', macLock: true, online: false, lastSeen: 0, firstSeenAt: '', lastIp: '', lastPong: '', wanTestAt: '',
     uptime: '0h 0m', cpu: 0, ramMb: 0, ramTotalMb: 128, romMb: 0, romTotalMb: 16, health: 0, ndsOk: false, authCount: 0, sessionCount: 0,
     wanDownMbps: '0.00', wanPingMs: 0, safeDns: false, blockedDomains: [], walledGarden: [],
     ssid24: 'Hotspot_2.4G', ssid5: 'Hotspot_5G', antiTether: false, rebootSchedule: 'off',
     totalDownKb: 0, totalUpKb: 0, liveDownMbps: '0.00', liveUpMbps: '0.00',
     bwHistory: Array(12).fill({ down: 0, up: 0 }), recentHeartbeats: [], recentCommands: [], recentLogs: [],
-    agentVersion: 'v10.0.0', devices: {}, deviceAliases: {}, pendingCommands: []
+    agentVersion: 'v10.2.0', devices: {}, deviceAliases: {}, pendingCommands: []
   };
 }
 
@@ -103,12 +103,8 @@ function ensureToday(t) {
   const d = bdDate();
   if (t.todayDate && t.todayDate !== d) {
     t.dailyHistory = t.dailyHistory || [];
-    if ((t.todayRev || 0) > 0 || (t.todayVouchers || 0) > 0) {
-      t.dailyHistory.unshift({ date: t.todayDate, revenue: t.todayRev || 0, vouchers: t.todayVouchers || 0 });
-      t.dailyHistory = t.dailyHistory.slice(0, 30);
-    }
-    t.todayDate = d; t.todayRev = 0; t.todayVouchers = 0;
-    return true;
+    if ((t.todayRev || 0) > 0 || (t.todayVouchers || 0) > 0) { t.dailyHistory.unshift({ date: t.todayDate, revenue: t.todayRev || 0, vouchers: t.todayVouchers || 0 }); t.dailyHistory = t.dailyHistory.slice(0, 30); }
+    t.todayDate = d; t.todayRev = 0; t.todayVouchers = 0; return true;
   }
   if (!t.todayDate) { t.todayDate = d; t.todayRev = t.todayRev || 0; t.todayVouchers = t.todayVouchers || 0; }
   return false;
@@ -118,8 +114,7 @@ function addRevenue(t, amt, isCentral = false, ownerT = null) {
   const n = Number(amt) || 0; ensureToday(t);
   t.earnings = (t.earnings || 0) + n; t.todayRev = (t.todayRev || 0) + n; t.todayVouchers = (t.todayVouchers || 0) + 1;
   if (isCentral && ownerT && t.uid !== 'u_shohel') {
-    const pct = Number(ownerT.payment.centralCommissionPct) || 0;
-    const fee = Math.round((n * pct) / 100); const net = Math.max(0, n - fee);
+    const pct = Number(ownerT.payment.centralCommissionPct) || 0; const fee = Math.round((n * pct) / 100); const net = Math.max(0, n - fee);
     t.wallet.centralGross = (t.wallet.centralGross || 0) + n; t.wallet.centralFeePaid = (t.wallet.centralFeePaid || 0) + fee;
     t.wallet.balance = (t.wallet.balance || 0) + net; t.wallet.paystationEarning = (t.wallet.paystationEarning || 0) + net;
     ensureToday(ownerT); ownerT.wallet.balance = (ownerT.wallet.balance || 0) + fee; ownerT.earnings = (ownerT.earnings || 0) + fee; ownerT.todayRev = (ownerT.todayRev || 0) + fee;
@@ -190,7 +185,25 @@ async function sendTelegram(tg, text, replyMarkup = null) {
   return { ok: !!r.ok, error: r.description || '' };
 }
 
-// Two-Way Telegram Polling (Approve/Reject Buttons + Reply-to-Message + /status + /voucher)
+async function processIncomingSms(uid, t, msg) {
+  const mAmt = String(msg || '').match(/(?:Tk|BDT|Amount|received)[:\s]*([0-9,]+\.?[0-9]*)/i);
+  const mTrx = String(msg || '').match(/(?:TrxID|TxnId|Transaction\s*ID)[:\s]*([A-Z0-9]{7,16})/i);
+  if (!mAmt || !mTrx) return null;
+  const amount = parseFloat(mAmt[1].replace(/,/g, '')) || 0; const trxId = mTrx[1].toUpperCase();
+  t.smsInbox.unshift({ trxId, amount, time: Date.now() }); t.smsInbox = t.smsInbox.slice(0, 30);
+  const matchReq = t.requests.find(r => r.status === 'Pending' && r.trxId === trxId && amount >= Number(r.price));
+  if (matchReq) { await mintPaidVoucher(uid, t, matchReq, trxId, 'SMS Auto', loadTenant('u_shohel')); }
+  else if (uid === 'u_shohel') {
+    for (const bu of Object.values(loadIndex().users)) {
+      const bt = loadTenant(bu.uid); if (!bt) continue;
+      const bm = bt.requests.find(r => r.status === 'Pending' && r.isCentral && r.trxId === trxId && amount >= Number(r.price));
+      if (bm) { await mintPaidVoucher(bu.uid, bt, bm, trxId, 'Central SMS Auto', t); break; }
+    }
+  }
+  saveTenant(uid, t); return { trxId, amount };
+}
+
+// Full Two-Way Telegram Control Bot (Payment Accept/Reject, Whitelist, Router Control, Live Users, Direct Msg/SMS)
 let tgPolling = false;
 async function pollTelegramBots() {
   if (tgPolling) return; tgPolling = true;
@@ -210,33 +223,77 @@ async function pollTelegramBots() {
           if (d.startsWith('APP_') || d.startsWith('REJ_')) {
             const ridId = d.slice(4); const rItem = t.requests.find(x => String(x.id) === ridId);
             if (!rItem || rItem.status !== 'Pending') { await tgCall(tok, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Already processed!' }); continue; }
-            if (d.startsWith('APP_')) {
-              const code = await mintPaidVoucher(u.uid, t, rItem, rItem.trxId, 'Telegram Approve', loadTenant('u_shohel'));
-              await tgCall(tok, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Approved: ' + code });
-            } else { rItem.status = 'Rejected'; saveTenant(u.uid, t); await tgCall(tok, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Rejected' }); await sendTelegram(t.telegram, `❌ Request Rejected (Trx: ${rItem.trxId})`); }
+            if (d.startsWith('APP_')) { const code = await mintPaidVoucher(u.uid, t, rItem, rItem.trxId, 'Telegram Approve', loadTenant('u_shohel')); await tgCall(tok, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Approved: ' + code }); }
+            else { rItem.status = 'Rejected'; saveTenant(u.uid, t); await tgCall(tok, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Rejected' }); await sendTelegram(t.telegram, `❌ Request Rejected (Trx: ${rItem.trxId})`); }
+          } else if (d.startsWith('PNG_') || d.startsWith('WAN_') || d.startsWith('RST_') || d.startsWith('REB_')) {
+            const rid = d.slice(4); const r = t.routers[rid];
+            const cmd = d.startsWith('PNG_') ? 'PING_TEST' : d.startsWith('WAN_') ? 'TEST_WAN' : d.startsWith('RST_') ? 'RESTART_NDS' : 'REBOOT';
+            if (r) { r.pendingCommands.push(cmd); saveTenant(u.uid, t); }
+            await tgCall(tok, 'answerCallbackQuery', { callback_query_id: cq.id, text: `${cmd} Sent to ${rid}` });
+            await sendTelegram(t.telegram, `⚡ ${cmd} কমান্ড রাউটারে (${rid}) পাঠানো হয়েছে!`);
+          } else if (d.startsWith('KCK_') || d.startsWith('TRS_')) {
+            const [rid, mac] = d.slice(4).split('|'); const r = t.routers[rid];
+            if (r && mac) {
+              if (d.startsWith('KCK_')) { r.pendingCommands.push(`KICK ${mac}`); }
+              else { r.pendingCommands.push(`TRUST ${mac}`); if (!t.whitelist.some(w => w.mac === mac)) t.whitelist.push({ mac, note: 'TG Whitelist', addedAt: bdDate() }); }
+              saveTenant(u.uid, t);
+              await tgCall(tok, 'answerCallbackQuery', { callback_query_id: cq.id, text: d.startsWith('KCK_') ? 'Kicked!' : 'Whitelisted!' });
+            }
           }
         } else if (item.message && item.message.text) {
           const msg = item.message; if (String(msg.chat.id) !== String(t.telegram.chatId).trim()) continue;
           const txt = msg.text.trim();
           const repTxt = msg.reply_to_message && msg.reply_to_message.text ? msg.reply_to_message.text : '';
-          const mChat = repTxt.match(/\[#chat:([a-z0-9_-]+)\]/i);
-          const mBuyer = repTxt.match(/\[#buyer:([a-z0-9_-]+)\]/i);
+          const mChat = repTxt.match(/\[#chat:([a-z0-9_-]+)\]/i); const mBuyer = repTxt.match(/\[#buyer:([a-z0-9_-]+)\]/i);
           if (mBuyer && u.isAdmin) {
-            const bt = loadTenant(mBuyer[1]);
-            if (bt) { const now = Date.now(); bt.adminMessages.push({ id: now, sender: 'Owner', text: txt, time: bdTime() }); bt.ownerMsgNotice = { id: now, text: txt, time: bdTime(), expiresAt: now + 5 * 60000 }; bt.unreadOwnerMsg = true; saveTenant(mBuyer[1], bt); await sendTelegram(t.telegram, `✅ Buyer-কে রিপ্লাই পাঠানো হয়েছে!`); }
+            const bt = loadTenant(mBuyer[1]); if (bt) { const now = Date.now(); bt.adminMessages.push({ id: now, sender: 'Owner', text: txt, time: bdTime() }); bt.ownerMsgNotice = { id: now, text: txt, time: bdTime(), expiresAt: now + 5 * 60000 }; bt.unreadOwnerMsg = true; saveTenant(mBuyer[1], bt); await sendTelegram(t.telegram, `✅ Buyer-কে রিপ্লাই পাঠানো হয়েছে!`); }
           } else if (mChat) {
-            t.chat.push({ id: Date.now(), sender: 'Admin', text: txt, time: bdTime() }); t.chat = t.chat.slice(-40); saveTenant(u.uid, t);
-            await sendTelegram(t.telegram, `✅ পোর্টাল চ্যাটে পাঠানো হয়েছে (${mChat[1]})!`);
+            t.chat.push({ id: Date.now(), sender: 'Admin', text: txt, time: bdTime() }); t.chat = t.chat.slice(-40); saveTenant(u.uid, t); await sendTelegram(t.telegram, `✅ পোর্টাল চ্যাটে পাঠানো হয়েছে (${mChat[1]})!`);
+          } else if (/TrxID|TxnId/i.test(txt) && /Tk|BDT|received/i.test(txt)) {
+            const smsRes = await processIncomingSms(u.uid, t, txt);
+            if (smsRes) await sendTelegram(t.telegram, `📩 SMS Recorded: Trx ${smsRes.trxId} (৳${smsRes.amount})`);
           } else if (txt === '/status') {
             ensureToday(t); const rList = Object.values(t.routers); const onR = rList.filter(r => Date.now() - r.lastSeen < 45000);
             const liveU = onR.reduce((s, r) => s + Object.values(r.devices || {}).filter(d => d.online).length, 0);
-            await sendTelegram(t.telegram, `📊 ${t.theme.brandName} Live Status\n🟢 Routers Online: ${onR.length}/${rList.length}\n👥 Live Wi-Fi Users: ${liveU}\n💰 Today Sales: ৳${t.todayRev || 0}\n💼 Balance: ৳${t.wallet.balance}`);
-          } else if (txt === '/voucher') {
+            await sendTelegram(t.telegram, `📊 ${t.theme.brandName} Status\n🟢 Routers: ${onR.length}/${rList.length}\n👥 Live Users: ${liveU}\n💰 Today: ৳${t.todayRev || 0}\n💼 Balance: ৳${t.wallet.balance}`);
+          } else if (txt === '/routers') {
+            for (const r of Object.values(t.routers)) {
+              const on = Date.now() - r.lastSeen < 45000;
+              await sendTelegram(t.telegram, `${on ? '🟢' : '🔴'} ${r.name} (${r.id})\nCPU: ${on ? r.cpu : 0}% | RAM: ${on ? r.ramMb : 0}MB\nWAN: ${r.wanDownMbps} Mbps (${r.wanPingMs} ms)`, { inline_keyboard: [[{ text: '📡 Ping', callback_data: 'PNG_' + r.id }, { text: '⚡ WAN', callback_data: 'WAN_' + r.id }], [{ text: '↻ Restart Portal', callback_data: 'RST_' + r.id }, { text: '⚡ Reboot', callback_data: 'REB_' + r.id }]] });
+            }
+          } else if (txt === '/users') {
+            let sent = 0;
+            for (const r of Object.values(t.routers)) {
+              for (const d of Object.values(r.devices || {}).filter(x => x.online).slice(0, 10)) {
+                sent++;
+                await sendTelegram(t.telegram, `📱 ${d.name} (${r.id})\nMAC: ${d.mac} | IP: ${d.ip}\nVoucher: ${d.voucherCode || '-'} | ↓${d.downKbps}K`, { inline_keyboard: [[{ text: '✕ Kick', callback_data: `KCK_${r.id}|${d.mac}` }, { text: '🛡️ Whitelist', callback_data: `TRS_${r.id}|${d.mac}` }]] });
+              }
+            }
+            if (!sent) await sendTelegram(t.telegram, '👥 এখন কোনো কাস্টমার অনলাইনে নেই।');
+          } else if (txt.startsWith('/whitelist ')) {
+            const parts = txt.split(/\s+/); const mac = (parts[1] || '').toLowerCase(); const note = parts.slice(2).join(' ') || 'TG Whitelist';
+            if (!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(mac)) await sendTelegram(t.telegram, '❌ সঠিক MAC দিন: /whitelist aa:bb:cc:11:22:33 নাম');
+            else { if (!t.whitelist.some(w => w.mac === mac)) t.whitelist.push({ mac, note, addedAt: bdDate() }); Object.values(t.routers).forEach(r => r.pendingCommands.push(`TRUST ${mac}`)); saveTenant(u.uid, t); await sendTelegram(t.telegram, `🛡️ Whitelisted: ${mac} (${note})`); }
+          } else if (txt.startsWith('/unwhitelist ')) {
+            const mac = (txt.split(/\s+/)[1] || '').toLowerCase(); t.whitelist = t.whitelist.filter(w => w.mac !== mac); Object.values(t.routers).forEach(r => r.pendingCommands.push(`UNTRUST ${mac}`)); saveTenant(u.uid, t); await sendTelegram(t.telegram, `🗑 Removed from Whitelist: ${mac}`);
+          } else if (txt.startsWith('/kick ')) {
+            const mac = (txt.split(/\s+/)[1] || '').toLowerCase(); Object.values(t.routers).forEach(r => r.pendingCommands.push(`KICK ${mac}`)); saveTenant(u.uid, t); await sendTelegram(t.telegram, `✕ Kick sent for: ${mac}`);
+          } else if (txt.startsWith('/voucher')) {
+            const parts = txt.split(/\s+/); const days = Math.max(1, Number(parts[1]) || 1); const price = Math.max(1, Number(parts[2]) || 15);
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = ''; for (let j = 0; j < 6; j++) code += chars[Math.floor(Math.random() * chars.length)];
-            t.vouchers.push({ code, price: 15, minutes: 1440, speedLimit: 'Unlimited', dataLimitMb: 0, usedKb: 0, warned80: false, refCount: 0, validityLabel: '1 Day Validity', status: 'unused', createdBy: 'telegram', createdAt: new Date().toISOString(), usedByMac: null, expiresAt: null });
-            saveTenant(u.uid, t); await sendTelegram(t.telegram, `🎟️ Quick Voucher Created:\nCode: ${code}\n৳15 • 1 Day Validity`);
+            t.vouchers.push({ code, price, minutes: days * 1440, speedLimit: 'Unlimited', dataLimitMb: 0, usedKb: 0, warned80: false, refCount: 0, validityLabel: `${days} Day Validity`, status: 'unused', createdBy: 'telegram', createdAt: new Date().toISOString(), usedByMac: null, expiresAt: null });
+            saveTenant(u.uid, t); await sendTelegram(t.telegram, `🎟️ New Voucher:\nCode: ${code}\n৳${price} • ${days} Day Validity`);
+          } else if (txt.startsWith('/msg ') && u.isAdmin) {
+            const parts = txt.slice(5).trim().split(/\s+/); const targetUser = (parts[0] || '').toLowerCase(); const bodyTxt = parts.slice(1).join(' ');
+            const bu = idx.users[targetUser]; const bt = bu ? loadTenant(bu.uid) : null;
+            if (!bt || !bodyTxt) await sendTelegram(t.telegram, '❌ ব্যবহার: /msg username আপনার মেসেজ');
+            else { const now = Date.now(); bt.adminMessages.push({ id: now, sender: 'Owner', text: bodyTxt, time: bdTime() }); bt.ownerMsgNotice = { id: now, text: bodyTxt, time: bdTime(), expiresAt: now + 5 * 60000 }; bt.unreadOwnerMsg = true; saveTenant(bu.uid, bt); await sendTelegram(t.telegram, `✅ @${targetUser}-কে মেসেজ পাঠানো হয়েছে!`); }
+          } else if (txt.startsWith('/broadcast ') && u.isAdmin) {
+            const bTxt = txt.slice(11).trim(); const now = Date.now();
+            Object.values(idx.users).forEach(bu => { if (!bu.isAdmin) { const bt = loadTenant(bu.uid); if (bt) { bt.broadcastNotice = { id: now, text: bTxt, time: bdTime(), expiresAt: now + 5 * 60000 }; saveTenant(bu.uid, bt); } } });
+            await sendTelegram(t.telegram, `📢 সব বায়ারকে নোটিশ পাঠানো হয়েছে!`);
           } else if (txt === '/help' || txt === '/start') {
-            await sendTelegram(t.telegram, `🤖 ${t.theme.brandName} Bot Ready!\nCommands:\n/status — লাইভ স্ট্যাটাস দেখুন\n/voucher — ১ দিনের নতুন ভাউচার বানান\n\n💡 কাস্টমার বা বায়ারের মেসেজে Swipe/Reply করলে সরাসরি উত্তর চলে যাবে!`);
+            await sendTelegram(t.telegram, `🤖 ${t.theme.brandName} Bot Control:\n/status — লাইভ স্ট্যাটাস\n/routers — রাউটার কন্ট্রোল (Ping/WAN/Reboot)\n/users — অনলাইন ইউজার (Kick/Whitelist)\n/voucher 1 15 — ভাউচার তৈরি\n/whitelist aa:bb:cc:11:22:33 নাম\n/kick aa:bb:cc:11:22:33${u.isAdmin ? '\n/msg user মেসেজ\n/broadcast নোটিশ' : ''}\n\n💡 বিকাশ/নগদ SMS এখানে ফরওয়ার্ড করলে অটো এপ্রুভ হবে!`);
           }
         }
       }
@@ -284,15 +341,7 @@ const ownerOnly = (req, res, next) => req.seller ? res.status(403).json({ error:
 app.get('/manifest.json', (req, res) => res.json({ name: 'AmarHotspot Manager', short_name: 'AmarHotspot', start_url: '/', display: 'standalone', background_color: '#EEF2F7', theme_color: '#0F172A', icons: [{ src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="%230F766E"/><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" font-size="55">📶</text></svg>', sizes: '192x192', type: 'image/svg+xml' }] }));
 app.get('/sw.js', (req, res) => res.type('application/javascript').send('self.addEventListener("fetch",()=>{});'));
 app.get('/api/health', (req, res) => res.json({ ok: true, db: storeCol ? 'MongoDB' : 'Local', time: bdTime() }));
-
-// Login Page Public Contact (WhatsApp ONLY — Direct Call Number hidden for privacy!)
-app.get('/api/public/owner-contact', (req, res) => {
-  const idx = loadIndex(); const adminUser = Object.values(idx.users).find(u => u.isAdmin) || idx.users['shohel'];
-  const ownerT = adminUser ? loadTenant(adminUser.uid) : loadTenant('u_shohel');
-  const pay = (ownerT && ownerT.payment) || {}; const th = (ownerT && ownerT.theme) || {};
-  const wa = normWa(pay.whatsapp || pay.supportPhone || (adminUser && adminUser.phone)) || '8801700000000';
-  res.json({ brandName: th.brandName || 'AmarHotspot', whatsapp: wa });
-});
+app.get('/api/public/owner-contact', (req, res) => { const idx = loadIndex(); const adminUser = Object.values(idx.users).find(u => u.isAdmin) || idx.users['shohel']; const ownerT = adminUser ? loadTenant(adminUser.uid) : loadTenant('u_shohel'); const pay = (ownerT && ownerT.payment) || {}; const th = (ownerT && ownerT.theme) || {}; res.json({ brandName: th.brandName || 'AmarHotspot', whatsapp: normWa(pay.whatsapp || pay.supportPhone || (adminUser && adminUser.phone)) || '8801700000000' }); });
 
 // Auth
 app.post('/api/auth/register', async (req, res) => {
@@ -301,8 +350,7 @@ app.post('/api/auth/register', async (req, res) => {
   const brandName = (req.body.brandName || name).trim(); const phone = (req.body.phone || '').trim(); const email = (req.body.email || '').trim();
   const rid = (req.body.rid || username).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
   if (username.length < 3 || password.length < 4 || !rid) return res.status(400).json({ error: 'সঠিক ইউজারনেম (৩+ অক্ষর), পাসওয়ার্ড (৪+ অক্ষর) ও Router ID দিন' });
-  const idx = loadIndex();
-  if (idx.users[username] || idx.sellerMap[username]) return res.status(400).json({ error: 'এই ইউজারনেমটি ইতিমধ্যে নেওয়া হয়েছে' });
+  const idx = loadIndex(); if (idx.users[username] || idx.sellerMap[username]) return res.status(400).json({ error: 'এই ইউজারনেমটি ইতিমধ্যে নেওয়া হয়েছে' });
   if (idx.routerMap[rid]) return res.status(400).json({ error: `Router ID "${rid}" ইতিমধ্যে ব্যবহৃত হয়েছে` });
   delete idx.trashUsers[username];
   const uid = 'u_' + crypto.randomBytes(6).toString('hex');
@@ -340,12 +388,12 @@ app.post('/api/auth/login', (req, res) => {
   res.status(401).json({ error: 'ভুল ইউজারনেম বা পাসওয়ার্ড!' });
 });
 
-// Super Admin + Live Inspector + Offline WA Settings
+// Super Admin
 app.get('/api/admin/users', authRequired, (req, res) => {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
   const idx = loadIndex(); const now = Date.now(); const today = bdDate(); const ownerT = loadTenant('u_shohel');
   let totalOnlineRouters = 0, totalRev = 0, totalTodayRev = 0, totalVouchers = 0, totalLiveCustomers = 0, totalUserOnline = 0;
-  const payouts = []; const dailyMap = {};
+  const payouts = [];
   const users = Object.values(idx.users).map(u => {
     const t = loadTenant(u.uid); if (t && ensureToday(t)) saveTenant(u.uid, t);
     const rList = t ? Object.values(t.routers) : [];
@@ -355,30 +403,28 @@ app.get('/api/admin/users', authRequired, (req, res) => {
     rList.forEach(r => { if (now - r.lastSeen < 45000) liveCustomers += Object.values(r.devices || {}).filter(d => d.online).length; if (r.lastSeen > lastRouterSeen) lastRouterSeen = r.lastSeen; });
     if (userOnline) totalUserOnline++; totalOnlineRouters += onlineR; totalLiveCustomers += liveCustomers;
     const uToday = (t && t.todayDate === today) ? (t.todayRev || 0) : 0;
-    if (t) {
-      totalRev += t.earnings || 0; totalTodayRev += uToday; totalVouchers += t.vouchers.length;
-      (t.wallet.payouts || []).forEach(p => { if (p.status === 'Pending') payouts.push({ ...p, uid: u.uid, buyerName: u.name, username: u.username }); });
-      (t.dailyHistory || []).forEach(dh => { dailyMap[dh.date] = (dailyMap[dh.date] || 0) + (dh.revenue || 0); });
-    }
+    if (t) { totalRev += t.earnings || 0; totalTodayRev += uToday; totalVouchers += t.vouchers.length; (t.wallet.payouts || []).forEach(p => { if (p.status === 'Pending') payouts.push({ ...p, uid: u.uid, buyerName: u.name, username: u.username }); }); }
     const minsAgo = lastRouterSeen ? Math.floor((now - lastRouterSeen) / 60000) : null;
     return { uid: u.uid, username: u.username, name: u.name, phone: u.phone || (t && t.payment ? t.payment.supportPhone : ''), whatsapp: normWa((t && t.payment && t.payment.whatsapp) || u.phone || (t && t.payment && t.payment.supportPhone)), isAdmin: !!u.isAdmin, active: u.active !== false, userOnline, onlineRouters: onlineR, routers: rList.map(r => r.id), liveCustomers, vouchersCount: t ? t.vouchers.length : 0, activeVouchers: t ? t.vouchers.filter(v => v.status === 'active').length : 0, earnings: t ? t.earnings : 0, todayRev: uToday, centralGross: (t && t.wallet.centralGross) || 0, centralFee: (t && t.wallet.centralFeePaid) || 0, walletBalance: (t && t.wallet.balance) || 0, billing: t ? t.billing : {}, lastActiveText: onlineR > 0 ? 'Now' : (minsAgo === null ? 'Never' : (minsAgo < 60 ? minsAgo + 'm ago' : Math.floor(minsAgo / 60) + 'h ago')), unreadFromBuyer: !!(t && t.unreadBuyerMsg) };
   });
-  const platformDaily = Object.entries(dailyMap).slice(0, 15).map(([date, revenue]) => ({ date, revenue }));
   const trash = Object.values(idx.trashUsers || {}).map(tu => ({ uid: tu.uid, username: tu.username, name: tu.name, deletedAt: tu.deletedAt || '-' }));
-  res.json({ summary: { totalBuyers: users.length, totalUserOnline, totalOnlineRouters, totalLiveCustomers, totalRev, totalTodayRev, totalVouchers }, waOfflineTemplate: ownerT ? ownerT.settings.waOfflineTemplate : '', waWebhookUrl: ownerT ? (ownerT.settings.waWebhookUrl || '') : '', users, trash, payouts, platformDaily });
+  res.json({ summary: { totalBuyers: users.length, totalUserOnline, totalOnlineRouters, totalLiveCustomers, totalRev, totalTodayRev, totalVouchers }, waOfflineTemplate: ownerT ? ownerT.settings.waOfflineTemplate : '', waWebhookUrl: ownerT ? (ownerT.settings.waWebhookUrl || '') : '', users, trash, payouts });
 });
-app.get('/api/admin/users/:uid/devices', authRequired, (req, res) => {
+app.post('/api/admin/fresh-reset', authRequired, (req, res) => {
   if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
-  const t = loadTenant(req.params.uid); if (!t) return res.status(404).json({ error: 'Not found' });
-  const list = []; Object.values(t.routers || {}).forEach(r => Object.values(r.devices || {}).forEach(d => list.push({ ...d, routerId: r.id })));
-  res.json({ devices: list.sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0)) });
+  const idx = loadIndex();
+  Object.values(idx.users).forEach(u => {
+    const t = loadTenant(u.uid); if (!t) return;
+    t.earnings = 0; t.todayRev = 0; t.todayVouchers = 0; t.dailyHistory = [];
+    t.wallet = { balance: 0, paystationEarning: 0, centralGross: 0, centralFeePaid: 0, totalDeposit: 0, totalWithdrawn: 0, pendingPayout: 0, transactions: [], payouts: [] };
+    t.vouchers = []; t.requests = []; t.submissions = [];
+    Object.values(t.routers || {}).forEach(r => { r.totalDownKb = 0; r.totalUpKb = 0; r.devices = {}; });
+    saveTenant(u.uid, t);
+  });
+  res.json({ ok: true });
 });
-app.post('/api/admin/settings', authRequired, (req, res) => {
-  if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' });
-  if (req.body.waOfflineTemplate !== undefined) req.tenant.settings.waOfflineTemplate = req.body.waOfflineTemplate;
-  if (req.body.waWebhookUrl !== undefined) req.tenant.settings.waWebhookUrl = req.body.waWebhookUrl.trim();
-  saveTenant(req.uid, req.tenant); res.json({ ok: true });
-});
+app.get('/api/admin/users/:uid/devices', authRequired, (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); const t = loadTenant(req.params.uid); if (!t) return res.status(404).json({ error: 'Not found' }); const list = []; Object.values(t.routers || {}).forEach(r => Object.values(r.devices || {}).forEach(d => list.push({ ...d, routerId: r.id }))); res.json({ devices: list.sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0)) }); });
+app.post('/api/admin/settings', authRequired, (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); if (req.body.waOfflineTemplate !== undefined) req.tenant.settings.waOfflineTemplate = req.body.waOfflineTemplate; if (req.body.waWebhookUrl !== undefined) req.tenant.settings.waWebhookUrl = req.body.waWebhookUrl.trim(); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.post('/api/admin/payouts/:uid/:pid/action', authRequired, async (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); const t = loadTenant(req.params.uid); if (!t) return res.status(404).json({ error: 'Not found' }); const p = (t.wallet.payouts || []).find(x => String(x.id) === req.params.pid); if (!p || p.status !== 'Pending') return res.status(400).json({ error: 'Already processed' }); if (req.body.action === 'paid') { p.status = 'Paid'; t.wallet.pendingPayout = Math.max(0, (t.wallet.pendingPayout || 0) - p.amount); t.wallet.totalWithdrawn += p.amount; } else { p.status = 'Rejected'; t.wallet.pendingPayout = Math.max(0, (t.wallet.pendingPayout || 0) - p.amount); t.wallet.balance += p.amount; } saveTenant(req.params.uid, t); await sendTelegram(t.telegram, `💸 Withdraw ${p.status}!\nAmount: ৳${p.amount} (${p.method})`); res.json({ ok: true }); });
 app.post('/api/admin/users', authRequired, (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); const username = (req.body.username || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); const password = req.body.password || '123456'; const name = (req.body.name || username).trim(); const rid = (req.body.rid || username).trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); const idx = loadIndex(); if (!username || idx.users[username] || idx.routerMap[rid]) return res.status(400).json({ error: 'Username বা Router ID ইতিমধ্যে আছে' }); const uid = 'u_' + crypto.randomBytes(6).toString('hex'); idx.users[username] = { uid, username, name, email: '', passHash: hashPassword(password), isAdmin: false, active: true, createdAt: bdDate() }; idx.routerMap[rid] = uid; saveIndex(idx); saveTenant(uid, createDefaultTenant(uid, rid, name)); res.json({ ok: true }); });
 app.post('/api/admin/users/:uid/toggle', authRequired, (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); const idx = loadIndex(); const u = Object.values(idx.users).find(x => x.uid === req.params.uid); if (!u || u.isAdmin) return res.status(400).json({ error: 'Cannot modify' }); u.active = !(u.active !== false); saveIndex(idx); res.json({ ok: true }); });
@@ -393,7 +439,7 @@ app.get('/api/admin/users/:uid/messages', authRequired, (req, res) => { if (!req
 app.post('/api/admin/users/:uid/messages', authRequired, (req, res) => { if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin only' }); const targetUid = req.params.uid; const t = loadTenant(targetUid); const text = (req.body.text || '').trim(); if (!t || !text) return res.status(400).json({ error: 'Invalid' }); const now = Date.now(); t.adminMessages.push({ id: now, sender: 'Owner', text, time: bdTime() }); t.adminMessages = t.adminMessages.slice(-40); t.ownerMsgNotice = { id: now, text, time: bdTime(), expiresAt: now + 5 * 60000 }; t.unreadOwnerMsg = true; saveTenant(targetUid, t); res.json({ ok: true, messages: t.adminMessages }); });
 app.post('/api/owner-chat', authRequired, ownerOnly, async (req, res) => { if (req.body.markRead) { req.tenant.unreadOwnerMsg = false; saveTenant(req.uid, req.tenant); return res.json({ ok: true }); } const text = (req.body.text || '').trim(); if (!text) return res.status(400).json({ error: 'Empty' }); req.tenant.adminMessages.push({ id: Date.now(), sender: 'Buyer', text, time: bdTime() }); req.tenant.adminMessages = req.tenant.adminMessages.slice(-40); req.tenant.unreadBuyerMsg = true; req.tenant.unreadOwnerMsg = false; saveTenant(req.uid, req.tenant); const ownerT = loadTenant('u_shohel'); if (ownerT) await sendTelegram(ownerT.telegram, `📩 Buyer Message (@${req.user.username}):\n${text}\n\n[#buyer:${req.uid}]`); res.json({ ok: true, messages: req.tenant.adminMessages }); });
 
-// Dashboard (Includes ROM, Daily History, Clean Status)
+// Dashboard
 app.get('/api/dashboard', authRequired, (req, res) => {
   const t = req.tenant; if (ensureToday(t)) saveTenant(req.uid, t);
   if (!req.seller) t.lastUserOnline = Date.now();
@@ -420,7 +466,7 @@ app.get('/api/dashboard', authRequired, (req, res) => {
     router: {
       id: r.id, name: r.name, location: r.location || 'Bangladesh', heartbeatSec: r.heartbeatSec || 15, enabled: r.enabled !== false, maintenanceMode: !!r.maintenanceMode,
       adminPass: r.adminPass, routerMac: r.routerMac || '', macLock: r.macLock !== false,
-      online: isOnline, lastIp: r.lastIp || '-', lastPong: r.lastPong || '', firstSeenAt: r.firstSeenAt || '', uptime: isOnline ? r.uptime : '0h 0m',
+      online: isOnline, lastIp: r.lastIp || '-', lastPong: r.lastPong || '', wanTestAt: r.wanTestAt || '', firstSeenAt: r.firstSeenAt || '', uptime: isOnline ? r.uptime : '0h 0m',
       cpu: isOnline ? r.cpu : 0, ramMb: isOnline ? r.ramMb : 0, ramTotalMb: r.ramTotalMb || 128, romMb: isOnline ? (r.romMb || 0) : 0, romTotalMb: r.romTotalMb || 16, health: isOnline ? (r.health || 95) : 0,
       wanDownMbps: isOnline ? (r.wanDownMbps || '0.00') : '0.00', wanPingMs: isOnline ? (r.wanPingMs || 0) : 0,
       safeDns: !!r.safeDns, blockedDomains: r.blockedDomains || [], walledGarden: r.walledGarden || [],
@@ -442,22 +488,8 @@ app.delete('/api/promos/:id', authRequired, ownerOnly, (req, res) => { req.tenan
 app.post('/api/sms-webhook/:uid/:smsKey', async (req, res) => {
   const t = loadTenant(req.params.uid);
   if (!t || !t.payment.smsEnabled || t.payment.smsKey !== req.params.smsKey) return res.status(403).json({ error: 'SMS Webhook disabled' });
-  const msg = String(req.body.message || req.body.text || req.body.body || '');
-  const mAmt = msg.match(/(?:Tk|BDT|Amount|received)[:\s]*([0-9,]+\.?[0-9]*)/i);
-  const mTrx = msg.match(/(?:TrxID|TxnId|Transaction\s*ID)[:\s]*([A-Z0-9]{7,16})/i);
-  if (!mAmt || !mTrx) return res.json({ ok: true, ignored: true });
-  const amount = parseFloat(mAmt[1].replace(/,/g, '')) || 0; const trxId = mTrx[1].toUpperCase();
-  t.smsInbox.unshift({ trxId, amount, time: Date.now() }); t.smsInbox = t.smsInbox.slice(0, 30);
-  const matchReq = t.requests.find(r => r.status === 'Pending' && r.trxId === trxId && amount >= Number(r.price));
-  if (matchReq) { await mintPaidVoucher(req.params.uid, t, matchReq, trxId, 'SMS Auto', loadTenant('u_shohel')); }
-  else if (req.params.uid === 'u_shohel') {
-    for (const bu of Object.values(loadIndex().users)) {
-      const bt = loadTenant(bu.uid); if (!bt) continue;
-      const bm = bt.requests.find(r => r.status === 'Pending' && r.isCentral && r.trxId === trxId && amount >= Number(r.price));
-      if (bm) { await mintPaidVoucher(bu.uid, bt, bm, trxId, 'Central SMS Auto', t); break; }
-    }
-  }
-  saveTenant(req.params.uid, t); res.json({ ok: true, trxId, amount });
+  const r = await processIncomingSms(req.params.uid, t, req.body.message || req.body.text || req.body.body || '');
+  res.json(r ? { ok: true, ...r } : { ok: true, ignored: true });
 });
 
 app.post('/api/monthly', authRequired, ownerOnly, async (req, res) => { const { rid, name, phone = '', mac = '', price = 500, days = 30 } = req.body; const cleanMac = mac.trim().toLowerCase(); if (!name || !/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(cleanMac)) return res.status(400).json({ error: 'সঠিক নাম ও MAC দিন' }); const mu = { id: Date.now(), name: name.trim(), phone: phone.trim(), mac: cleanMac, price: Number(price) || 0, days: Number(days) || 30, expiresAt: Date.now() + (Number(days) || 30) * 86400000, active: true }; req.tenant.monthlyUsers.unshift(mu); addRevenue(req.tenant, mu.price); if (req.tenant.routers[rid]) req.tenant.routers[rid].pendingCommands.push(`TRUST ${cleanMac}`); saveTenant(req.uid, req.tenant); await sendTelegram(req.tenant.telegram, `🏠 Monthly User Added!\nName: ${mu.name} (${mu.phone})\nMAC: ${cleanMac} | ৳${mu.price}`); res.json({ ok: true }); });
@@ -475,7 +507,6 @@ app.delete('/api/theme/links/:id', authRequired, ownerOnly, (req, res) => { req.
 app.post('/api/theme/highlights', authRequired, ownerOnly, (req, res) => { if (!req.body.text) return res.status(400).json({ error: 'লেখা দিন' }); req.tenant.theme.highlights.push({ id: Date.now(), text: req.body.text }); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.delete('/api/theme/highlights/:id', authRequired, ownerOnly, (req, res) => { req.tenant.theme.highlights = req.tenant.theme.highlights.filter(x => String(x.id) !== req.params.id); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 
-// Add Router + Welcome Message!
 app.post('/api/routers', authRequired, ownerOnly, async (req, res) => {
   const rid = (req.body.rid || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); if (rid.length < 2) return res.status(400).json({ error: 'সঠিক Router ID দিন' });
   const idx = loadIndex(); if (idx.routerMap[rid]) return res.status(400).json({ error: 'এই Router ID ইতিমধ্যে নেওয়া হয়েছে!' });
@@ -501,7 +532,6 @@ app.post('/api/devices/rename', authRequired, ownerOnly, (req, res) => { const r
 app.get('/api/backup', authRequired, ownerOnly, (req, res) => { const b = { exportedAt: new Date().toISOString(), earnings: req.tenant.earnings, wallet: req.tenant.wallet, theme: req.tenant.theme, payment: req.tenant.payment, packages: req.tenant.packages, promos: req.tenant.promos, vouchers: req.tenant.vouchers, monthlyUsers: req.tenant.monthlyUsers, whitelist: req.tenant.whitelist }; res.setHeader('Content-Disposition', `attachment; filename="hotspot-backup-${req.user.username}.json"`); res.type('application/json').send(JSON.stringify(b, null, 2)); });
 app.post('/api/restore', authRequired, ownerOnly, (req, res) => { const d = req.body; if (!d || !Array.isArray(d.vouchers)) return res.status(400).json({ error: 'Invalid' }); if (d.earnings !== undefined) req.tenant.earnings = Number(d.earnings) || 0; if (d.wallet) req.tenant.wallet = d.wallet; if (d.theme) req.tenant.theme = d.theme; if (d.payment) req.tenant.payment = d.payment; if (Array.isArray(d.packages)) req.tenant.packages = d.packages; if (Array.isArray(d.promos)) req.tenant.promos = d.promos; req.tenant.vouchers = d.vouchers; if (Array.isArray(d.monthlyUsers)) req.tenant.monthlyUsers = d.monthlyUsers; if (Array.isArray(d.whitelist)) req.tenant.whitelist = d.whitelist; saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 
-// Vouchers & Commands
 app.post('/api/vouchers', authRequired, (req, res) => {
   const { customCode = '', count = 1, days = 1, hrs = 0, mins = 0, speedLimit = 'Unlimited', dataLimitMb = 0, price = 15 } = req.body;
   const totalMinutes = Math.max(1, (Number(days) || 0) * 1440 + (Number(hrs) || 0) * 60 + (Number(mins) || 0));
@@ -531,15 +561,11 @@ app.post('/api/requests/:id/action', authRequired, ownerOnly, async (req, res) =
 app.post('/api/chat/reply', authRequired, ownerOnly, (req, res) => { if (!req.body.text) return res.status(400).json({ error: 'Empty' }); req.tenant.chat.push({ id: Date.now(), sender: 'Admin', text: req.body.text, time: bdTime() }); req.tenant.chat = req.tenant.chat.slice(-40); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.delete('/api/chat', authRequired, ownerOnly, (req, res) => { req.tenant.chat = []; saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 
-// Wallet (Buyers CANNOT self-deposit fake money — Deposit is Super Admin only!)
 app.post('/api/wallet/action', authRequired, ownerOnly, async (req, res) => {
   const amt = Number(req.body.amount) || 0; if (amt <= 0) return res.status(400).json({ error: 'সঠিক পরিমাণ দিন' });
-  if (req.body.type === 'deposit') {
-    if (!req.user.isAdmin) return res.status(403).json({ error: 'শুধু Admin ব্যালেন্স অ্যাড করতে পারবেন!' });
-    req.tenant.wallet.balance += amt; req.tenant.wallet.totalDeposit += amt;
-  } else {
-    if (amt > req.tenant.wallet.balance) return res.status(400).json({ error: 'ব্যালেন্স কম' });
-    req.tenant.wallet.balance -= amt;
+  if (req.body.type === 'deposit') { if (!req.user.isAdmin) return res.status(403).json({ error: 'শুধু Admin ব্যালেন্স অ্যাড করতে পারবেন!' }); req.tenant.wallet.balance += amt; req.tenant.wallet.totalDeposit += amt; }
+  else {
+    if (amt > req.tenant.wallet.balance) return res.status(400).json({ error: 'ব্যালেন্স কম' }); req.tenant.wallet.balance -= amt;
     if (req.uid === 'u_shohel') req.tenant.wallet.totalWithdrawn += amt;
     else { req.tenant.wallet.pendingPayout = (req.tenant.wallet.pendingPayout || 0) + amt; req.tenant.wallet.payouts.unshift({ id: Date.now(), amount: amt, method: req.body.method || req.tenant.payment.bkash || req.tenant.payment.supportPhone, status: 'Pending', time: bdTime(), date: bdDate() }); const ownerT = loadTenant('u_shohel'); if (ownerT) await sendTelegram(ownerT.telegram, `💸 Payout Request from @${req.user.username}!\nAmount: ৳${amt} | To: ${req.body.method || '-'}`); }
   }
@@ -549,7 +575,7 @@ app.post('/api/wallet/action', authRequired, ownerOnly, async (req, res) => {
 app.post('/api/theme', authRequired, ownerOnly, (req, res) => { req.tenant.theme = { ...req.tenant.theme, ...req.body }; saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.post('/api/payment', authRequired, ownerOnly, (req, res) => { const p = { ...req.tenant.payment, ...req.body }; ['apiKey', 'bkashAppSecret', 'bkashPassword', 'paystationPassword'].forEach(k => { if (req.body[k] && String(req.body[k]).includes('•')) p[k] = req.tenant.payment[k]; }); if (p.whatsapp) p.whatsapp = normWa(p.whatsapp); if (req.uid !== 'u_shohel') { delete p.centralPayEnabled; delete p.centralCommissionPct; } req.tenant.payment = p; saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.post('/api/settings', authRequired, ownerOnly, (req, res) => { req.tenant.settings = { ...req.tenant.settings, ...req.body }; saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
-app.post('/api/telegram', authRequired, ownerOnly, async (req, res) => { if (req.body.botToken && !req.body.botToken.includes('•')) req.tenant.telegram.botToken = req.body.botToken.trim(); req.tenant.telegram.chatId = (req.body.chatId || '').trim(); req.tenant.telegram.notifyLogin = true; req.tenant.telegram.notifyRequest = true; saveTenant(req.uid, req.tenant); if (req.body.test) { const tgRes = await sendTelegram(req.tenant.telegram, `✅ ${req.tenant.theme.brandName} Two-Way Bot Active!\nSend /status or /voucher anytime!`); if (!tgRes.ok) return res.status(400).json({ error: 'Telegram Error: ' + tgRes.error }); } res.json({ ok: true }); });
+app.post('/api/telegram', authRequired, ownerOnly, async (req, res) => { if (req.body.botToken && !req.body.botToken.includes('•')) req.tenant.telegram.botToken = req.body.botToken.trim(); req.tenant.telegram.chatId = (req.body.chatId || '').trim(); req.tenant.telegram.notifyLogin = true; req.tenant.telegram.notifyRequest = true; saveTenant(req.uid, req.tenant); if (req.body.test) { const tgRes = await sendTelegram(req.tenant.telegram, `✅ ${req.tenant.theme.brandName} Two-Way Bot Active!\nSend /help to see all commands!`); if (!tgRes.ok) return res.status(400).json({ error: 'Telegram Error: ' + tgRes.error }); } res.json({ ok: true }); });
 app.post('/api/account', authRequired, ownerOnly, (req, res) => { const idx = loadIndex(); const u = Object.values(idx.users).find(x => x.uid === req.uid); if (u) { if (req.body.name) u.name = req.body.name; if (req.body.email !== undefined) u.email = req.body.email; if (req.body.newPassword && req.body.newPassword.length >= 4) u.passHash = hashPassword(req.body.newPassword); saveIndex(idx); } res.json({ ok: true }); });
 
 // Public Portal
@@ -557,16 +583,8 @@ app.get(['/portal', '/p/:rid'], (req, res) => res.sendFile(path.join(__dirname, 
 app.get('/api/portal/config', (req, res) => {
   const rid = req.query.rid || 'shohel'; const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const r = t ? t.routers[rid] : null;
   if (!t) return res.status(404).json({ error: 'Not found' });
-  const ownerT = loadTenant('u_shohel'); const useC = !!(t.payment.useCentralPay && ownerT && ownerT.payment.centralPayEnabled);
-  const gp = useC ? ownerT.payment : t.payment;
-  const pubPay = {
-    manualEnabled: useC ? (gp.manualEnabled !== false) : (t.payment.manualEnabled !== false),
-    bkash: useC ? gp.bkash : t.payment.bkash, nagad: useC ? gp.nagad : t.payment.nagad, rocket: useC ? gp.rocket : t.payment.rocket,
-    whatsapp: normWa(t.payment.whatsapp || t.payment.supportPhone), supportPhone: t.payment.supportPhone,
-    bkashMerchantReady: !!(gp.bkashEnabled && gp.bkashAppKey && gp.bkashAppSecret && gp.bkashUsername && gp.bkashPassword),
-    paystationReady: !!(gp.paystationEnabled && gp.paystationMerchantId && gp.paystationPassword),
-    autoPayReady: !!(gp.autoEnabled && gp.gatewayUrl && gp.apiKey)
-  };
+  const ownerT = loadTenant('u_shohel'); const useC = !!(t.payment.useCentralPay && ownerT && ownerT.payment.centralPayEnabled); const gp = useC ? ownerT.payment : t.payment;
+  const pubPay = { manualEnabled: useC ? (gp.manualEnabled !== false) : (t.payment.manualEnabled !== false), bkash: useC ? gp.bkash : t.payment.bkash, nagad: useC ? gp.nagad : t.payment.nagad, rocket: useC ? gp.rocket : t.payment.rocket, whatsapp: normWa(t.payment.whatsapp || t.payment.supportPhone), supportPhone: t.payment.supportPhone, bkashMerchantReady: !!(gp.bkashEnabled && gp.bkashAppKey && gp.bkashAppSecret && gp.bkashUsername && gp.bkashPassword), paystationReady: !!(gp.paystationEnabled && gp.paystationMerchantId && gp.paystationPassword), autoPayReady: !!(gp.autoEnabled && gp.gatewayUrl && gp.apiKey) };
   res.json({ rid, maintenanceMode: !!(r && r.maintenanceMode), theme: t.theme, happyHourActive: isNightActive(t.theme), uploadedSlots: Object.keys(loadImages(uid)), packages: t.packages, payment: pubPay, chat: t.chat.slice(-20) });
 });
 app.get('/api/portal/status', (req, res) => { const { rid = 'shohel', code = '' } = req.query; const idx = loadIndex(); const t = idx.routerMap[rid] ? loadTenant(idx.routerMap[rid]) : null; const v = t ? t.vouchers.find(x => x.code.toUpperCase() === code.trim().toUpperCase()) : null; if (!v) return res.status(404).json({ error: 'ভাউচার পাওয়া যায়নি বা মেয়াদ শেষ হয়েছে' }); const remainingMin = (v.status === 'active' && v.expiresAt) ? Math.max(0, Math.ceil((v.expiresAt - Date.now()) / 60000)) : (v.status === 'unused' ? v.minutes : 0); res.json({ status: v.status, remainingMin, usedMb: ((v.usedKb || 0) / 1024).toFixed(1), dataLimitMb: v.dataLimitMb || 0, speedLimit: v.speedLimit, refCount: v.refCount || 0 }); });
@@ -590,62 +608,11 @@ async function mintPaidVoucher(uid, t, rItem, trxId, methodLabel, ownerT) {
   return code;
 }
 
-app.post('/api/portal/pay-bkash', async (req, res) => {
-  const ctx = resolvePayContext(req.body.rid || 'shohel', req.body.packageId, req.body.promoCode);
-  if (!ctx || !ctx.gp.bkashEnabled || !ctx.gp.bkashAppKey) return res.status(400).json({ error: 'bKash Merchant API সেটআপ করা নেই' });
-  const { uid, t, pkg, finalPrice, isCentral, gp } = ctx;
-  const reqId = Date.now(); const base = gp.bkashSandbox ? 'https://tokenized.sandbox.pay.bka.sh/v1.2.0-beta' : 'https://tokenized.pay.bka.sh/v1.2.0-beta';
-  const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; const selfUrl = `${proto}://${req.get('host')}`;
-  const tokRes = await postJson(`${base}/tokenized/checkout/token/grant`, { username: gp.bkashUsername, password: gp.bkashPassword }, { app_key: gp.bkashAppKey, app_secret: gp.bkashAppSecret });
-  if (!tokRes.id_token) return res.status(400).json({ error: tokRes.statusMessage || 'bKash Token Grant Failed' });
-  const crRes = await postJson(`${base}/tokenized/checkout/create`, { authorization: tokRes.id_token, 'x-app-key': gp.bkashAppKey }, { mode: '0011', payerReference: req.body.phone || '01700000000', callbackURL: `${selfUrl}/api/portal/bkash-cb?rid=${encodeURIComponent(req.body.rid||'shohel')}&reqId=${reqId}`, amount: String(finalPrice), currency: 'BDT', intent: 'sale', merchantInvoiceNumber: String(reqId) });
-  if (!crRes.bkashURL) return res.status(400).json({ error: crRes.statusMessage || 'bKash Create Failed' });
-  t.requests.unshift({ id: reqId, phone: req.body.phone || '-', trxId: crRes.paymentID, pkgName: pkg.name, price: finalPrice, minutes: pkg.minutes, speed: pkg.speed, dataLimitMb: pkg.dataLimitMb || 0, status: 'Pending', voucherCode: null, isCentral, time: bdTime() });
-  saveTenant(uid, t); res.json({ ok: true, payment_url: crRes.bkashURL });
-});
-app.get('/api/portal/bkash-cb', async (req, res) => {
-  const { rid = 'shohel', reqId, paymentID, status } = req.query; const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const ownerT = loadTenant('u_shohel');
-  if (!t || status !== 'success' || !paymentID) return res.redirect(`/p/${encodeURIComponent(rid)}`);
-  const rItem = t.requests.find(x => String(x.id) === String(reqId)); if (!rItem) return res.redirect(`/p/${encodeURIComponent(rid)}`);
-  const gp = rItem.isCentral ? ownerT.payment : t.payment; const base = gp.bkashSandbox ? 'https://tokenized.sandbox.pay.bka.sh/v1.2.0-beta' : 'https://tokenized.pay.bka.sh/v1.2.0-beta';
-  const tokRes = await postJson(`${base}/tokenized/checkout/token/grant`, { username: gp.bkashUsername, password: gp.bkashPassword }, { app_key: gp.bkashAppKey, app_secret: gp.bkashAppSecret });
-  const exRes = tokRes.id_token ? await postJson(`${base}/tokenized/checkout/execute`, { authorization: tokRes.id_token, 'x-app-key': gp.bkashAppKey }, { paymentID }) : {};
-  if (exRes.transactionStatus === 'Completed') { const code = await mintPaidVoucher(uid, t, rItem, exRes.trxID || paymentID, 'bKash Merchant', ownerT); return res.redirect(`/p/${encodeURIComponent(rid)}?code=${encodeURIComponent(code)}&paid=1`); }
-  res.redirect(`/p/${encodeURIComponent(rid)}`);
-});
-
-app.post('/api/portal/pay-paystation', async (req, res) => {
-  const ctx = resolvePayContext(req.body.rid || 'shohel', req.body.packageId, req.body.promoCode);
-  if (!ctx || !ctx.gp.paystationEnabled || !ctx.gp.paystationMerchantId) return res.status(400).json({ error: 'PayStation API সেটআপ করা নেই' });
-  const { uid, t, pkg, finalPrice, isCentral, gp } = ctx;
-  const reqId = Date.now(); const inv = `AH${reqId}`; const base = gp.paystationSandbox ? 'https://sandbox.paystation.com.bd' : 'https://api.paystation.com.bd';
-  const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; const selfUrl = `${proto}://${req.get('host')}`;
-  t.requests.unshift({ id: reqId, phone: req.body.phone || '-', trxId: inv, pkgName: pkg.name, price: finalPrice, minutes: pkg.minutes, speed: pkg.speed, dataLimitMb: pkg.dataLimitMb || 0, status: 'Pending', voucherCode: null, isCentral, time: bdTime() });
-  saveTenant(uid, t);
-  const psRes = await postJson(`${base}/initiate-payment`, {}, { merchantId: gp.paystationMerchantId, password: gp.paystationPassword, invoice_number: inv, currency: 'BDT', payment_amount: finalPrice, pay_with_charge: 0, reference: req.body.rid || 'shohel', cust_name: req.body.phone || 'Customer', cust_phone: req.body.phone || '01700000000', cust_email: 'user@hotspot.local', callback_url: `${selfUrl}/api/portal/paystation-cb?rid=${encodeURIComponent(req.body.rid||'shohel')}&reqId=${reqId}` });
-  if (psRes && psRes.payment_url) return res.json({ ok: true, payment_url: psRes.payment_url });
-  res.status(400).json({ error: psRes.message || 'PayStation Error' });
-});
-app.get('/api/portal/paystation-cb', async (req, res) => {
-  const { rid = 'shohel', reqId, status, invoice_number, trx_id } = req.query; const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const ownerT = loadTenant('u_shohel');
-  const rItem = t ? t.requests.find(x => String(x.id) === String(reqId)) : null;
-  if (!t || !rItem || !invoice_number || status !== 'Successful') return res.redirect(`/p/${encodeURIComponent(rid)}`);
-  const gp = rItem.isCentral ? ownerT.payment : t.payment; const base = gp.paystationSandbox ? 'https://sandbox.paystation.com.bd' : 'https://api.paystation.com.bd';
-  const vRes = await postJson(`${base}/transaction-status`, { merchantId: gp.paystationMerchantId }, { invoice_number });
-  if (vRes && vRes.data && vRes.data.trx_status === 'Successful') { const code = await mintPaidVoucher(uid, t, rItem, trx_id || vRes.data.trx_id || invoice_number, 'PayStation', ownerT); return res.redirect(`/p/${encodeURIComponent(rid)}?code=${encodeURIComponent(code)}&paid=1`); }
-  res.redirect(`/p/${encodeURIComponent(rid)}`);
-});
-
-app.post('/api/portal/pay-auto', async (req, res) => {
-  const ctx = resolvePayContext(req.body.rid || 'shohel', req.body.packageId, req.body.promoCode);
-  if (!ctx || !ctx.gp.autoEnabled || !ctx.gp.gatewayUrl || !ctx.gp.apiKey) return res.status(400).json({ error: 'UddoktaPay সেটআপ করা নেই' });
-  const { uid, t, pkg, finalPrice, isCentral, gp } = ctx;
-  const reqId = Date.now(); const base = gp.gatewayUrl.replace(/\/+$/, ''); const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; const selfUrl = `${proto}://${req.get('host')}`;
-  t.requests.unshift({ id: reqId, phone: req.body.phone || '-', trxId: 'AUTO-' + reqId, pkgName: pkg.name, price: finalPrice, minutes: pkg.minutes, speed: pkg.speed, dataLimitMb: pkg.dataLimitMb || 0, status: 'Pending', voucherCode: null, isCentral, time: bdTime() }); saveTenant(uid, t);
-  const resp = await postJson(`${base}/api/checkout-v2`, { 'RT-UDDOKTAPAY-API-KEY': gp.apiKey }, { full_name: req.body.phone || 'Customer', email: 'customer@hotspot.local', amount: String(finalPrice), metadata: { rid: req.body.rid || 'shohel', reqId: String(reqId), uid }, redirect_url: `${selfUrl}/api/portal/pay-verify?rid=${encodeURIComponent(req.body.rid||'shohel')}&reqId=${reqId}`, return_type: 'GET', cancel_url: `${selfUrl}/p/${encodeURIComponent(req.body.rid||'shohel')}`, webhook_url: `${selfUrl}/api/portal/pay-webhook?rid=${encodeURIComponent(req.body.rid||'shohel')}&reqId=${reqId}` });
-  if (resp && resp.status && resp.payment_url) return res.json({ ok: true, payment_url: resp.payment_url });
-  res.status(400).json({ error: resp.message || 'পেমেন্ট গেটওয়ে এরর!' });
-});
+app.post('/api/portal/pay-bkash', async (req, res) => { const ctx = resolvePayContext(req.body.rid || 'shohel', req.body.packageId, req.body.promoCode); if (!ctx || !ctx.gp.bkashEnabled || !ctx.gp.bkashAppKey) return res.status(400).json({ error: 'bKash Merchant API সেটআপ করা নেই' }); const { uid, t, pkg, finalPrice, isCentral, gp } = ctx; const reqId = Date.now(); const base = gp.bkashSandbox ? 'https://tokenized.sandbox.pay.bka.sh/v1.2.0-beta' : 'https://tokenized.pay.bka.sh/v1.2.0-beta'; const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; const selfUrl = `${proto}://${req.get('host')}`; const tokRes = await postJson(`${base}/tokenized/checkout/token/grant`, { username: gp.bkashUsername, password: gp.bkashPassword }, { app_key: gp.bkashAppKey, app_secret: gp.bkashAppSecret }); if (!tokRes.id_token) return res.status(400).json({ error: tokRes.statusMessage || 'bKash Token Grant Failed' }); const crRes = await postJson(`${base}/tokenized/checkout/create`, { authorization: tokRes.id_token, 'x-app-key': gp.bkashAppKey }, { mode: '0011', payerReference: req.body.phone || '01700000000', callbackURL: `${selfUrl}/api/portal/bkash-cb?rid=${encodeURIComponent(req.body.rid||'shohel')}&reqId=${reqId}`, amount: String(finalPrice), currency: 'BDT', intent: 'sale', merchantInvoiceNumber: String(reqId) }); if (!crRes.bkashURL) return res.status(400).json({ error: crRes.statusMessage || 'bKash Create Failed' }); t.requests.unshift({ id: reqId, phone: req.body.phone || '-', trxId: crRes.paymentID, pkgName: pkg.name, price: finalPrice, minutes: pkg.minutes, speed: pkg.speed, dataLimitMb: pkg.dataLimitMb || 0, status: 'Pending', voucherCode: null, isCentral, time: bdTime() }); saveTenant(uid, t); res.json({ ok: true, payment_url: crRes.bkashURL }); });
+app.get('/api/portal/bkash-cb', async (req, res) => { const { rid = 'shohel', reqId, paymentID, status } = req.query; const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const ownerT = loadTenant('u_shohel'); if (!t || status !== 'success' || !paymentID) return res.redirect(`/p/${encodeURIComponent(rid)}`); const rItem = t.requests.find(x => String(x.id) === String(reqId)); if (!rItem) return res.redirect(`/p/${encodeURIComponent(rid)}`); const gp = rItem.isCentral ? ownerT.payment : t.payment; const base = gp.bkashSandbox ? 'https://tokenized.sandbox.pay.bka.sh/v1.2.0-beta' : 'https://tokenized.pay.bka.sh/v1.2.0-beta'; const tokRes = await postJson(`${base}/tokenized/checkout/token/grant`, { username: gp.bkashUsername, password: gp.bkashPassword }, { app_key: gp.bkashAppKey, app_secret: gp.bkashAppSecret }); const exRes = tokRes.id_token ? await postJson(`${base}/tokenized/checkout/execute`, { authorization: tokRes.id_token, 'x-app-key': gp.bkashAppKey }, { paymentID }) : {}; if (exRes.transactionStatus === 'Completed') { const code = await mintPaidVoucher(uid, t, rItem, exRes.trxID || paymentID, 'bKash Merchant', ownerT); return res.redirect(`/p/${encodeURIComponent(rid)}?code=${encodeURIComponent(code)}&paid=1`); } res.redirect(`/p/${encodeURIComponent(rid)}`); });
+app.post('/api/portal/pay-paystation', async (req, res) => { const ctx = resolvePayContext(req.body.rid || 'shohel', req.body.packageId, req.body.promoCode); if (!ctx || !ctx.gp.paystationEnabled || !ctx.gp.paystationMerchantId) return res.status(400).json({ error: 'PayStation API সেটআপ করা নেই' }); const { uid, t, pkg, finalPrice, isCentral, gp } = ctx; const reqId = Date.now(); const inv = `AH${reqId}`; const base = gp.paystationSandbox ? 'https://sandbox.paystation.com.bd' : 'https://api.paystation.com.bd'; const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; const selfUrl = `${proto}://${req.get('host')}`; t.requests.unshift({ id: reqId, phone: req.body.phone || '-', trxId: inv, pkgName: pkg.name, price: finalPrice, minutes: pkg.minutes, speed: pkg.speed, dataLimitMb: pkg.dataLimitMb || 0, status: 'Pending', voucherCode: null, isCentral, time: bdTime() }); saveTenant(uid, t); const psRes = await postJson(`${base}/initiate-payment`, {}, { merchantId: gp.paystationMerchantId, password: gp.paystationPassword, invoice_number: inv, currency: 'BDT', payment_amount: finalPrice, pay_with_charge: 0, reference: req.body.rid || 'shohel', cust_name: req.body.phone || 'Customer', cust_phone: req.body.phone || '01700000000', cust_email: 'user@hotspot.local', callback_url: `${selfUrl}/api/portal/paystation-cb?rid=${encodeURIComponent(req.body.rid||'shohel')}&reqId=${reqId}` }); if (psRes && psRes.payment_url) return res.json({ ok: true, payment_url: psRes.payment_url }); res.status(400).json({ error: psRes.message || 'PayStation Error' }); });
+app.get('/api/portal/paystation-cb', async (req, res) => { const { rid = 'shohel', reqId, status, invoice_number, trx_id } = req.query; const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const ownerT = loadTenant('u_shohel'); const rItem = t ? t.requests.find(x => String(x.id) === String(reqId)) : null; if (!t || !rItem || !invoice_number || status !== 'Successful') return res.redirect(`/p/${encodeURIComponent(rid)}`); const gp = rItem.isCentral ? ownerT.payment : t.payment; const base = gp.paystationSandbox ? 'https://sandbox.paystation.com.bd' : 'https://api.paystation.com.bd'; const vRes = await postJson(`${base}/transaction-status`, { merchantId: gp.paystationMerchantId }, { invoice_number }); if (vRes && vRes.data && vRes.data.trx_status === 'Successful') { const code = await mintPaidVoucher(uid, t, rItem, trx_id || vRes.data.trx_id || invoice_number, 'PayStation', ownerT); return res.redirect(`/p/${encodeURIComponent(rid)}?code=${encodeURIComponent(code)}&paid=1`); } res.redirect(`/p/${encodeURIComponent(rid)}`); });
+app.post('/api/portal/pay-auto', async (req, res) => { const ctx = resolvePayContext(req.body.rid || 'shohel', req.body.packageId, req.body.promoCode); if (!ctx || !ctx.gp.autoEnabled || !ctx.gp.gatewayUrl || !ctx.gp.apiKey) return res.status(400).json({ error: 'UddoktaPay সেটআপ করা নেই' }); const { uid, t, pkg, finalPrice, isCentral, gp } = ctx; const reqId = Date.now(); const base = gp.gatewayUrl.replace(/\/+$/, ''); const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; const selfUrl = `${proto}://${req.get('host')}`; t.requests.unshift({ id: reqId, phone: req.body.phone || '-', trxId: 'AUTO-' + reqId, pkgName: pkg.name, price: finalPrice, minutes: pkg.minutes, speed: pkg.speed, dataLimitMb: pkg.dataLimitMb || 0, status: 'Pending', voucherCode: null, isCentral, time: bdTime() }); saveTenant(uid, t); const resp = await postJson(`${base}/api/checkout-v2`, { 'RT-UDDOKTAPAY-API-KEY': gp.apiKey }, { full_name: req.body.phone || 'Customer', email: 'customer@hotspot.local', amount: String(finalPrice), metadata: { rid: req.body.rid || 'shohel', reqId: String(reqId), uid }, redirect_url: `${selfUrl}/api/portal/pay-verify?rid=${encodeURIComponent(req.body.rid||'shohel')}&reqId=${reqId}`, return_type: 'GET', cancel_url: `${selfUrl}/p/${encodeURIComponent(req.body.rid||'shohel')}`, webhook_url: `${selfUrl}/api/portal/pay-webhook?rid=${encodeURIComponent(req.body.rid||'shohel')}&reqId=${reqId}` }); if (resp && resp.status && resp.payment_url) return res.json({ ok: true, payment_url: resp.payment_url }); res.status(400).json({ error: resp.message || 'পেমেন্ট গেটওয়ে এরর!' }); });
 async function completeAutoPayment(rid, reqId, invoiceId) { const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const ownerT = loadTenant('u_shohel'); const rItem = t ? t.requests.find(x => String(x.id) === String(reqId)) : null; if (!t || !rItem) return null; const gp = rItem.isCentral ? ownerT.payment : t.payment; if (!gp.gatewayUrl || !gp.apiKey) return null; const vRes = await postJson(`${gp.gatewayUrl.replace(/\/+$/, '')}/api/verify-payment`, { 'RT-UDDOKTAPAY-API-KEY': gp.apiKey }, { invoice_id: invoiceId }); if (vRes && vRes.status === 'COMPLETED') return mintPaidVoucher(uid, t, rItem, vRes.transaction_id || invoiceId, 'UddoktaPay', ownerT); return null; }
 app.get('/api/portal/pay-verify', async (req, res) => { const { rid = 'shohel', reqId, invoice_id } = req.query; const code = invoice_id ? await completeAutoPayment(rid, reqId, invoice_id) : null; res.redirect(code ? `/p/${encodeURIComponent(rid)}?code=${encodeURIComponent(code)}&paid=1` : `/p/${encodeURIComponent(rid)}`); });
 app.post('/api/portal/pay-webhook', async (req, res) => { const { rid = 'shohel', reqId } = req.query; if (req.body.invoice_id) await completeAutoPayment(rid, reqId, req.body.invoice_id); res.json({ ok: true }); });
@@ -714,7 +681,7 @@ app.post('/api/portal/request', async (req, res) => {
 app.get('/api/portal/request-status', (req, res) => { const idx = loadIndex(); const t = idx.routerMap[req.query.rid || 'shohel'] ? loadTenant(idx.routerMap[req.query.rid || 'shohel']) : null; const rItem = t ? t.requests.find(x => String(x.id) === String(req.query.id)) : null; if (!rItem) return res.status(404).json({ error: 'Not found' }); res.json({ status: rItem.status, voucherCode: rItem.voucherCode }); });
 app.post('/api/portal/chat', async (req, res) => { const { rid = 'shohel', text } = req.body; const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; if (!t || !text) return res.status(400).json({ error: 'Invalid' }); t.chat.push({ id: Date.now(), sender: 'Customer', text, time: bdTime() }); t.chat = t.chat.slice(-40); saveTenant(uid, t); await sendTelegram(t.telegram, `💬 Portal Chat:\n"${text}"\n\n[#chat:${rid}]`); res.json({ ok: true, chat: t.chat.slice(-20) }); });
 
-// Heartbeat
+// Heartbeat (Fixed download_this_session & upload_this_session + Live Speed!)
 app.post('/api/router/heartbeat', async (req, res) => {
   const { rid, rmac = '', pong = 0, ndsOk = 0, healed = '', wanDown = '', wanPing = 0, sigs = '', logs = '', cpu = 0, ramMb = 0, ramTotalMb = 128, romMb = 0, romTotalMb = 16, uptime = '0m', ssid24 = '', ssid5 = '', leases = '', nds = {} } = req.body;
   const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const r = t ? t.routers[rid] : null;
@@ -727,7 +694,8 @@ app.post('/api/router/heartbeat', async (req, res) => {
   r.lastIp = (req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
   r.ndsOk = !!ndsOk; r.cpu = Number(cpu) || 0; r.ramMb = Number(ramMb) || 0; if (Number(ramTotalMb) > 0) r.ramTotalMb = Number(ramTotalMb);
   r.romMb = Number(romMb) || 0; if (Number(romTotalMb) > 0) r.romTotalMb = Number(romTotalMb); r.uptime = uptime;
-  if (wanDown) r.wanDownMbps = wanDown; if (wanPing) r.wanPingMs = Number(wanPing) || 0;
+  if (wanDown) { r.wanDownMbps = wanDown; r.wanTestAt = bdTime(); }
+  if (wanPing) r.wanPingMs = Number(wanPing) || 0;
   if (logs) r.recentLogs = logs.split('||').filter(Boolean).slice(-12);
   if (ssid24) r.ssid24 = ssid24; if (ssid5) r.ssid5 = ssid5;
   const ramPct = r.ramTotalMb > 0 ? Math.round((r.ramMb / r.ramTotalMb) * 100) : 0;
@@ -739,13 +707,19 @@ app.post('/api/router/heartbeat', async (req, res) => {
   const sigMap = {}; if (typeof sigs === 'string') sigs.split(';').forEach(row => { const [m, dbm] = row.split('|'); if (m && dbm) sigMap[m.toLowerCase()] = dbm; });
   const hostMap = {}; if (typeof leases === 'string') leases.split(';').forEach(row => { const [m, ip, h] = row.split('|'); if (m) hostMap[m.toLowerCase()] = { ip, host: h && h !== '*' ? h : 'Device' }; });
   Object.keys(r.devices).forEach(m => { r.devices[m].online = false; r.devices[m].downKbps = 0; r.devices[m].upKbps = 0; });
+
   const clients = Array.isArray(nds.clients) ? nds.clients : Object.values(nds.clients || {}); let downSum = 0, upSum = 0, liveDownKbps = 0, liveUpKbps = 0;
   for (const c of clients) {
     if (!c || !c.mac) continue; const mac = c.mac.toLowerCase(); const prev = r.devices[mac] || { downloadedKb: 0, uploadedKb: 0 };
-    const dk = Number(c.downloaded) || 0, uk = Number(c.uploaded) || 0;
-    const dDelta = dk >= prev.downloadedKb ? dk - prev.downloadedKb : dk; const uDelta = uk >= prev.uploadedKb ? uk - prev.uploadedKb : uk;
+    const dk = Number(c.download_this_session ?? c.downloaded ?? c.down_bytes ?? 0) || 0;
+    const uk = Number(c.upload_this_session ?? c.uploaded ?? c.up_bytes ?? 0) || 0;
+    const dDelta = dk >= prev.downloadedKb ? dk - prev.downloadedKb : dk;
+    const uDelta = uk >= prev.uploadedKb ? uk - prev.uploadedKb : uk;
     downSum += dDelta; upSum += uDelta;
-    const dKbps = Math.round((dDelta * 8) / dtSec), uKbps = Math.round((uDelta * 8) / dtSec);
+    const directDown = Number(c.down_kbps ?? c.download_session_avg ?? 0) || 0;
+    const directUp = Number(c.up_kbps ?? c.upload_session_avg ?? 0) || 0;
+    const dKbps = directDown > 0 ? Math.round(directDown) : Math.round((dDelta * 8) / dtSec);
+    const uKbps = directUp > 0 ? Math.round(directUp) : Math.round((uDelta * 8) / dtSec);
     if (c.state === 'Authenticated') { liveDownKbps += dKbps; liveUpKbps += uKbps; }
     const activeV = t.vouchers.find(v => v.status === 'active' && v.usedByMac === mac);
     if (activeV) { activeV.usedKb = (activeV.usedKb || 0) + dDelta + uDelta; if (activeV.dataLimitMb > 0 && !activeV.warned80 && activeV.usedKb >= activeV.dataLimitMb * 1024 * 0.8) { activeV.warned80 = true; changed = true; alerts.push({ tg: t.telegram, msg: `⚠️ 80% Data Used [${rid}]\nCode: ${activeV.code}\nUsed: ${(activeV.usedKb/1024).toFixed(1)} MB / ${fmtMb(activeV.dataLimitMb)}` }); } }
@@ -782,10 +756,7 @@ async function checkOfflineRouters() {
         if (u.uid !== 'u_shohel' && ownerT) {
           await sendTelegram(ownerT.telegram, `🔴 Buyer Router OFFLINE!\nBuyer: ${u.name} (@${u.username})\nRouter: ${r.id}`);
           const buyerWa = normWa((t.payment && t.payment.whatsapp) || u.phone || (t.payment && t.payment.supportPhone));
-          if (waHook && buyerWa) {
-            const msg = waTpl.replace(/\{name\}/g, u.name).replace(/\{router\}/g, r.name || r.id);
-            postJson(waHook, {}, { phone: buyerWa, message: msg }).catch(() => {});
-          }
+          if (waHook && buyerWa) { const msg = waTpl.replace(/\{name\}/g, u.name).replace(/\{router\}/g, r.name || r.id); postJson(waHook, {}, { phone: buyerWa, message: msg }).catch(() => {}); }
         }
       }
     }
@@ -834,6 +805,7 @@ esac
 CGI
 chmod +x /www_hotspot/cgi-bin/portal
 uci set uhttpd.hotspot=uhttpd; uci delete uhttpd.hotspot.listen_http 2>/dev/null; uci add_list uhttpd.hotspot.listen_http='0.0.0.0:2080'; uci set uhttpd.hotspot.home='/www_hotspot'; uci set uhttpd.hotspot.cgi_prefix='/cgi-bin'; uci set uhttpd.hotspot.script_timeout='30'; uci set uhttpd.hotspot.rfc1918_filter='0'; uci commit uhttpd && /etc/init.d/uhttpd restart
+uci set firewall.@defaults[0].flow_offloading='0' 2>/dev/null; uci set firewall.@defaults[0].flow_offloading_hw='0' 2>/dev/null; uci commit firewall 2>/dev/null && /etc/init.d/firewall reload >/dev/null 2>&1
 uci set opennds.@opennds[0].enabled='1'; uci set opennds.@opennds[0].auto_run='1'; uci set opennds.@opennds[0].gatewayinterface='br-lan'; uci set opennds.@opennds[0].gatewayfqdn='disable'; uci set opennds.@opennds[0].login_option_enabled='0'; uci set opennds.@opennds[0].checkinterval='20'; uci set opennds.@opennds[0].gatewayname='${brandHost}'; uci set opennds.@opennds[0].fasport='2080'; uci set opennds.@opennds[0].faspath='/cgi-bin/portal'; uci set opennds.@opennds[0].fas_secure_enabled='1'; uci set opennds.@opennds[0].faskey='${FAS_KEY}'; uci set opennds.@opennds[0].sessiontimeout='43200'; uci delete opennds.@opennds[0].fasremotefqdn 2>/dev/null; uci delete opennds.@opennds[0].fasremoteip 2>/dev/null
 uci show opennds | grep -q "allow tcp port 2080" || uci add_list opennds.@opennds[0].users_to_router='allow tcp port 2080'
 uci commit opennds && /etc/init.d/opennds restart
@@ -864,9 +836,7 @@ while true; do
   MEMPCT=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} /MemFree/{f=$2} END{avail=(a>0?a:f); if(t>0) printf "%.0f", (t-avail)*100/t; else print 0}' /proc/meminfo)
   if [ "$MEMPCT" -ge 90 ]; then sync && echo 1 > /proc/sys/vm/drop_caches 2>/dev/null; HEALED="\${HEALED:+\$HEALED, }RAM cleared (\${MEMPCT}%)"; fi
   RMAC=$(cat /sys/class/net/br-lan/address 2>/dev/null | tr 'A-Z' 'a-z')
-  L1=$(awk '/^cpu /{print $2+$4, $2+$4+$5; exit}' /proc/stat)
-  sleep 1
-  L2=$(awk '/^cpu /{print $2+$4, $2+$4+$5; exit}' /proc/stat)
+  L1=$(awk '/^cpu /{print $2+$4, $2+$4+$5; exit}' /proc/stat); sleep 1; L2=$(awk '/^cpu /{print $2+$4, $2+$4+$5; exit}' /proc/stat)
   CPU=$(awk -v a="\${L1% *}" -v b="\${L1#* }" -v c="\${L2% *}" -v d="\${L2#* }" 'BEGIN{if(d-b>0) printf "%.0f", (c-a)*100/(d-b); else print 0}')
   RAM=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} /MemFree/{f=$2} END{avail=(a>0?a:f); printf "%.0f", (t-avail)/1024}' /proc/meminfo)
   RAMT=$(awk '/MemTotal/{printf "%.0f", $2/1024}' /proc/meminfo)
@@ -875,17 +845,13 @@ while true; do
   UPTIME=$(awk '{h=int($1/3600); m=int(($1%3600)/60); printf "%dh %dm", h, m}' /proc/uptime)
   ISPPING=$(ping -c1 -W2 1.1.1.1 2>/dev/null | sed -n 's/.*time=\\([0-9.]*\\).*/\\1/p' | awk '{printf "%d", $1}'); [ -z "$ISPPING" ] && ISPPING=0
   WANDN=""; [ -f /tmp/ah_wan ] && { WANDN=$(cat /tmp/ah_wan); rm -f /tmp/ah_wan; }
-  SIGS=$(for i in $(iwinfo 2>/dev/null | awk '/ESSID/{print $1}'); do iwinfo "$i" assoclist 2>/dev/null | awk '/^[0-9A-Fa-f]{2}:/{printf "%s|%s;", tolower($1), $2}'; done)
+  SIGS=$(for i in $(iwinfo 2>/dev/null | awk '/ESSID/{print $1}'); do iwinfo "$i" assoclist 2>/dev/null | awk 'length($1)==17 && $1 ~ /:/ {printf "%s|%s;", tolower($1), $2}'; done)
   LOGS=$(logread -e opennds -e amarhotspot 2>/dev/null | tail -n 8 | tr -cd 'a-zA-Z0-9 .:_-\\n' | tr '\\n' '|' | sed 's/|/||/g')
   S24=$(uci get wireless.@wifi-iface[0].ssid 2>/dev/null | tr -cd 'a-zA-Z0-9 ._-')
   S5=$(uci get wireless.@wifi-iface[1].ssid 2>/dev/null | tr -cd 'a-zA-Z0-9 ._-')
   LEASES=$(awk '{printf "%s|%s|%s;", $2, $3, $4}' /tmp/dhcp.leases 2>/dev/null | tr -cd 'a-zA-Z0-9.:|;_-')
   NDS=$(ndsctl json 2>/dev/null | sed 's/^[[:space:]]*//' | tr -d '\\n\\r')
-  NDSOK=0
-  case "$NDS" in
-    \\{*) NDSOK=1 ;;
-    *) NDS='{}'; pgrep -x opennds >/dev/null 2>&1 && ndsctl status >/dev/null 2>&1 && NDSOK=1 ;;
-  esac
+  NDSOK=0; case "$NDS" in \\{*) NDSOK=1 ;; *) NDS='{}'; pgrep -x opennds >/dev/null 2>&1 && ndsctl status >/dev/null 2>&1 && NDSOK=1 ;; esac
   PAYLOAD="{\\"rid\\":\\"$RID\\",\\"rmac\\":\\"$RMAC\\",\\"pong\\":$PONG,\\"ndsOk\\":$NDSOK,\\"healed\\":\\"$HEALED\\",\\"wanDown\\":\\"$WANDN\\",\\"wanPing\\":$ISPPING,\\"sigs\\":\\"$SIGS\\",\\"logs\\":\\"$LOGS\\",\\"cpu\\":$CPU,\\"ramMb\\":$RAM,\\"ramTotalMb\\":$RAMT,\\"romMb\\":$ROMU,\\"romTotalMb\\":$ROMT,\\"uptime\\":\\"$UPTIME\\",\\"ssid24\\":\\"$S24\\",\\"ssid5\\":\\"$S5\\",\\"leases\\":\\"$LEASES\\",\\"nds\\":$NDS}"
   PONG=0
   CMDS=$(curl -sk -m 8 -X POST -H "Content-Type: application/json" -H "x-router-secret: $SECRET" -d "$PAYLOAD" "$SERVER/api/router/heartbeat")
@@ -895,7 +861,7 @@ while true; do
       cmd=\${line%% *}; arg=\${line#* }
       case "$cmd" in
         PING_TEST) touch /tmp/ah_pong ;;
-        TEST_WAN) SPD=$(curl -sk -m 8 -o /dev/null -w '%{speed_download}' "https://speed.cloudflare.com/__down?bytes=500000" 2>/dev/null); awk -v s="$SPD" 'BEGIN{printf "%.2f", (s*8)/1000000}' > /tmp/ah_wan ;;
+        TEST_WAN) (SPD=$(curl -4 -sk -m 7 -o /dev/null -w '%{speed_download}' "https://speed.cloudflare.com/__down?bytes=500000" 2>/dev/null); [ -z "$SPD" ] || [ "$SPD" = "0.000" ] && SPD=$(curl -4 -sk -m 7 -o /dev/null -w '%{speed_download}' "https://proof.ovh.net/files/1Mb.dat" 2>/dev/null); awk -v s="$SPD" 'BEGIN{printf "%.2f", (s*8)/1000000}' > /tmp/ah_wan) & ;;
         KICK) ndsctl deauth "$arg" >/dev/null 2>&1 ;;
         TRUST) ndsctl trust "$arg" >/dev/null 2>&1 ;;
         UNTRUST) ndsctl untrust "$arg" >/dev/null 2>&1 ;;
