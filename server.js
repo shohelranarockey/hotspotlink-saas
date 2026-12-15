@@ -932,7 +932,7 @@ EOF
 chmod +x /usr/bin/hotspot-agent.sh
 cat << 'INIT' > /etc/init.d/amarhotspot
 #!/bin/sh /etc/rc.common
-START=99
+START=45
 USE_PROCD=1
 start_service() { procd_open_instance; procd_set_param command /bin/sh /usr/bin/hotspot-agent.sh; procd_set_param respawn 3600 5 0; procd_close_instance; }
 INIT
