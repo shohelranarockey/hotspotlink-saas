@@ -944,3 +944,4 @@ app.get('/r/:tok', (req, res) => { const idx = loadIndex(); const tk = idx.insta
 app.get('/api/v1/install', (req, res) => { const rid = (req.query.rid || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const r = t ? t.routers[rid] : null; if (!r) return res.status(404).send('echo "Error: Router ID not found."'); res.type('text/plain').send(buildInstallScript(req, t, r)); });
 
 initStorage().then(() => { setInterval(() => { checkExpiredAll().catch(() => {}); checkOfflineRouters().catch(() => {}); }, 30000); setInterval(() => { pollAllTelegramBots().catch(() => {}); }, 4500); app.listen(PORT, () => console.log(`AmarHotspot SaaS running on port ${PORT}`)); });
+
