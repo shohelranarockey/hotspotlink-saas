@@ -2,898 +2,624 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0F172A" />
   <title>AmarHotspot — লাইভ ডেমো</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --navy: #0F172A;
-      --teal: #0F766E;
-      --teal-2: #14B8A6;
-      --sky: #0284C7;
-      --bg: #EEF2F7;
-      --ink: #0F172A;
-      --muted: #64748B;
-      --line: #E2E8F0;
-      --grad: linear-gradient(135deg, #0F766E, #0284C7);
-      --shadow-sm: 0 6px 18px -8px rgba(15, 23, 42, .14);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh;
-    }
-    button, input { font: inherit; color: inherit; }
+    :root { --navy: #0F172A; --teal: #0F766E; --sky: #0284C7; --bg: #EEF2F7; --muted: #64748B; --line: #E2E8F0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif; background: var(--bg); color: var(--navy); line-height: 1.45; min-height: 100vh; }
+    button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; background: none; border: 0; }
     a { color: inherit; text-decoration: none; }
     .hidden { display: none !important; }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 
-    /* ---------- Top bar ---------- */
-    .ribbon {
-      background: linear-gradient(90deg, #FACC15, #FDE047); color: #422006;
-      text-align: center; font-size: 12px; font-weight: 800; padding: 8px 12px;
-    }
-    .top {
-      position: sticky; top: 0; z-index: 20; color: #fff;
-      background: rgba(15, 23, 42, .95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    }
-    .top-in { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .ribbon { background: linear-gradient(90deg, #FACC15, #FDE047); color: #422006; text-align: center; font-size: 11px; font-weight: 800; padding: 7px 12px; }
+    .top { position: sticky; top: 0; z-index: 40; color: #fff; background: rgba(15, 23, 42, .96); backdrop-filter: blur(10px); }
+    .top-in { max-width: 1100px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
-    .logo {
-      width: 30px; height: 30px; border-radius: 10px; padding: 2px; flex-shrink: 0;
-      background: linear-gradient(135deg, #2DD4BF, #22D3EE, #6366F1);
-    }
+    .logo { width: 30px; height: 30px; border-radius: 10px; padding: 2px; background: linear-gradient(135deg, #FBBF24, #F43F5E, #4F46E5); }
     .logo-in { width: 100%; height: 100%; border-radius: 8px; background: var(--navy); display: grid; place-items: center; }
-    .tag { background: #FACC15; color: var(--navy); font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 6px; letter-spacing: .06em; }
-    .switch {
-      display: flex; gap: 4px; margin-left: auto; background: rgba(255, 255, 255, .08);
-      border-radius: 14px; padding: 4px;
-    }
-    .sw { padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #CBD5E1; transition: all .25s; white-space: nowrap; }
-    .sw.on { background: #fff; color: var(--navy); box-shadow: 0 4px 12px -6px rgba(0, 0, 0, .4); }
-    .back {
-      font-size: 12px; font-weight: 700; color: #67E8F9; padding: 8px 12px;
-      border: 1px solid rgba(255, 255, 255, .15); border-radius: 12px; white-space: nowrap;
-    }
+    .tag { background: #FACC15; color: var(--navy); font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
+    .switch { display: flex; gap: 4px; margin-left: auto; background: rgba(255,255,255,.1); border-radius: 12px; padding: 3px; }
+    .sw { padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; color: #CBD5E1; white-space: nowrap; }
+    .sw.on { background: #fff; color: var(--navy); }
+    .back { font-size: 11px; font-weight: 700; color: #67E8F9; padding: 7px 11px; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; white-space: nowrap; }
 
-    .view { padding: 22px 0 60px; min-height: calc(100vh - 110px); }
-
-    /* ---------- Shared bits ---------- */
-    .panel {
-      background: #fff; border-radius: 22px; padding: 18px; border: 1px solid var(--line); box-shadow: var(--shadow-sm);
-    }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .panel h3 { font-size: 14px; font-weight: 800; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .btn-primary {
-      width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; color: #fff; font-weight: 800; font-size: 13px;
-      background: var(--grad); box-shadow: 0 12px 22px -12px rgba(15, 118, 110, .6); transition: transform .15s;
-    }
-    .btn-primary.sm { width: auto; margin-top: 0; padding: 10px 16px; font-size: 13px; }
-    .btn-primary:active { transform: scale(.97); }
-    .mini {
-      padding: 7px 12px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap;
-      transition: transform .15s, background .2s;
-    }
-    .mini:hover { background: #1E293B; }
-    .mini:active { transform: scale(.96); }
-    .row {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
-      background: #F8FAFC; border: 1px solid #EEF2F7;
-    }
-    .row-main { flex: 1; min-width: 0; }
-    .row-main b { display: block; font-size: 13px; }
-    .row-main small { font-size: 11px; color: var(--muted); }
-    .list { display: grid; gap: 8px; }
-    .amt { font-size: 13px; font-weight: 800; color: var(--teal); }
-
-    /* ---------- Dashboard ---------- */
-    .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-    .eyebrow { font-size: 11px; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: .08em; }
-    .dash-head h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
-    .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .kpi {
-      background: #fff; border-radius: 20px; padding: 16px; border: 1px solid var(--line); box-shadow: var(--shadow-sm);
-      transition: transform .25s;
-    }
-    .kpi:hover { transform: translateY(-2px); }
-    .k-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; margin-bottom: 10px; }
-    .kpi small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-    .kpi b { display: block; font-size: 22px; font-weight: 800; margin-top: 2px; letter-spacing: -.01em; }
-    .kpi em { display: block; font-style: normal; font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
-    .kpi em.up-t { color: #059669; }
-    .grid-main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin-top: 14px; }
-    .grid-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-    .live {
-      font-size: 10px; font-weight: 800; color: #DC2626; background: #FEF2F2; padding: 3px 9px; border-radius: 99px;
-      display: inline-flex; align-items: center; gap: 5px;
-    }
-    .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #DC2626; animation: blink 1.2s infinite; }
-    .chart { width: 100%; height: 210px; display: block; }
-    .legend { display: flex; gap: 14px; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
-    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-    .st { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .st.on { background: #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, .18); }
-    .st.off { background: #CBD5E1; }
-    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .pill-o {
-      padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line); font-size: 12px; font-weight: 700;
-      background: #fff; transition: all .2s;
-    }
-    .pill-o.on { border-color: var(--teal-2); background: #F0FDFA; color: var(--teal); }
-    .codes { display: grid; gap: 8px; margin-top: 12px; }
-    .code-row {
-      display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #F0FDFA;
-      border: 1px dashed #5EEAD4; border-radius: 14px;
-    }
-    .code-row code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: 1.5px; font-size: 14px; flex: 1; }
-    .pkg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 4px; }
-    .pk { border-radius: 18px; padding: 16px; background: #F8FAFC; border: 1px solid var(--line); position: relative; }
-    .pk.hot { background: var(--grad); color: #fff; border-color: transparent; }
-    .pk b { font-size: 15px; }
-    .pk .pr { font-size: 24px; font-weight: 800; margin-top: 6px; }
-    .pk small { display: block; font-size: 11px; opacity: .85; margin-top: 2px; }
-    .pk .tg {
-      position: absolute; top: 10px; right: 10px; font-size: 9px; font-weight: 800;
-      background: #FACC15; color: var(--navy); padding: 3px 7px; border-radius: 6px;
-    }
-
-    /* ---------- Customer portal (phone) ---------- */
-    .phone-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .stage-note { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .phone {
-      width: 390px; max-width: 100%; height: min(800px, calc(100vh - 150px)); position: relative;
-      background: #0B1220; border-radius: 46px; padding: 12px; box-shadow: 0 40px 60px -30px rgba(15, 23, 42, .6);
-    }
-    .notch { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 120px; height: 26px; background: #0B1220; border-radius: 20px; z-index: 3; }
-    .screen {
-      width: 100%; height: 100%; background: var(--bg); border-radius: 36px; overflow-y: auto; overflow-x: hidden;
-      padding: 46px 14px 22px; scrollbar-width: none;
-    }
+    /* Phone Stage */
+    .stage { display: flex; flex-direction: column; align-items: center; padding: 18px 10px 40px; }
+    .stage-note { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 10px; text-align: center; }
+    .phone { width: 410px; max-width: 100%; height: min(810px, calc(100vh - 130px)); position: relative; background: #0B1220; border-radius: 44px; padding: 11px; box-shadow: 0 36px 60px -24px rgba(15,23,42,.55); overflow: hidden; }
+    .notch { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 110px; height: 24px; background: #0B1220; border-radius: 18px; z-index: 15; }
+    .screen { width: 100%; height: 100%; background: var(--bg); border-radius: 34px; overflow-y: auto; overflow-x: hidden; padding: 40px 14px 92px; scrollbar-width: none; position: relative; }
     .screen::-webkit-scrollbar { display: none; }
-    .notice { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; border-radius: 14px; padding: 8px 0; overflow: hidden; white-space: nowrap; font-size: 12px; font-weight: 700; }
-    .marquee { display: inline-block; padding-left: 100%; animation: marquee 16s linear infinite; }
-    .p-hero {
-      margin-top: 12px; background: linear-gradient(135deg, #0F172A 0%, #0F766E 58%, #0284C7 100%);
-      border-radius: 22px; padding: 16px; color: #fff; box-shadow: 0 12px 26px -8px rgba(15, 23, 42, .35);
-    }
-    .p-badge {
-      display: inline-block; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .28);
-      font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px;
-    }
-    .p-hero-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
-    .p-tag { display: inline-block; background: #FACC15; color: var(--navy); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
-    .p-hero-t { font-size: 13px; font-weight: 700; line-height: 1.35; margin-top: 6px; }
-    .p-price {
-      background: rgba(255, 255, 255, .96); color: var(--ink); border-radius: 16px; padding: 10px 12px; text-align: center; min-width: 104px;
-    }
-    .p-price small { display: block; font-size: 10px; font-weight: 800; color: var(--teal); }
-    .p-price b { display: block; background: var(--grad); color: #fff; font-size: 15px; padding: 4px 6px; border-radius: 8px; margin: 4px 0; }
-    .p-price span { font-size: 10px; font-weight: 700; color: #475569; }
-    .p-card { margin-top: 12px; background: #fff; border-radius: 22px; padding: 18px 14px; box-shadow: 0 8px 24px -8px rgba(15, 23, 42, .08); border: 1px solid rgba(148, 163, 184, .16); }
-    .p-card h2 { font-size: 18px; font-weight: 800; text-align: center; }
-    .p-card .muted { text-align: center; margin: 4px 0 12px; }
-    .v-row { display: flex; gap: 8px; }
-    .v-inp {
-      flex: 1; min-width: 0; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px;
-      padding: 11px 12px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; outline: none;
-      transition: border-color .2s, background .2s;
-    }
-    .v-inp::placeholder { text-transform: none; letter-spacing: 0; font-weight: 600; color: #94A3B8; }
-    .v-inp:focus { border-color: var(--teal); background: #fff; }
-    .btn-connect {
-      background: var(--grad); color: #fff; border-radius: 14px; padding: 0 16px; font-size: 14px; font-weight: 800; white-space: nowrap;
-      transition: transform .15s;
-    }
-    .btn-connect:active { transform: scale(.96); }
-    .msg { padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-top: 10px; text-align: center; }
+
+    /* Dashboard Specific (Matches index.html 1:1) */
+    .d-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .d-brand { display: flex; align-items: center; gap: 8px; }
+    .d-btxt { font-size: 15px; font-weight: 800; background: linear-gradient(90deg, #EA580C, #E11D48, #4338CA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
+    .d-sub { font-size: 9px; font-weight: 700; color: #94A3B8; margin-top: 2px; }
+    .d-pills { display: flex; align-items: center; gap: 5px; }
+    .d-guide { background: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD; font-size: 10px; font-weight: 800; padding: 5px 9px; border-radius: 99px; }
+    .d-sel { background: #fff; border: 1px solid var(--line); font-size: 10px; font-weight: 700; padding: 5px 8px; border-radius: 99px; outline: none; }
+    .d-ico-btn { width: 30px; height: 30px; border-radius: 50%; background: #FFF1F2; display: grid; place-items: center; font-size: 12px; }
+
+    .d-tab { display: none; }
+    .d-tab.on { display: block; animation: fade .18s ease; }
+    .stack > * + * { margin-top: 12px; }
+    .card { background: #fff; border-radius: 22px; padding: 16px; border: 1px solid var(--line); box-shadow: 0 8px 22px -10px rgba(15,23,42,.08); }
+    .hero-gold { background: linear-gradient(135deg, #FCD34D, #FACC15 45%, #FB923C); color: #0F172A; border-radius: 26px; padding: 18px; box-shadow: 0 14px 28px -10px rgba(245,158,11,.45); }
+    .row-sb { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill-w { background: rgba(255,255,255,.94); padding: 4px 10px; border-radius: 99px; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+    .dot-g { width: 7px; height: 7px; border-radius: 50%; background: #10B981; }
+    .earn-big { font-size: 34px; font-weight: 900; line-height: 1; margin-top: 6px; }
+    .rev-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; font-size: 10px; font-weight: 800; }
+    .rev-tags span { background: rgba(255,255,255,.82); padding: 3px 7px; border-radius: 8px; }
+    .btn-dark { background: #0F172A; color: #FCD34D; padding: 9px 14px; border-radius: 99px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-w { background: rgba(255,255,255,.95); border-radius: 16px; padding: 10px; text-align: center; }
+    .stat-w small { display: block; font-size: 10px; color: #64748B; font-weight: 700; }
+    .stat-w b { font-size: 18px; font-weight: 800; }
+
+    .grad-card { border-radius: 22px; padding: 14px; color: #fff; box-shadow: 0 8px 20px -8px rgba(15,23,42,.2); }
+    .c-down { background: linear-gradient(135deg, #10B981, #0D9488); }
+    .c-up { background: linear-gradient(135deg, #F97316, #F43F5E); }
+    .c-wl { background: linear-gradient(135deg, #7C3AED, #9333EA); display: flex; justify-content: space-between; align-items: center; text-align: left; }
+    .c-set { background: linear-gradient(135deg, #0EA5E9, #2563EB); display: flex; justify-content: space-between; align-items: center; text-align: left; }
+
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .wan-box { border-radius: 14px; padding: 9px 6px; text-align: center; }
+    .wan-box small { display: block; font-size: 9px; font-weight: 800; }
+    .wan-box b { font-size: 13px; font-weight: 800; }
+    .ring-box { background: #F8FAFC; border-radius: 16px; padding: 10px 6px; text-align: center; }
+    .ring-wrap { position: relative; width: 54px; height: 54px; margin: 0 auto; display: grid; place-items: center; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-val { position: absolute; font-size: 11px; font-weight: 800; }
+
+    .qa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .qa { border-radius: 16px; padding: 10px 4px; color: #fff; font-size: 10px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .tbl-hdr { display: grid; grid-template-columns: 1fr 1.2fr 1fr .8fr; font-size: 9px; font-weight: 800; color: #94A3B8; padding-bottom: 6px; border-bottom: 1px solid #F1F5F9; }
+    .tbl-row { display: grid; grid-template-columns: 1fr 1.2fr 1fr .8fr; font-size: 11px; padding: 7px 0; border-bottom: 1px solid #F8FAFC; align-items: center; }
+
+    /* Bottom Nav inside Dashboard Phone */
+    .bnav { position: sticky; bottom: 0; margin-top: 16px; background: rgba(15,23,42,.96); color: #94A3B8; border-radius: 24px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; z-index: 20; box-shadow: 0 12px 26px rgba(0,0,0,.35); }
+    .bn-i { display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 14px; }
+    .bn-i.on { background: rgba(251,191,36,.15); color: #FCD34D; }
+    .bn-mid { margin-top: -26px; display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 800; color: #fff; }
+    .bn-mid-ico { width: 46px; height: 46px; border-radius: 16px; background: linear-gradient(135deg, #F97316, #F43F5E); display: grid; place-items: center; font-size: 18px; box-shadow: 0 8px 18px rgba(244,63,94,.45); border: 4px solid var(--bg); margin-bottom: 2px; }
+
+    /* Inputs & Buttons inside tabs */
+    .inp { width: 100%; background: #F1F5F9; border: 1px solid transparent; border-radius: 14px; padding: 10px 12px; font-size: 12px; font-weight: 700; outline: none; }
+    .inp:focus { border-color: var(--teal); background: #fff; }
+    .btn-grad { width: 100%; padding: 11px; border-radius: 14px; color: #fff; font-size: 12px; font-weight: 800; background: linear-gradient(135deg, #F97316, #F43F5E); }
+    .btn-teal { width: 100%; padding: 11px; border-radius: 14px; color: #fff; font-size: 12px; font-weight: 800; background: linear-gradient(135deg, #0F766E, #0284C7); }
+    .mini { padding: 5px 10px; border-radius: 9px; font-size: 10px; font-weight: 800; background: #0F172A; color: #fff; }
+    .v-item { padding: 9px 0; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Customer Portal Styles (Matches portal.html 1:1) */
+    .notice { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; border-radius: 12px; padding: 7px 0; overflow: hidden; white-space: nowrap; font-size: 11px; font-weight: 700; }
+    .marquee { display: inline-block; padding-left: 100%; animation: marquee 15s linear infinite; }
+    .p-hero { background: linear-gradient(135deg, #0F172A 0%, #0F766E 58%, #0284C7 100%); border-radius: 20px; padding: 14px; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .p-pill { display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28); font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 99px; margin-bottom: 5px; }
+    .p-ytag { display: inline-block; background: #FACC15; color: #0F172A; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-bottom: 4px; }
+    .p-pbox { background: rgba(255,255,255,.96); color: #0F172A; border-radius: 14px; padding: 8px 10px; text-align: center; min-width: 88px; }
+    .p-pbox b { display: block; background: linear-gradient(135deg, #0F766E, #0284C7); color: #fff; font-size: 13px; padding: 3px 5px; border-radius: 7px; margin: 3px 0; }
+    .p-vrow { display: flex; gap: 7px; }
+    .p-vinp { flex: 1; min-width: 0; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 13px; padding: 10px 12px; font-size: 13px; font-weight: 800; text-transform: uppercase; outline: none; }
+    .p-trial { width: 100%; background: #fff; border: 2px solid #0F766E; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; text-align: left; }
+    .p-act4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .p-act { background: #fff; border-radius: 16px; padding: 10px 4px; text-align: center; font-size: 10px; font-weight: 700; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .p-act i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-style: normal; font-size: 16px; }
+    .p-pkg { background: #fff; border-radius: 18px; padding: 14px; border-left: 4px solid #0F766E; box-shadow: 0 6px 18px -6px rgba(15,23,42,.07); position: relative; }
+    .p-pkg.pop { border: 2px solid #0284C7; }
+    .p-slider { background: linear-gradient(135deg, #1E1B4B, #0284C7); color: #fff; border-radius: 18px; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .p-sban { background: linear-gradient(160deg, #0F172A 0%, #0F766E 55%, #0284C7 100%); border-radius: 22px; padding: 20px 14px; text-align: center; color: #fff; }
+    .p-fab { position: sticky; float: right; bottom: 14px; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #0F766E, #0284C7); color: #fff; font-size: 20px; box-shadow: 0 8px 18px rgba(2,132,199,.45); display: grid; place-items: center; margin-top: 10px; }
+    .session-card { background: linear-gradient(135deg, #ECFDF5, #F0FDFA); border: 2px solid #34D399; border-radius: 18px; padding: 12px; text-align: center; }
+
+    /* Modals & Toast */
+    .modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15,23,42,.6); backdrop-filter: blur(4px); }
+    .modal.open { display: flex; animation: fade .2s ease; }
+    .m-card { background: #fff; border-radius: 24px; padding: 18px; width: 100%; max-width: 370px; max-height: 86vh; overflow-y: auto; box-shadow: 0 28px 55px -18px rgba(0,0,0,.45); }
+    .toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: #0F172A; color: #67E8F9; padding: 9px 16px; border-radius: 99px; font-size: 11px; font-weight: 800; z-index: 90; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+    .msg { padding: 8px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-top: 8px; text-align: center; }
     .msg.ok { background: #ECFDF5; color: #059669; }
     .msg.err { background: #FFF1F2; color: #E11D42; }
-    .session {
-      margin-top: 12px; background: linear-gradient(135deg, #ECFDF5, #F0FDFA); border: 2px solid #6EE7B7;
-      border-radius: 20px; padding: 14px; text-align: center; animation: pop .35s ease;
-    }
-    .s-title { font-size: 13px; font-weight: 800; color: #047857; }
-    .s-code { font-size: 12px; font-weight: 700; color: #334155; margin-top: 4px; }
-    .s-code b { font-family: ui-monospace, monospace; letter-spacing: 1.5px; }
-    .s-timer { font-size: 26px; font-weight: 800; color: #047857; font-variant-numeric: tabular-nums; margin-top: 4px; }
-    .s-lbl { font-size: 10px; color: #64748B; font-weight: 700; }
-    .trial {
-      width: 100%; margin-top: 12px; background: #fff; border: 2px solid var(--teal); border-radius: 20px; padding: 13px 14px;
-      display: flex; align-items: center; gap: 12px; text-align: left; transition: transform .15s;
-    }
-    .trial:active { transform: scale(.98); }
-    .t-ico { width: 42px; height: 42px; border-radius: 50%; background: #ECFDF5; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
-    .t-txt { flex: 1; display: grid; }
-    .t-txt b { font-size: 14px; font-weight: 800; }
-    .t-txt small { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .t-arr { width: 32px; height: 32px; border-radius: 50%; background: #FACC15; display: grid; place-items: center; font-weight: 900; font-size: 18px; }
-    .p-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-    .act {
-      background: #fff; border-radius: 16px; padding: 10px 4px; text-align: center; font-size: 11px; font-weight: 700;
-      border: 1px solid rgba(148, 163, 184, .16); display: flex; flex-direction: column; align-items: center; gap: 6px;
-      transition: transform .15s;
-    }
-    .act:active { transform: scale(.95); }
-    .act i { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-style: normal; font-size: 16px; }
-    .p-sec { font-size: 15px; font-weight: 800; margin: 16px 2px 10px; }
-    .p-pkg {
-      background: #fff; border-radius: 20px; padding: 14px; margin-bottom: 10px; border-left: 4px solid var(--teal);
-      box-shadow: 0 6px 20px -6px rgba(15, 23, 42, .07); position: relative;
-    }
-    .p-pkg.popular { border: 2px solid var(--sky); border-left-width: 2px; }
-    .p-pkg-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .p-pkg-h b { font-size: 16px; font-weight: 800; }
-    .p-pkg-h small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .p-pkg-p { font-size: 20px; font-weight: 800; color: var(--teal); }
-    .p-tag2 {
-      position: absolute; top: -9px; right: 12px; background: #FACC15; color: var(--navy);
-      font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
-    }
-    .btn-pkg {
-      width: 100%; margin-top: 12px; background: var(--grad); color: #fff; border-radius: 14px; padding: 11px; font-size: 13px; font-weight: 800;
-      transition: transform .15s;
-    }
-    .btn-pkg:active { transform: scale(.98); }
-    .slider {
-      position: relative; margin-top: 8px; background: linear-gradient(135deg, #1E1B4B, #0284C7); color: #fff;
-      border-radius: 20px; padding: 18px; min-height: 96px;
-    }
-    .sl-slide { display: none; }
-    .sl-slide.on { display: block; animation: fadeIn .5s ease; }
-    .sl-slide b { font-size: 15px; font-weight: 800; display: block; }
-    .sl-slide small { font-size: 11px; opacity: .9; }
-    .dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
-    .dot { width: 8px; height: 6px; border-radius: 99px; background: #CBD5E1; }
-    .dot.on { width: 22px; background: var(--teal); }
-    .p-foot { text-align: center; font-size: 11px; color: var(--muted); margin-top: 14px; }
 
-    /* ---------- Modals & toast ---------- */
-    .modal {
-      position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
-      padding: 16px; background: rgba(15, 23, 42, .6); backdrop-filter: blur(4px);
-    }
-    .modal.open { display: flex; animation: fadeIn .25s ease; }
-    .m-card {
-      background: #fff; border-radius: 24px; padding: 20px; width: 100%; max-width: 380px; max-height: 90vh; overflow: auto;
-      animation: pop .3s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .4);
-    }
-    .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .m-head h3 { font-size: 16px; font-weight: 800; }
-    .x { width: 32px; height: 32px; border-radius: 10px; background: #F1F5F9; font-weight: 700; }
-    .m-inp {
-      width: 100%; background: #F8FAFC; border: 1.5px solid var(--line); border-radius: 14px; padding: 11px 12px;
-      font-size: 13px; font-weight: 700; outline: none; margin-bottom: 8px; transition: border-color .2s;
-    }
-    .m-inp:focus { border-color: var(--teal-2); background: #fff; }
-    .promo-row { display: flex; gap: 8px; margin-bottom: 8px; }
-    .promo-row .m-inp { margin: 0; }
-    .promo-row .mini { padding: 0 14px; }
-    .pay { width: 100%; padding: 12px; border-radius: 14px; color: #fff; font-size: 13px; font-weight: 800; margin-top: 8px; transition: transform .15s, opacity .2s; }
-    .pay:active { transform: scale(.98); }
-    .pay:disabled { opacity: .6; cursor: wait; }
-    .pay-bk { background: linear-gradient(135deg, #E2136E, #B50E57); }
-    .pay-ps { background: linear-gradient(135deg, #4F46E5, #2563EB); }
-    .pay-mn { background: linear-gradient(135deg, #0D9488, #0284C7); }
-    .m-result { text-align: center; font-size: 13px; font-weight: 700; padding: 6px 0; }
-    .code-box {
-      margin: 12px 0; background: #F0FDFA; border: 1.5px dashed #5EEAD4; border-radius: 14px; padding: 12px;
-      font-family: ui-monospace, monospace; font-size: 22px; font-weight: 800; letter-spacing: 3px;
-    }
-    .m-result small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
-    .st-res { background: #F8FAFC; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 600; margin-top: 4px; }
-    .spin {
-      display: inline-block; width: 14px; height: 14px; border: 2px solid #CBD5E1; border-top-color: var(--teal);
-      border-radius: 50%; vertical-align: -2px; margin-right: 6px; animation: spin .8s linear infinite;
-    }
-    .toast {
-      position: fixed; left: 50%; bottom: 24px; z-index: 60; max-width: 92vw; text-align: center;
-      background: var(--navy); color: #fff; padding: 11px 16px; border-radius: 14px; font-size: 12px; font-weight: 700;
-      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .4);
-      transform: translate(-50%, 140px); transition: transform .35s cubic-bezier(.2, .8, .2, 1);
-    }
-    .toast.show { transform: translate(-50%, 0); }
-
-    /* ---------- Animations ---------- */
-    @keyframes blink { 50% { opacity: .35; } }
     @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-    .up { animation: up .6s cubic-bezier(.2, .7, .2, 1) both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-    /* ---------- Responsive ---------- */
-    @media (max-width: 1000px) {
-      .kpis { grid-template-columns: 1fr 1fr; }
-      .grid-main, .grid-sub { grid-template-columns: 1fr; }
-      .pkg-grid { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 620px) {
+    @media (max-width: 600px) {
       .switch { width: 100%; margin-left: 0; order: 3; }
-      .sw { flex: 1; text-align: center; padding: 8px 6px; font-size: 12px; }
+      .sw { flex: 1; text-align: center; }
       .back { display: none; }
-      .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
-      .kpi b { font-size: 18px; }
-      .pkg-grid { grid-template-columns: 1fr 1fr; }
-      .phone { width: 100%; height: auto; min-height: 740px; border-radius: 0; padding: 0; background: transparent; box-shadow: none; }
-      .notch { display: none; }
-      .screen { border-radius: 0; padding: 14px 4px 22px; height: auto; min-height: 740px; }
+      .stage { padding: 8px 6px 24px; }
       .stage-note { display: none; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .phone { width: 100%; height: auto; min-height: 82vh; background: transparent; padding: 0; border-radius: 0; box-shadow: none; }
+      .notch { display: none; }
+      .screen { border-radius: 0; padding: 8px 6px 86px; height: auto; }
     }
   </style>
 </head>
 <body>
 
-  <div class="ribbon">🎬 লাইভ ডেমো — সব ডেটা নমুনা (sample)। কোনো আসল সার্ভার, ভাউচার বা পেমেন্ট নেই।</div>
+  <div class="ribbon">🎬 লাইভ ইন্টার‍্যাক্টিভ ডেমো — এখানকার সব বাটন, ভাউচার তৈরি, QR কার্ড ও পোর্টাল কানেকশন কাজ করে (নমুনা ডেটা)।</div>
 
   <header class="top">
     <div class="top-in">
       <a class="brand" href="/login.html">
-        <span class="logo"><span class="logo-in">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="12" cy="19.5" r="1.6" fill="#FACC15"/>
-          </svg>
-        </span></span>
+        <span class="logo"><span class="logo-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.6" fill="#FACC15"/></svg></span></span>
         <span>AmarHotspot</span>
         <span class="tag">DEMO</span>
       </a>
-      <div class="switch" role="tablist" aria-label="ডেমো ভিউ">
-        <button class="sw on" role="tab" data-view="dashboard" onclick="setView('dashboard')" aria-selected="true">📊 ওনার ড্যাশবোর্ড</button>
-        <button class="sw" role="tab" data-view="portal" onclick="setView('portal')" aria-selected="false">📱 কাস্টমার পোর্টাল</button>
+      <div class="switch">
+        <button class="sw on" data-view="dashboard" onclick="setView('dashboard')">📊 ওনার ড্যাশবোর্ড</button>
+        <button class="sw" data-view="portal" onclick="setView('portal')">📱 কাস্টমার পোর্টাল</button>
       </div>
       <a class="back" href="/login.html">← লগইন পেজ</a>
     </div>
   </header>
 
-  <!-- ===================== OWNER DASHBOARD DEMO ===================== -->
-  <main id="view-dashboard" class="view">
-    <div class="wrap">
+  <div id="toast" class="toast hidden"></div>
 
-      <div class="dash-head up">
-        <div>
-          <p class="eyebrow">ডেমো অ্যাকাউন্ট</p>
-          <h1>স্বাগতম, Demo Hotspot 👋</h1>
-          <p class="sub">আজকের হিসাব ও রাউটারের অবস্থা এক নজরে</p>
-        </div>
-        <button class="btn-primary sm" onclick="focusVoucher()">+ নতুন ভাউচার</button>
-      </div>
+  <!-- ===================== 1. OWNER DASHBOARD (Matches index.html!) ===================== -->
+  <main id="view-dashboard" class="stage">
+    <p class="stage-note">📱 ওনার মোবাইলে যেমন ড্যাশবোর্ড দেখেন (সব ট্যাব ক্লিক করে দেখুন)</p>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen" id="dash-screen">
 
-      <div class="kpis up">
-        <div class="kpi">
-          <div class="k-ico" style="background:#ECFDF5;color:#059669">💰</div>
-          <small>আজকের বিক্রি</small>
-          <b class="count" data-to="4850" data-p="৳ ">৳ ০</b>
-          <em class="up-t">▲ ১২% গতকালের চেয়ে</em>
-        </div>
-        <div class="kpi">
-          <div class="k-ico" style="background:#EEF2FF;color:#4F46E5">📆</div>
-          <small>এই মাসে</small>
-          <b class="count" data-to="124300" data-p="৳ ">৳ ০</b>
-          <em>সর্বমোট আয়: ৳ ৩,৮০,৬০০</em>
-        </div>
-        <div class="kpi">
-          <div class="k-ico" style="background:#F0F9FF;color:#0284C7">📡</div>
-          <small>অনলাইন রাউটার</small>
-          <b id="kpi-routers">৩/৪</b>
-          <em>সব ঠিক আছে</em>
-        </div>
-        <div class="kpi">
-          <div class="k-ico" style="background:#FFF7ED;color:#EA580C">👥</div>
-          <small>এখন অনলাইন কাস্টমার</small>
-          <b id="kpi-users">০</b>
-          <em>লাইভ</em>
-        </div>
-      </div>
-
-      <div class="grid-main">
-        <section class="panel">
-          <div class="panel-head">
-            <h3>📈 লাইভ ব্যান্ডউইথ</h3>
-            <span class="live">LIVE</span>
+        <!-- App Header -->
+        <div class="d-hdr">
+          <div class="d-brand" onclick="dTab('monitor')" style="cursor:pointer">
+            <div class="logo" style="width:32px;height:32px"><div class="logo-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.6" fill="#FACC15"/></svg></div></div>
+            <div><div class="d-btxt">Demo Wi-Fi</div><div class="d-sub">SMART WI-FI</div></div>
           </div>
-          <svg class="chart" viewBox="0 0 600 220" preserveAspectRatio="none" aria-label="ব্যান্ডউইথ গ্রাফ">
-            <defs>
-              <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#14B8A6" stop-opacity=".35"/>
-                <stop offset="1" stop-color="#14B8A6" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <g stroke="#E2E8F0" stroke-dasharray="4 6" stroke-width="1">
-              <line x1="0" y1="40" x2="600" y2="40"/>
-              <line x1="0" y1="100" x2="600" y2="100"/>
-              <line x1="0" y1="160" x2="600" y2="160"/>
-            </g>
-            <path id="ar-down" fill="url(#gArea)" d=""/>
-            <path id="ln-down" fill="none" stroke="#0F766E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d=""/>
-            <path id="ln-up" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" d=""/>
-          </svg>
-          <div class="legend">
-            <span><i style="background:#0F766E"></i>Download: <b id="live-down">—</b></span>
-            <span><i style="background:#F59E0B"></i>Upload: <b id="live-up">—</b></span>
+          <div class="d-pills">
+            <span class="d-guide" onclick="toast('লাইভ সাইটে এখান থেকে বাংলা সেটআপ গাইড খোলে')">📖 গাইড</span>
+            <select class="d-sel" onchange="toast('রাউটার বদলেছে: '+this.value)"><option>demo-r1</option><option>shop-2</option></select>
+            <button class="d-ico-btn" onclick="dTab('requests')">🔔</button>
+          </div>
+        </div>
+
+        <!-- TAB: MONITOR -->
+        <section id="dt-monitor" class="d-tab on stack">
+          <div class="hero-gold">
+            <div class="row-sb" style="margin-bottom:10px">
+              <span style="font-size:10px;font-weight:800;background:rgba(0,0,0,.1);padding:3px 9px;border-radius:99px">💼 EARNINGS</span>
+              <span class="pill-w"><span class="dot-g"></span><span style="color:#059669">ONLINE</span> • 14h 22m</span>
+            </div>
+            <div class="row-sb" style="margin-bottom:12px">
+              <div>
+                <div id="d-total-rev" class="earn-big">৳4,850</div>
+                <div class="rev-tags">
+                  <span>Today: <b id="d-today-rev" style="color:#047857">৳320</b></span>
+                  <span>Yest: <b>৳410</b></span>
+                  <span>Month: <b style="color:#4338CA">৳12,450</b></span>
+                </div>
+              </div>
+              <button class="btn-dark" onclick="dTab('vouchers')">+ Voucher</button>
+            </div>
+            <div class="g2">
+              <div class="stat-w"><small>Total Vouchers</small><b id="d-vtot">24</b></div>
+              <div class="stat-w"><small>Active Running</small><b style="color:#EA580C">9</b></div>
+              <div class="stat-w"><small>Unused Stock</small><b id="d-vun" style="color:#059669">15</b></div>
+              <div class="stat-w"><small>● Online Now</small><b id="d-on-cnt" style="color:#0284C7">7 Online</b></div>
+            </div>
+          </div>
+
+          <div class="g2">
+            <div class="grad-card c-down">
+              <div class="row-sb"><span style="font-size:11px;font-weight:700">Download</span><span>↓</span></div>
+              <div style="font-size:20px;font-weight:800;margin-top:4px">48.20 GB</div>
+              <div id="d-live-dl" style="font-size:10px;font-weight:700;background:rgba(0,0,0,.2);display:inline-block;padding:2px 8px;border-radius:99px;margin-top:4px">Live: 14.2 Mbps</div>
+            </div>
+            <div class="grad-card c-up">
+              <div class="row-sb"><span style="font-size:11px;font-weight:700">Upload</span><span>↑</span></div>
+              <div style="font-size:20px;font-weight:800;margin-top:4px">6.84 GB</div>
+              <div id="d-live-ul" style="font-size:10px;font-weight:700;background:rgba(0,0,0,.2);display:inline-block;padding:2px 8px;border-radius:99px;margin-top:4px">Live: 3.1 Mbps</div>
+            </div>
+            <button class="grad-card c-wl" onclick="toast('VIP MAC Whitelist মডিউল')"><div><div style="font-size:13px;font-weight:800">Whitelist</div><div style="font-size:10px;opacity:.85">4 VIP</div></div><span>🛡️</span></button>
+            <button class="grad-card c-set" onclick="toast('WiFi SSID, Safe DNS ও TTL=1 সেটিংস')"><div><div style="font-size:13px;font-weight:800">Settings</div><div style="font-size:10px;opacity:.85">TTL=1 Active</div></div><span>🎛️</span></button>
+          </div>
+
+          <div class="card stack">
+            <div class="row-sb"><b style="font-size:14px">⚡ ISP WAN Link Speed</b><button class="mini" onclick="toast('WAN Speed Test সম্পন্ন: 42.5 Mbps!')">↻ Test WAN</button></div>
+            <div class="g3">
+              <div class="wan-box" style="background:#ECFDF5"><small style="color:#047857">WAN SPEED</small><b>42.5 Mbps</b></div>
+              <div class="wan-box" style="background:#F0F9FF"><small style="color:#0369A1">LIVE TRAFFIC</small><b id="d-sum-m">14.2M</b></div>
+              <div class="wan-box" style="background:#FFFBEB"><small style="color:#B45309">ISP PING</small><b id="d-ping">12 ms</b></div>
+            </div>
+            <div style="background:#F8FAFC;border-radius:14px;padding:8px;border:1px solid #F1F5F9">
+              <div class="row-sb" style="font-size:9px;font-weight:800;color:#94A3B8;margin-bottom:4px"><span>Real-time Bandwidth</span><span><span style="color:#10B981">● Down</span> <span style="color:#F97316">● Up</span></span></div>
+              <svg id="d-bw-svg" viewBox="0 0 300 60" style="width:100%;height:48px"></svg>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-sb"><b style="font-size:14px">Router Controller</b><span style="font-size:10px;font-weight:700;background:#EEF2FF;color:#4338CA;padding:3px 9px;border-radius:99px">ROM: 98MB</span></div>
+            <div class="g3">
+              <div class="ring-box"><div class="ring-wrap"><svg width="54" height="54"><circle cx="27" cy="27" r="22" stroke="#E2E8F0" stroke-width="4" fill="none"/><circle id="r-cpu" cx="27" cy="27" r="22" stroke="#F43F5E" stroke-width="4" fill="none" stroke-dasharray="138.2" stroke-dashoffset="110" stroke-linecap="round"/></svg><span id="v-cpu" class="ring-val">18%</span></div><small style="font-size:10px;font-weight:700;color:#E11D48">CPU</small></div>
+              <div class="ring-box"><div class="ring-wrap"><svg width="54" height="54"><circle cx="27" cy="27" r="22" stroke="#E2E8F0" stroke-width="4" fill="none"/><circle cx="27" cy="27" r="22" stroke="#0D9488" stroke-width="4" fill="none" stroke-dasharray="138.2" stroke-dashoffset="78" stroke-linecap="round"/></svg><span class="ring-val">44MB</span></div><small style="font-size:10px;font-weight:700;color:#0D9488">RAM</small></div>
+              <div class="ring-box"><div class="ring-wrap"><svg width="54" height="54"><circle cx="27" cy="27" r="22" stroke="#E2E8F0" stroke-width="4" fill="none"/><circle cx="27" cy="27" r="22" stroke="#0284C7" stroke-width="4" fill="none" stroke-dasharray="138.2" stroke-dashoffset="10" stroke-linecap="round"/></svg><span class="ring-val">94%</span></div><small style="font-size:10px;font-weight:700;color:#0284C7">Health</small></div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-sb"><b style="font-size:14px">Quick Actions</b><button style="font-size:11px;font-weight:800;color:#4F46E5" onclick="openDemoModules()">All Modules →</button></div>
+            <div class="qa-grid">
+              <button class="qa" style="background:linear-gradient(135deg,#14B8A6,#0284C7)" onclick="toast('মাসিক হোম Wi-Fi কাস্টমার')"><span>🏠</span>Monthly</button>
+              <button class="qa" style="background:linear-gradient(135deg,#22C55E,#059669)" onclick="toast('bKash / PayStation / SMS')"><span>💳</span>Pay/SMS</button>
+              <button class="qa" style="background:linear-gradient(135deg,#D946EF,#E11D48)" onclick="setView('portal')"><span>🎨</span>Portal UI</button>
+              <button class="qa" style="background:linear-gradient(135deg,#0EA5E9,#2563EB)" onclick="dTab('link')"><span>🔗</span>Link</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-sb" style="margin-bottom:8px"><b style="font-size:14px">🕒 Recent Submissions</b><button style="font-size:11px;font-weight:700;color:#EA580C" onclick="dTab('vouchers')">View All</button></div>
+            <div class="tbl-hdr"><span>TIME</span><span>MAC ID</span><span>CODE</span><span style="text-align:right">STATUS</span></div>
+            <div id="d-subs"></div>
           </div>
         </section>
 
-        <section class="panel">
-          <div class="panel-head">
-            <h3>🖧 রাউটার</h3>
-            <span class="muted">ক্লিক করে চালু/বন্ধ দেখুন</span>
+        <!-- TAB: DEVICES -->
+        <section id="dt-devices" class="d-tab stack">
+          <div class="grad-card c-down"><b>👥 Active Users</b><div style="font-size:11px;opacity:.9">লাইভ স্পিড, সিগন্যাল (dBm) ও কিক কন্ট্রোল</div></div>
+          <div id="d-dev-list" class="stack"></div>
+        </section>
+
+        <!-- TAB: VOUCHERS -->
+        <section id="dt-vouchers" class="d-tab stack">
+          <div class="grad-card c-up"><b>🎟️ Vouchers & QR Studio</b><div style="font-size:11px;opacity:.9">এখানে বানানো কোড কাস্টমার পোর্টালে ব্যবহার করা যাবে!</div></div>
+          <div class="card stack">
+            <b style="font-size:13px">🏷️ নতুন ভাউচার তৈরি করুন</b>
+            <div class="g2">
+              <select id="dv-pkg" class="inp">
+                <option value="60|10|5|0|১ ঘণ্টা">১ ঘণ্টা — ৳১০</option>
+                <option value="1440|30|10|2048|১ দিন">১ দিন (২GB) — ৳৩০</option>
+                <option value="10080|150|15|0|৭ দিন">৭ দিন — ৳১৫০</option>
+                <option value="43200|500|20|0|৩০ দিন">৩০ দিন — ৳৫০০</option>
+              </select>
+              <button class="btn-grad" onclick="createDemoVoucher()">+ তৈরি করুন</button>
+            </div>
           </div>
-          <div id="routers" class="list"></div>
+          <div class="card">
+            <b style="font-size:13px;display:block;margin-bottom:6px">তৈরি করা ভাউচার লিস্ট (ট্যাপ করে কপি/QR)</b>
+            <div id="d-vlist"></div>
+          </div>
         </section>
+
+        <!-- TAB: WALLET -->
+        <section id="dt-wallet" class="d-tab stack">
+          <div class="hero-gold">
+            <span style="font-size:10px;font-weight:800;background:rgba(0,0,0,.1);padding:3px 8px;border-radius:99px">💼 CENTRAL GATEWAY WALLET</span>
+            <div class="earn-big" style="margin-top:8px">৳2,450.00</div>
+            <div style="font-size:11px;font-weight:700;margin-top:4px">Central Pay থেকে আসা নিট আয় এখানে জমা ও Withdraw হয়</div>
+            <button class="btn-dark" style="width:100%;margin-top:10px;padding:10px" onclick="toast('ডেমো Withdraw রিকোয়েস্ট পাঠানো হয়েছে!')">↑ Withdraw Money (bKash / Nagad)</button>
+          </div>
+          <div class="g2">
+            <div class="card"><small style="color:var(--muted);font-size:11px">Central Net Earned</small><div style="font-size:18px;font-weight:800;color:#059669">৳2,950</div></div>
+            <div class="card"><small style="color:var(--muted);font-size:11px">Central Fee (3%)</small><div style="font-size:18px;font-weight:800;color:#EA580C">৳90</div></div>
+          </div>
+        </section>
+
+        <!-- TAB: LINK ROUTER (6-Step Checklist) -->
+        <section id="dt-link" class="d-tab stack">
+          <div class="grad-card c-set"><div class="row-sb" style="width:100%"><div><b>demo-r1</b><div style="font-size:10px;opacity:.9">Dhaka • 15s heartbeat</div></div><span style="background:#10B981;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:800">● অনলাইন</span></div></div>
+          <div class="card stack">
+            <div class="row-sb"><b style="font-size:13px">সেটআপ চেকলিস্ট</b><b style="font-size:12px;color:#0284C7">6/6 ✓</b></div>
+            <div style="background:#ECFDF5;color:#065F46;padding:8px 10px;border-radius:12px;font-size:11px;font-weight:700">✓ রাউটার যোগ করা হয়েছে</div>
+            <div style="background:#ECFDF5;color:#065F46;padding:8px 10px;border-radius:12px;font-size:11px;font-weight:700">✓ এজেন্ট প্রথম যোগাযোগ করেছে</div>
+            <div style="background:#ECFDF5;color:#065F46;padding:8px 10px;border-radius:12px;font-size:11px;font-weight:700">✓ রাউটার এখন অনলাইন</div>
+            <div style="background:#ECFDF5;color:#065F46;padding:8px 10px;border-radius:12px;font-size:11px;font-weight:700">✓ openNDS ডায়াগনস্টিক ঠিক আছে</div>
+            <div style="background:#ECFDF5;color:#065F46;padding:8px 10px;border-radius:12px;font-size:11px;font-weight:700">✓ প্রথম ভাউচার সেশন সফল</div>
+          </div>
+        </section>
+
+        <!-- TAB: REQUESTS -->
+        <section id="dt-requests" class="d-tab stack">
+          <div class="grad-card" style="background:linear-gradient(135deg,#F43F5E,#DC2626)"><b>🔔 Package Buy Requests</b><div style="font-size:11px;opacity:.9">Approve করলেই কাস্টমারের পোর্টালে কোড যাবে</div></div>
+          <div class="card row-sb">
+            <div><b style="font-size:13px">৭ দিন (৳150)</b><div style="font-size:11px;color:var(--muted)">01711-223344 • Trx: <b>BK9X22M</b></div></div>
+            <button class="mini" style="background:#059669" onclick="toast('Approved! কাস্টমারের পোর্টালে ভাউচার চলে গেছে')">✓ Approve</button>
+          </div>
+        </section>
+
+        <!-- Bottom Navigation -->
+        <nav class="bnav">
+          <button class="bn-i on" id="bn-monitor" onclick="dTab('monitor')"><span style="font-size:14px">⊞</span>Monitor</button>
+          <button class="bn-i" id="bn-devices" onclick="dTab('devices')"><span style="font-size:14px">📱</span>Devices</button>
+          <button class="bn-mid" onclick="dTab('vouchers')"><div class="bn-mid-ico">🎟️</div>Vouchers</button>
+          <button class="bn-i" id="bn-wallet" onclick="dTab('wallet')"><span style="font-size:14px">💼</span>Wallet</button>
+          <button class="bn-i" onclick="openDemoModules()"><span style="font-size:14px">🎛️</span>More</button>
+        </nav>
+
       </div>
-
-      <div class="grid-sub">
-        <section id="voucher-panel" class="panel">
-          <div class="panel-head"><h3>🎟️ ভাউচার বানান</h3></div>
-          <div id="pills" class="pills"></div>
-          <button class="btn-primary" onclick="generateVoucher()">ভাউচার তৈরি করুন</button>
-          <p class="muted" style="margin-top:10px">এখানে বানানো কোড কাস্টমার পোর্টাল ডেমোতে কানেক্ট করতে ব্যবহার করা যাবে।</p>
-          <div id="gen-list" class="codes"></div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head"><h3>🧾 সাম্প্রতিক বিক্রি</h3></div>
-          <div id="sales" class="list"></div>
-        </section>
-      </div>
-
-      <section class="panel" style="margin-top:14px">
-        <div class="panel-head"><h3>📦 প্যাকেজ</h3><span class="muted">নমুনা মূল্য তালিকা</span></div>
-        <div id="pkgs" class="pkg-grid"></div>
-      </section>
-
     </div>
   </main>
 
-  <!-- ===================== CUSTOMER PORTAL DEMO ===================== -->
-  <main id="view-portal" class="view hidden">
-    <div class="phone-stage">
-      <p class="stage-note">📱 কাস্টমার মোবাইলে যা দেখে — এটি ডেমো</p>
+  <!-- ===================== 2. CUSTOMER PORTAL (Matches portal.html!) ===================== -->
+  <main id="view-portal" class="stage hidden">
+    <p class="stage-note">📱 কাস্টমার মোবাইলে যা দেখে — এটি ডেমো (কোড DEMO অথবা ড্যাশবোর্ডে বানানো কোড দিন)</p>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="stack">
 
-      <div class="phone">
-        <div class="notch"></div>
-        <div class="screen">
+          <div class="notice"><div class="marquee">সুপারফাস্ট ওয়াই-ফাই জোনে স্বাগতম! যেকোনো প্যাকেজে পাচ্ছেন হাই-স্পিড ইন্টারনেট ✨</div></div>
 
-          <div class="notice"><div class="marquee">সুপারফাস্ট ওয়াই-ফাই জোনে স্বাগতম! যেকোনো প্যাকেজে পাচ্ছেন হাই-স্পিড ইন্টারনেট ✨</div></div>
-
-          <section class="p-hero">
-            <span class="p-badge">Demo Hotspot • bKash</span>
-            <div class="p-hero-row">
-              <div>
-                <span class="p-tag">বিকাশ পেমেন্ট করলেই</span>
-                <p class="p-hero-t">হবে অটো প্যাকেজ এক্টিভ</p>
-              </div>
-              <div class="p-price">
-                <small>আনলিমিটেড</small>
-                <b>৫০০ ৳</b>
-                <span>মেয়াদ: ৩০ দিন</span>
-              </div>
+          <div class="p-hero">
+            <div style="flex:1">
+              <span class="p-pill">Demo Wi-Fi • bKash</span>
+              <div><span class="p-ytag">বিকাশ পেমেন্ট করলেই</span></div>
+              <div style="font-size:12px;font-weight:700">হবে অটো প্যাকেজ এক্টিভ • আনলিমিটেড স্পিড</div>
             </div>
-          </section>
+            <div class="p-pbox">
+              <small style="font-size:9px;font-weight:800;color:#0F766E">আনলিমিটেড</small>
+              <b>১৫০ ৳</b>
+              <span style="font-size:9px;font-weight:700;color:#475569">মেয়াদ: ৩০ দিন</span>
+            </div>
+          </div>
 
-          <section id="session-card" class="session hidden">
-            <p class="s-title">✅ আপনি সংযুক্ত আছেন</p>
-            <p class="s-code">কোড: <b id="s-code"></b></p>
-            <div class="s-timer" id="s-timer">--:--:--</div>
-            <div class="s-lbl">বাকি সময়</div>
-          </section>
+          <div id="p-session" class="session-card hidden">
+            <div style="font-size:12px;font-weight:800;color:#047857">✅ আপনি সংযুক্ত আছেন!</div>
+            <div style="font-size:11px;font-weight:700;margin-top:2px">কোড: <b id="ps-code" style="font-family:monospace"></b></div>
+            <div id="ps-timer" style="font-size:24px;font-weight:800;color:#047857;margin-top:2px">--:--:--</div>
+          </div>
 
-          <section class="p-card">
-            <h2>ভাউচার কোড দিন</h2>
-            <p class="muted">আপনার ভাউচার কোড দিয়ে ইন্টারনেটে সংযুক্ত হন</p>
-            <div class="v-row">
-              <input id="p-code" class="v-inp" placeholder="ডেমো কোড: DEMO" autocomplete="off" />
-              <button class="btn-connect" onclick="connectWith($('p-code').value)">→ সংযোগ</button>
+          <div class="card">
+            <h2 style="font-size:18px;font-weight:800;text-align:center">ভাউচার কোড দিন</h2>
+            <p style="font-size:11px;color:var(--muted);text-align:center;margin:3px 0 12px">আপনার ভাউচার কোড দিয়ে ইন্টারনেটে সংযুক্ত হন</p>
+            <div class="p-vrow">
+              <input id="p-code-in" class="p-vinp" placeholder="ডেমো কোড: DEMO" />
+              <button class="btn-teal" style="width:auto;padding:0 16px" onclick="connectPortal($('p-code-in').value)">→ সংযোগ</button>
             </div>
             <div id="p-msg" class="msg hidden"></div>
-          </section>
-
-          <button class="trial" onclick="startSession('TRIAL', 5)">
-            <span class="t-ico">🎁</span>
-            <span class="t-txt"><b>৫ মিনিট ফ্রি ওয়াইফাই</b><small>প্রতিদিন ১ বার ফ্রি ইন্টারনেট ব্যবহার করুন</small></span>
-            <span class="t-arr">›</span>
-          </button>
-
-          <div class="p-actions">
-            <a href="#p-packages" class="act"><i style="background:#EEF2FF">🛒</i>কিনুন</a>
-            <button class="act" onclick="toast('ডেমোতে ক্যামেরা স্ক্যান নেই — কোড টাইপ করুন')"><i style="background:#ECFEFF">📷</i>স্ক্যান</button>
-            <button class="act" onclick="openStatus()"><i style="background:#FEF3C7">📊</i>স্ট্যাটাস</button>
-            <button class="act" onclick="toast('ডেমো ওনার নম্বর: 01700-000000')"><i style="background:#ECFDF5">📞</i>যোগাযোগ</button>
           </div>
 
-          <h3 class="p-sec" id="p-packages">📦 প্যাকেজ বেছে নিন</h3>
-          <div id="p-pkg-list"></div>
+          <button class="p-trial" onclick="startSession('TRIAL-5M', 5)">
+            <span style="width:40px;height:40px;border-radius:50%;background:#ECFDF5;display:grid;place-items:center;font-size:18px">🎁</span>
+            <div style="flex:1"><b style="font-size:14px">৫ মিনিট ফ্রি ওয়াইফাই</b><div style="font-size:11px;color:var(--muted)">প্রতিদিন ১ বার ফ্রি ইন্টারনেট ব্যবহার করুন</div></div>
+            <span style="width:30px;height:30px;border-radius:50%;background:#FACC15;display:grid;place-items:center;font-weight:900">›</span>
+          </button>
 
-          <section class="slider" aria-live="polite">
-            <div class="sl-slide on" id="sl-0"><b>দ্রুত গতির ইন্টারনেট</b><small>ভিডিও কল, স্ট্রিমিং ও গেমিং — সব চলবে</small></div>
-            <div class="sl-slide" id="sl-1"><b>নেটওয়ার্ক ২৪/৭ সচল</b><small>অটো-হিলিং ও স্মার্ট মনিটরিং</small></div>
-            <div class="dots"><i class="dot on" id="dt-0"></i><i class="dot" id="dt-1"></i></div>
-          </section>
+          <div class="p-act4">
+            <a href="#p-pkgs" class="p-act"><i style="background:#EEF2FF">🛒</i>কিনুন</a>
+            <button class="p-act" onclick="toast('লাইভ সাইটে এখান থেকে ক্যামেরা QR স্ক্যানার খোলে')"><i style="background:#ECFEFF">📷</i>স্ক্যান</button>
+            <button class="p-act" onclick="openStatusModal()"><i style="background:#FEF3C7">📊</i>স্ট্যাটাস</button>
+            <button class="p-act" onclick="toast('ডেমো ওনার: 01700-000000')"><i style="background:#ECFDF5">📞</i>যোগাযোগ</button>
+          </div>
 
-          <footer class="p-foot">Powered by <b>Demo Hotspot</b></footer>
+          <div id="p-pkgs" class="stack"></div>
+
+          <div class="p-slider">
+            <div style="max-width:68%"><b id="ps-t" style="font-size:15px">দ্রুত গতির ইন্টারনেট ব্যবহার করুন</b><div id="ps-s" style="font-size:10px;opacity:.9;margin-top:3px">আনলিমিটেড ব্রাউজিং, স্ট্রিমিং এবং গেমিং!</div></div>
+            <div style="background:rgba(15,23,42,.5);border:2px solid #22D3EE;border-radius:14px;padding:8px 10px;text-align:center"><b style="font-size:16px;color:#FDE047">১০০</b><div style="font-size:9px">Mbps</div></div>
+          </div>
+
+          <div style="text-align:center;font-size:14px;font-weight:800">⚡ আমাদের সেবা উপভোগ করুন</div>
+          <div class="p-sban">
+            <span style="background:#FACC15;color:#0F172A;font-size:10px;font-weight:800;padding:3px 10px;border-radius:99px">গ্রাম ও শহরে এখন</span>
+            <div style="font-size:19px;font-weight:900;margin-top:6px">SUPERFAST WI-FI ZONE</div>
+            <div style="font-size:11px;opacity:.9;margin-top:3px">বিকাশ পেমেন্ট করুন, অথবা ভাউচার কিনে নেট চালান</div>
+            <div style="font-size:15px;font-weight:900;color:#FDE047;margin-top:8px">মাত্র ৫০ টাকায় আনলিমিটেড!</div>
+          </div>
+
+          <div style="text-align:center;font-size:11px;color:var(--muted)">Powered by <b>Demo Wi-Fi</b></div>
         </div>
+        <button class="p-fab" onclick="openDemoChat()">💬</button>
       </div>
     </div>
   </main>
 
-  <!-- Buy modal -->
-  <div id="buy-modal" class="modal" onclick="if(event.target===this)closeModal('buy-modal')">
-    <div class="m-card">
-      <div class="m-head">
-        <h3 id="buy-title">প্যাকেজ কিনুন</h3>
-        <button class="x" onclick="closeModal('buy-modal')" aria-label="বন্ধ করুন">✕</button>
-      </div>
-      <div id="buy-body">
-        <div class="promo-row">
-          <input id="promo" class="m-inp" placeholder="🎁 প্রোমো কোড (DEMO10)" autocomplete="off" />
-          <button class="mini" onclick="applyPromo()">Apply</button>
-        </div>
-        <div id="promo-msg" class="msg hidden"></div>
-        <input id="buy-phone" class="m-inp" placeholder="আপনার মোবাইল নম্বর (যেমন: 017...)" inputmode="tel" />
-        <button class="pay pay-bk" onclick="fakePay('bKash')">🌸 Pay with bKash</button>
-        <button class="pay pay-ps" onclick="fakePay('PayStation')">💎 PayStation (bKash / Nagad / Card)</button>
-        <button class="pay pay-mn" onclick="fakePay('ম্যানুয়াল')">📩 ম্যানুয়াল (Trx ID)</button>
-      </div>
-      <div id="buy-result" class="hidden"></div>
+  <!-- MODALS -->
+  <div id="m-modules" class="modal" onclick="if(event.target===this)closeModal('m-modules')">
+    <div class="m-card" style="background:#EEF2F7">
+      <div class="row-sb" style="margin-bottom:12px"><h3 style="font-size:16px;font-weight:800">🎨 All Modules (Demo)</h3><button class="mini" onclick="closeModal('m-modules')">✕</button></div>
+      <div id="m-mod-grid" class="g2"></div>
     </div>
   </div>
 
-  <!-- Status modal -->
-  <div id="status-modal" class="modal" onclick="if(event.target===this)closeModal('status-modal')">
-    <div class="m-card">
-      <div class="m-head">
-        <h3>📊 ভাউচারের মেয়াদ</h3>
-        <button class="x" onclick="closeModal('status-modal')" aria-label="বন্ধ করুন">✕</button>
-      </div>
-      <div class="promo-row">
-        <input id="st-code" class="m-inp" placeholder="ভাউচার কোড লিখুন" autocomplete="off" />
-        <button class="mini" onclick="checkStatus()">Check</button>
-      </div>
-      <div id="st-res" class="st-res">কোড দিয়ে বাকি সময় ও প্যাকেজ দেখুন</div>
+  <div id="m-qr" class="modal" onclick="if(event.target===this)closeModal('m-qr')">
+    <div class="m-card" style="text-align:center">
+      <div style="font-size:13px;font-weight:800;color:#EA580C;margin-bottom:8px">📶 Demo Wi-Fi</div>
+      <div id="mqr-svg" style="width:150px;margin:0 auto;padding:8px;border:1px solid #E2E8F0;border-radius:16px"></div>
+      <div id="mqr-code" style="font-family:monospace;font-size:20px;font-weight:800;letter-spacing:2px;margin-top:8px"></div>
+      <div id="mqr-meta" style="font-size:11px;color:var(--muted);margin-bottom:10px"></div>
+      <button class="btn-dark" style="width:100%" onclick="closeModal('m-qr')">Close</button>
     </div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="m-buy" class="modal" onclick="if(event.target===this)closeModal('m-buy')">
+    <div class="m-card">
+      <div class="row-sb" style="margin-bottom:10px"><h3 id="mb-title" style="font-size:15px;font-weight:800">প্যাকেজ কিনুন</h3><button class="mini" onclick="closeModal('m-buy')">✕</button></div>
+      <div id="mb-form" class="stack">
+        <div class="p-vrow"><input id="mb-promo" class="inp" placeholder="প্রোমো কোড (DEMO10)"/><button class="mini" onclick="applyPromo()">Apply</button></div>
+        <input id="mb-phone" class="inp" placeholder="আপনার মোবাইল নম্বর (017...)"/>
+        <button class="btn-grad" style="background:linear-gradient(135deg,#E2136E,#B50E57)" onclick="fakePay('bKash')">🌸 Pay with bKash (Demo)</button>
+        <button class="btn-teal" onclick="fakePay('PayStation')">💎 PayStation Auto (Demo)</button>
+      </div>
+      <div id="mb-res" class="hidden" style="text-align:center"></div>
+    </div>
+  </div>
+
+  <div id="m-status" class="modal" onclick="if(event.target===this)closeModal('m-status')">
+    <div class="m-card" style="text-align:center">
+      <div class="row-sb" style="margin-bottom:10px"><h3 style="font-size:15px;font-weight:800">📊 ভাউচারের মেয়াদ</h3><button class="mini" onclick="closeModal('m-status')">✕</button></div>
+      <div class="p-vrow"><input id="ms-in" class="inp" placeholder="কোড লিখুন"/><button class="mini" onclick="checkStatus()">Check</button></div>
+      <div id="ms-res" style="background:#F8FAFC;border-radius:14px;padding:12px;font-size:12px;margin-top:10px">কোড দিয়ে বাকি সময় দেখুন</div>
+    </div>
+  </div>
+
+  <div id="m-chat" class="modal" onclick="if(event.target===this)closeModal('m-chat')">
+    <div class="m-card stack">
+      <div class="row-sb"><h3 style="font-size:15px;font-weight:800">💬 অ্যাডমিন লাইভ চ্যাট (ডেমো)</h3><button class="mini" onclick="closeModal('m-chat')">✕</button></div>
+      <div id="mc-box" style="background:#F8FAFC;border-radius:14px;padding:10px;height:160px;overflow-y:auto;font-size:11px"><div style="margin-bottom:6px"><span style="background:#fff;padding:6px 10px;border-radius:12px;display:inline-block"><b>Admin:</b> আসসালামু আলাইকুম! কোনো সাহায্য লাগলে লিখুন।</span></div></div>
+      <div class="p-vrow"><input id="mc-in" class="inp" placeholder="মেসেজ লিখুন..."/><button class="mini" onclick="sendDemoChat()">Send</button></div>
+    </div>
+  </div>
 
   <script>
     const $ = id => document.getElementById(id);
+    const PKG = [
+      { id: 'h1', name: '১ ঘণ্টা', mins: 60, price: 10, speed: '5', data: 'আনলিমিটেড' },
+      { id: 'd1', name: '১ দিন', mins: 1440, price: 30, speed: '10', data: '2 GB', pop: true },
+      { id: 'w7', name: '৭ দিন', mins: 10080, price: 150, speed: '15', data: 'আনলিমিটেড' },
+      { id: 'm30', name: '৩০ দিন', mins: 43200, price: 500, speed: '20', data: 'আনলিমিটেড' }
+    ];
+    const DEVS = [
+      { name: 'Redmi Note 12', mac: 'f2:97:04:4d:0e:59', ip: '192.168.10.104', code: 'AH7K29', down: '420 MB', up: '38 MB', dk: 1850, uk: 120, sig: '-58 dBm', on: true },
+      { name: 'Samsung A26', mac: 'ec:aa:25:95:34:33', ip: '192.168.10.118', code: 'AH9P41', down: '185 MB', up: '19 MB', dk: 420, uk: 45, sig: '-69 dBm', on: true },
+      { name: 'iPhone 13', mac: '0a:02:43:93:bd:70', ip: '192.168.10.132', code: 'TRIAL', down: '24 MB', up: '3 MB', dk: 95, uk: 12, sig: '-62 dBm', on: true }
+    ];
+    const SUBS = [
+      ['11:40 AM', 'f2:97:04..0e:59', 'AH7K29', 'Active'],
+      ['11:32 AM', 'ec:aa:25..34:33', 'AH9P41', 'Active'],
+      ['11:15 AM', '88:1a:22..90:12', 'BAD99', 'Failed']
+    ];
+    const MODS = [
+      ['monitor','⊞','Dashboard','#F59E0B'],['devices','👥','Active Users','#10B981'],
+      ['vouchers','🎟️','Vouchers & QR','#F97316'],['wallet','💼','Wallet & Plan','#EAB308'],
+      ['link','🔗','Link Router','#06B6D4'],['requests','🔔','Buy Requests','#F43F5E'],
+      ['monthly','🏠','Monthly Users','#14B8A6'],['portal','🎨','Portal Editor','#EC4899']
+    ];
 
-    /* ---------- Helpers (Bangla digits, no storage, no network) ---------- */
-    const BN = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-    const bn = v => String(v).replace(/\d/g, d => BN[d]);
-    const fmt = n => bn(Number(n).toLocaleString('en-IN'));
-    const money = n => '৳ ' + fmt(n);
-    const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-    const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const newCode = () => { let s = 'AH'; for (let i = 0; i < 6; i++) s += CH[Math.floor(Math.random() * CH.length)]; return s; };
+    const codes = new Map([['AH7K29', { mins: 1440, price: 30, name: '১ দিন', speed: '10' }], ['AH9P41', { mins: 10080, price: 150, name: '৭ দিন', speed: '15' }]]);
+    let todayRev = 320, totalRev = 4850, session = null, buyPkg = null, promoPct = 0;
 
-    let toastTimer;
-    function toast(msg) {
-      const t = $('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
-    }
-    function copyCode(c) {
-      if (navigator.clipboard) navigator.clipboard.writeText(c).then(() => toast('কপি হয়েছে: ' + c)).catch(() => toast(c));
-      else toast(c);
-    }
+    function toast(m) { const t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2400); }
     function openModal(id) { $(id).classList.add('open'); }
     function closeModal(id) { $(id).classList.remove('open'); }
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
-    });
+    function copyTxt(c) { if (navigator.clipboard) navigator.clipboard.writeText(c).catch(()=>{}); toast('কপি হয়েছে: ' + c); }
 
-    /* ---------- Sample data ---------- */
-    const PKG = [
-      { id: 'h1',  name: '১ ঘণ্টা',  mins: 60,    price: 10,  speed: '৫ Mbps',  data: 'আনলিমিটেড' },
-      { id: 'd1',  name: '১ দিন',    mins: 1440,  price: 30,  speed: '১০ Mbps', data: '২ GB' },
-      { id: 'w7',  name: '৭ দিন',    mins: 10080, price: 150, speed: '১৫ Mbps', data: 'আনলিমিটেড', tag: 'জনপ্রিয়' },
-      { id: 'm30', name: '৩০ দিন',   mins: 43200, price: 500, speed: '২০ Mbps', data: 'আনলিমিটেড', tag: 'সেরা ভ্যালু' }
-    ];
-    const ROUTERS = [
-      { name: 'মূল রাউটার',       online: true,  cpu: 23, users: 14 },
-      { name: 'দোকান শাখা ২',     online: true,  cpu: 37, users: 9 },
-      { name: 'দোকান শাখা ৩',     online: true,  cpu: 12, users: 4 },
-      { name: 'ব্যাকআপ রাউটার',   online: false, cpu: 0,  users: 0 }
-    ];
-    const SALES = [
-      ['১০:২৫', '১ দিন',    'bKash',      30],
-      ['১০:৩১', '৭ দিন',    'Voucher',    150],
-      ['১০:৪৮', '১ ঘণ্টা',  'PayStation', 10],
-      ['১১:০২', '৩০ দিন',   'bKash',      500],
-      ['১১:১৯', '১ দিন',    'Voucher',    30],
-      ['১১:৪০', '৭ দিন',    'PayStation', 150]
-    ];
-
-    // Codes created in the demo (dashboard generator or after a demo purchase)
-    const codes = new Map();
-    let session = null;
-    let promoPct = 0, buyPkg = null, pkgSel = 'd1', counted = false;
-
-    /* ---------- View switch ---------- */
     function setView(v) {
-      const dash = v !== 'portal';
-      $('view-dashboard').classList.toggle('hidden', !dash);
-      $('view-portal').classList.toggle('hidden', dash);
-      document.querySelectorAll('.sw').forEach(b => {
-        const on = b.dataset.view === (dash ? 'dashboard' : 'portal');
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-selected', String(on));
-      });
-      try { history.replaceState(null, '', '?view=' + (dash ? 'dashboard' : 'portal')); } catch (e) {}
-      if (dash && !counted) { counted = true; runCounters(); }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    function focusVoucher() {
-      setView('dashboard');
-      setTimeout(() => $('voucher-panel').scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+      const isD = v !== 'portal';
+      $('view-dashboard').classList.toggle('hidden', !isD);
+      $('view-portal').classList.toggle('hidden', isD);
+      document.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.view === (isD ? 'dashboard' : 'portal')));
     }
 
-    /* ---------- Count-up KPIs ---------- */
-    function runCounters() {
-      document.querySelectorAll('.count').forEach(el => {
-        const to = Number(el.dataset.to), pre = el.dataset.p || '';
-        const t0 = performance.now(), dur = 1100;
-        const step = t => {
-          const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-          el.textContent = pre + fmt(Math.round(to * e));
-          if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      });
+    function dTab(tab) {
+      document.querySelectorAll('.d-tab').forEach(e => e.classList.remove('on'));
+      if ($('dt-' + tab)) $('dt-' + tab).classList.add('on');
+      ['monitor','devices','wallet'].forEach(k => { if ($('bn-' + k)) $('bn-' + k).className = 'bn-i' + (k === tab ? ' on' : ''); });
+      $('dash-screen').scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /* ---------- Live chart ---------- */
-    const N = 24;
-    let down = Array.from({ length: N }, () => rnd(35, 70));
-    let up = Array.from({ length: N }, () => rnd(6, 22));
-    function linePath(arr) {
-      return arr.map((v, i) => `${i ? 'L' : 'M'}${(i * 600 / (N - 1)).toFixed(1)} ${(210 - v / 100 * 190).toFixed(1)}`).join(' ');
+    function openDemoModules() {
+      $('m-mod-grid').innerHTML = MODS.map(([id, ico, lbl, clr]) => `<button onclick="closeModal('m-modules');${id==='portal'?"setView('portal')":`dTab('${id}')`}" style="background:${clr};color:#fff;border-radius:16px;padding:12px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-align:left"><span style="background:rgba(255,255,255,.22);width:30px;height:30px;border-radius:10px;display:grid;place-items:center">${ico}</span>${lbl}</button>`).join('');
+      openModal('m-modules');
     }
-    function drawChart() {
-      const d = linePath(down), u = linePath(up);
-      $('ln-down').setAttribute('d', d);
-      $('ln-up').setAttribute('d', u);
-      $('ar-down').setAttribute('d', d + ' L600 210 L0 210 Z');
-      $('live-down').textContent = bn(down[N - 1]) + ' Mbps';
-      $('live-up').textContent = bn(up[N - 1]) + ' Mbps';
-    }
-    setInterval(() => {
-      down.shift(); down.push(rnd(35, 75));
-      up.shift(); up.push(rnd(6, 25));
-      drawChart();
-    }, 1500);
 
-    /* ---------- Routers ---------- */
-    function renderRouters() {
-      $('routers').innerHTML = ROUTERS.map((r, i) => `
-        <div class="row">
-          <span class="st ${r.online ? 'on' : 'off'}"></span>
-          <div class="row-main">
-            <b>${r.name}</b>
-            <small>${r.online ? 'CPU ' + bn(r.cpu) + '% • কাস্টমার ' + bn(r.users) : 'অফলাইন (ডেমো)'}</small>
-          </div>
-          <button class="mini" onclick="toggleRouter(${i})">${r.online ? 'বন্ধ করুন' : 'চালু করুন'}</button>
+    function renderDash() {
+      $('d-total-rev').textContent = '৳' + totalRev.toLocaleString('en-IN');
+      $('d-today-rev').textContent = '৳' + todayRev.toLocaleString('en-IN');
+      $('d-subs').innerHTML = SUBS.map(s => `<div class="tbl-row"><span>${s[0]}</span><span style="font-family:monospace;font-size:10px">${s[1]}</span><b style="font-family:monospace">${s[2]}</b><b style="text-align:right;color:${s[3]==='Active'?'#059669':'#E11D42'}">${s[3]}</b></div>`).join('');
+      $('d-dev-list').innerHTML = DEVS.map((d, i) => `
+        <div class="card stack">
+          <div class="row-sb"><div><b style="font-size:13px">${d.name} <span style="background:#FFF7ED;color:#C2410C;font-family:monospace;font-size:10px;padding:2px 6px;border-radius:6px">${d.code}</span></b><div style="font-size:10px;font-family:monospace;color:var(--muted)">${d.mac} • ${d.ip}</div></div><button class="mini" style="background:#FFF1F2;color:#E11D42" onclick="toast('Demo Kick Sent: ${d.name}')">✕ Kick</button></div>
+          <div class="g3" style="background:#ECFDF5;border-radius:12px;padding:7px;text-align:center;font-size:10px;font-weight:800"><div style="color:#047857">↓ ${d.down}<div style="font-size:9px;color:var(--muted)">${d.dk}K</div></div><div style="color:#EA580C">↑ ${d.up}<div style="font-size:9px;color:var(--muted)">${d.uk}K</div></div><div style="color:#059669;align-self:center">📶 ${d.sig}</div></div>
         </div>`).join('');
-      const on = ROUTERS.filter(r => r.online);
-      $('kpi-routers').textContent = bn(on.length) + '/' + bn(ROUTERS.length);
-      $('kpi-users').textContent = fmt(on.reduce((s, r) => s + r.users, 0));
-    }
-    function toggleRouter(i) {
-      const r = ROUTERS[i];
-      r.online = !r.online;
-      if (r.online) { r.cpu = rnd(10, 30); r.users = rnd(2, 10); }
-      renderRouters();
-      toast(r.name + (r.online ? ' চালু হয়েছে (ডেমো)' : ' বন্ধ হয়েছে (ডেমো)'));
-    }
-    setInterval(() => {
-      ROUTERS.forEach(r => {
-        if (!r.online) return;
-        r.cpu = Math.max(5, Math.min(70, r.cpu + rnd(-4, 4)));
-        r.users = Math.max(0, r.users + rnd(-1, 1));
-      });
-      renderRouters();
-    }, 3000);
-
-    /* ---------- Dashboard vouchers ---------- */
-    function renderPills() {
-      $('pills').innerHTML = PKG.map(p =>
-        `<button class="pill-o ${p.id === pkgSel ? 'on' : ''}" onclick="pickPkg('${p.id}')">${p.name} • ${money(p.price)}</button>`
-      ).join('');
-    }
-    function pickPkg(id) { pkgSel = id; renderPills(); }
-    function generateVoucher() {
-      const p = PKG.find(x => x.id === pkgSel);
-      const code = newCode();
-      codes.set(code, { mins: p.mins, name: p.name });
-      renderCodes();
-      toast('ভাউচার তৈরি হয়েছে: ' + code);
-    }
-    function renderCodes() {
-      const arr = [...codes.entries()].slice(-6).reverse();
-      $('gen-list').innerHTML = arr.length
-        ? arr.map(([c, v]) => `
-            <div class="code-row">
-              <code>${c}</code>
-              <span class="muted">${v.name}</span>
-              <button class="mini" onclick="copyCode('${c}')">কপি</button>
-            </div>`).join('')
-        : '<p class="muted">এখনো কোনো ভাউচার বানানো হয়নি</p>';
-    }
-
-    /* ---------- Sales & packages (dashboard) ---------- */
-    function renderStatic() {
-      $('sales').innerHTML = SALES.map(s => `
-        <div class="row">
-          <span style="font-size:16px">🧾</span>
-          <div class="row-main"><b>${s[1]}</b><small>${s[0]} • ${s[2]}</small></div>
-          <span class="amt">${money(s[3])}</span>
-        </div>`).join('');
-      $('pkgs').innerHTML = PKG.map(p => `
-        <div class="pk ${p.tag ? 'hot' : ''}">
-          ${p.tag ? `<span class="tg">${p.tag}</span>` : ''}
-          <b>${p.name}</b>
-          <div class="pr">${money(p.price)}</div>
-          <small>${p.speed} • ${p.data}</small>
+      const arr = [...codes.entries()].reverse();
+      $('d-vtot').textContent = 22 + arr.length; $('d-vun').textContent = 13 + arr.length;
+      $('d-vlist').innerHTML = arr.map(([c, v]) => `
+        <div class="v-item">
+          <div onclick="copyTxt('${c}')" style="cursor:pointer"><b style="font-family:monospace;font-size:14px">${c} ❐</b><div style="font-size:10px;color:#059669;font-weight:700">UNUSED • ${v.name}</div></div>
+          <div style="display:flex;gap:5px;align-items:center"><button class="mini" onclick="showQr('${c}',${v.price},'${v.name}')">QR</button><span style="background:#FFF7ED;color:#C2410C;font-size:10px;font-weight:800;padding:3px 7px;border-radius:7px">৳${v.price}</span></div>
         </div>`).join('');
     }
 
-    /* ---------- Customer portal ---------- */
-    function renderPortalPkgs() {
-      $('p-pkg-list').innerHTML = PKG.map(p => `
-        <div class="p-pkg ${p.tag ? 'popular' : ''}">
-          ${p.tag ? `<span class="p-tag2">${p.tag}</span>` : ''}
-          <div class="p-pkg-h">
-            <div><b>${p.name}</b><small>${p.speed} • ${p.data}</small></div>
-            <div class="p-pkg-p">${money(p.price)}</div>
-          </div>
-          <button class="btn-pkg" onclick="openBuy('${p.id}')">এখনই কিনুন</button>
+    function createDemoVoucher() {
+      const [mins, price, speed, , name] = $('dv-pkg').value.split('|');
+      const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = 'AH';
+      for (let i = 0; i < 4; i++) code += ch[Math.floor(Math.random() * ch.length)];
+      codes.set(code, { mins: Number(mins), price: Number(price), name, speed });
+      renderDash(); toast('ভাউচার তৈরি: ' + code + ' (পোর্টালে ব্যবহার করুন!)');
+    }
+
+    function showQr(code, price, name) {
+      $('mqr-code').textContent = code; $('mqr-meta').textContent = `৳${price} • ${name}`;
+      if (typeof qrcode !== 'undefined') { const q = qrcode(0, 'M'); q.addData(code); q.make(); $('mqr-svg').innerHTML = q.createSvgTag({ cellSize: 4, margin: 1 }); }
+      openModal('m-qr');
+    }
+
+    // Live Simulated Bandwidth Chart
+    let bw = Array.from({ length: 12 }, () => ({ d: Math.random() * 14 + 6, u: Math.random() * 4 + 1 }));
+    function drawBw() {
+      const max = Math.max(5, ...bw.map(x => x.d));
+      const pts = k => bw.map((x, i) => `${Math.round((i / 11) * 300)},${Math.round(54 - (x[k] / max) * 46)}`).join(' ');
+      $('d-bw-svg').innerHTML = `<polyline fill="none" stroke="#10B981" stroke-width="2.5" points="${pts('d')}"/><polyline fill="none" stroke="#F97316" stroke-width="2" stroke-dasharray="3 2" points="${pts('u')}"/>`;
+      const last = bw[bw.length - 1];
+      $('d-live-dl').textContent = `Live: ${last.d.toFixed(1)} Mbps`; $('d-live-ul').textContent = `Live: ${last.u.toFixed(1)} Mbps`;
+      $('d-sum-m').textContent = `${last.d.toFixed(1)}M`;
+      const cpu = Math.round(12 + Math.random() * 18);
+      $('v-cpu').textContent = cpu + '%'; $('r-cpu').setAttribute('stroke-dashoffset', (138.2 * (1 - cpu / 100)).toFixed(1));
+    }
+    setInterval(() => { bw.shift(); bw.push({ d: Math.random() * 16 + 5, u: Math.random() * 4 + 1 }); drawBw(); }, 1800);
+
+    // Portal Logic
+    function renderPortal() {
+      $('p-pkgs').innerHTML = PKG.map(p => `
+        <div class="p-pkg ${p.pop ? 'pop' : ''}">
+          ${p.pop ? '<span style="position:absolute;top:-9px;right:12px;background:#FACC15;color:#0F172A;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px">জনপ্রিয়</span>' : ''}
+          <div class="row-sb"><div><b style="font-size:15px">${p.name}</b><div style="font-size:11px;color:var(--muted)">🕒 ${p.speed} Mbps স্পিড</div></div><div style="font-size:19px;font-weight:800;color:#0F766E">৳${p.price}</div></div>
+          <div style="font-size:11px;color:#475569;font-weight:600;margin:8px 0 10px"><span style="color:#10B981">✓</span> ${p.data} ডেটা &nbsp; <span style="color:#10B981">✓</span> হাই-স্পিড</div>
+          <button class="btn-teal" onclick="openBuy('${p.id}')">🛒 কিনুন</button>
         </div>`).join('');
     }
-    function pmsg(text, ok) {
-      const m = $('p-msg');
-      m.className = 'msg ' + (ok ? 'ok' : 'err');
-      m.textContent = text;
-    }
-    function connectWith(raw) {
+    function pmsg(t, ok) { const m = $('p-msg'); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t; }
+    function connectPortal(raw) {
       const c = (raw || '').trim().toUpperCase();
       if (!c) return pmsg('ভাউচার কোড লিখুন', false);
-      if (c === 'DEMO') return startSession(c, 60);
+      if (c === 'DEMO') return startSession('DEMO', 60);
       const v = codes.get(c);
-      if (!v) return pmsg('ভুল কোড! ডেমো কোড DEMO লিখুন, অথবা ড্যাশবোর্ডে বানানো কোড দিন', false);
-      codes.delete(c);
-      renderCodes();
+      if (!v) return pmsg('ভুল কোড! DEMO লিখুন অথবা ড্যাশবোর্ডে বানানো কোড দিন', false);
+      codes.delete(c); todayRev += v.price; totalRev += v.price;
+      SUBS.unshift(['Just now', 'demo:aa:11', c, 'Active']); renderDash();
       startSession(c, v.mins);
     }
     function startSession(code, mins) {
       session = { code, endAt: Date.now() + mins * 60000 };
-      $('s-code').textContent = code;
-      $('session-card').classList.remove('hidden');
-      $('p-code').value = '';
-      pmsg('✅ সংযোগ সফল (ডেমো)', true);
-      tick();
-    }
-    function fmtTime(ms) {
-      const s = Math.max(0, Math.floor(ms / 1000));
-      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-      return [h, m, x].map(v => bn(String(v).padStart(2, '0'))).join(':');
+      $('ps-code').textContent = code; $('p-session').classList.remove('hidden'); $('p-code-in').value = '';
+      pmsg('✅ সংযোগ সফল (ডেমো)', true); tick();
     }
     function tick() {
       if (!session) return;
-      const left = session.endAt - Date.now();
-      if (left <= 0) {
-        session = null;
-        $('session-card').classList.add('hidden');
-        pmsg('সময় শেষ! প্যাকেজ কিনে আবার কানেক্ট করুন', false);
-        return;
-      }
-      $('s-timer').textContent = fmtTime(left);
+      const ms = session.endAt - Date.now();
+      if (ms <= 0) { session = null; $('p-session').classList.add('hidden'); return; }
+      const s = Math.floor(ms / 1000), h = String(Math.floor(s / 3600)).padStart(2,'0'), m = String(Math.floor((s % 3600) / 60)).padStart(2,'0'), x = String(s % 60).padStart(2,'0');
+      $('ps-timer').textContent = `${h}:${m}:${x}`;
     }
     setInterval(tick, 1000);
 
-    /* ---------- Buy flow (demo: no real payment) ---------- */
-    function payPrice() { return Math.max(1, Math.round(buyPkg.price * (1 - promoPct / 100))); }
-    function updatePrice() {
-      $('buy-title').textContent = `${buyPkg.name} — ${money(payPrice())}` + (promoPct ? ` (-${promoPct}%)` : '');
-    }
-    function openBuy(id) {
-      buyPkg = PKG.find(p => p.id === id);
-      promoPct = 0;
-      $('promo').value = '';
-      $('promo-msg').className = 'msg hidden';
-      $('buy-body').classList.remove('hidden');
-      $('buy-result').className = 'hidden';
-      document.querySelectorAll('#buy-body .pay').forEach(b => { b.disabled = false; });
-      updatePrice();
-      openModal('buy-modal');
-    }
-    function applyPromo() {
-      const c = $('promo').value.trim().toUpperCase();
-      const m = $('promo-msg');
-      if (c === 'DEMO10') {
-        promoPct = 10;
-        m.className = 'msg ok';
-        m.textContent = '✅ DEMO10 যুক্ত হয়েছে — ১০% ছাড়';
-      } else {
-        promoPct = 0;
-        m.className = 'msg err';
-        m.textContent = c ? 'ভুল প্রোমো কোড (ডেমোতে DEMO10 দিন)' : 'প্রোমো কোড লিখুন';
-      }
-      updatePrice();
-    }
+    function openBuy(id) { buyPkg = PKG.find(p => p.id === id); promoPct = 0; $('mb-promo').value = ''; $('mb-form').classList.remove('hidden'); $('mb-res').className = 'hidden'; $('mb-title').textContent = `${buyPkg.name} — ৳${buyPkg.price}`; openModal('m-buy'); }
+    function applyPromo() { if ($('mb-promo').value.trim().toUpperCase() === 'DEMO10') { promoPct = 10; $('mb-title').textContent = `${buyPkg.name} — ৳${Math.round(buyPkg.price * 0.9)} (-10%)`; toast('DEMO10 প্রোমো যুক্ত হয়েছে!'); } else toast('ভুল প্রোমো কোড (DEMO10 দিন)'); }
     function fakePay(method) {
-      const phone = $('buy-phone').value.trim();
-      if (phone.length < 10) return toast('আগে মোবাইল নম্বর লিখুন (ডেমো)');
-      document.querySelectorAll('#buy-body .pay').forEach(b => { b.disabled = true; });
-      const res = $('buy-result');
-      res.className = 'm-result';
-      res.innerHTML = '<span class="spin"></span>ডেমো পেমেন্ট যাচাই হচ্ছে...';
-      setTimeout(() => {
-        const code = newCode();
-        codes.set(code, { mins: buyPkg.mins, name: buyPkg.name });
-        renderCodes();
-        $('buy-body').classList.add('hidden');
-        res.innerHTML = `
-          ✅ ডেমো পেমেন্ট সফল (${method})
-          <small>কোনো টাকা কাটা হয়নি — এটি শুধু দেখানোর জন্য</small>
-          <div class="code-box">${code}</div>
-          <button class="btn-primary" style="margin-top:0" onclick="useCode('${code}')">এখনই কানেক্ট করুন</button>`;
-      }, 1600);
+      if ($('mb-phone').value.trim().length < 10) return toast('মোবাইল নম্বর লিখুন');
+      const code = 'AH' + Math.floor(1000 + Math.random() * 8999);
+      const pr = Math.round(buyPkg.price * (1 - promoPct / 100));
+      codes.set(code, { mins: buyPkg.mins, price: pr, name: buyPkg.name }); renderDash();
+      $('mb-form').classList.add('hidden'); $('mb-res').className = '';
+      $('mb-res').innerHTML = `<div style="font-size:13px;font-weight:800;color:#059669">✅ ডেমো পেমেন্ট সফল (${method})</div><div style="font-family:monospace;font-size:22px;font-weight:800;background:#ECFDF5;border:1.5px dashed #10B981;border-radius:14px;padding:10px;margin:10px 0">${code}</div><button class="btn-teal" onclick="closeModal('m-buy');$('p-code-in').value='${code}';connectPortal('${code}')">⚡ ১ ক্লিকে কানেক্ট করুন</button>`;
     }
-    function useCode(code) {
-      closeModal('buy-modal');
-      $('p-code').value = code;
-      connectWith(code);
-      $('p-code').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    /* ---------- Status ---------- */
-    function openStatus() {
-      $('st-code').value = '';
-      $('st-res').textContent = 'কোড দিয়ে বাকি সময় ও প্যাকেজ দেখুন';
-      openModal('status-modal');
-    }
+    function openStatusModal() { $('ms-in').value = session ? session.code : ''; openModal('m-status'); }
     function checkStatus() {
-      const c = $('st-code').value.trim().toUpperCase();
-      const r = $('st-res');
-      if (!c) { r.textContent = 'কোড লিখুন'; return; }
-      if (session && session.code === c) { r.innerHTML = `✅ সক্রিয় • বাকি: <b>${fmtTime(session.endAt - Date.now())}</b>`; return; }
-      if (c === 'DEMO') { r.innerHTML = 'DEMO কোড • মেয়াদ ১ ঘণ্টা (ডেমো)'; return; }
-      const v = codes.get(c);
-      r.innerHTML = v ? `⏳ এখনো ব্যবহার হয়নি • প্যাকেজ: <b>${v.name}</b>` : '❌ এই কোড পাওয়া যায়নি';
+      const c = $('ms-in').value.trim().toUpperCase();
+      if (session && session.code === c) $('ms-res').innerHTML = `✅ সক্রিয় • বাকি সময়: <b>${$('ps-timer').textContent}</b>`;
+      else if (codes.has(c)) $('ms-res').innerHTML = `⏳ অব্যবহৃত • প্যাকেজ: <b>${codes.get(c).name}</b>`;
+      else $('ms-res').innerHTML = '❌ কোড পাওয়া যায়নি (ডেমোতে DEMO বা বানানো কোড দিন)';
+    }
+    function openDemoChat() { openModal('m-chat'); }
+    function sendDemoChat() {
+      const t = $('mc-in').value.trim(); if (!t) return; $('mc-in').value = '';
+      $('mc-box').innerHTML += `<div style="text-align:right;margin-bottom:6px"><span style="background:#0F766E;color:#fff;padding:6px 10px;border-radius:12px;display:inline-block">${t}</span></div>`;
+      setTimeout(() => { $('mc-box').innerHTML += `<div style="margin-bottom:6px"><span style="background:#fff;padding:6px 10px;border-radius:12px;display:inline-block"><b>Admin:</b> ধন্যবাদ! এটি ডেমো চ্যাট বক্স।</span></div>`; $('mc-box').scrollTop = 9999; }, 500);
     }
 
-    /* ---------- Portal slider ---------- */
-    let sl = 0;
-    setInterval(() => {
-      sl = 1 - sl;
-      $('sl-0').classList.toggle('on', sl === 0);
-      $('sl-1').classList.toggle('on', sl === 1);
-      $('dt-0').classList.toggle('on', sl === 0);
-      $('dt-1').classList.toggle('on', sl === 1);
-    }, 4000);
-
-    /* ---------- Init ---------- */
-    renderStatic();
-    renderPills();
-    renderCodes();
-    renderPortalPkgs();
-    renderRouters();
-    drawChart();
-    setView(new URLSearchParams(location.search).get('view') === 'portal' ? 'portal' : 'dashboard');
+    renderDash(); renderPortal(); drawBw();
+    if (new URLSearchParams(location.search).get('view') === 'portal') setView('portal');
   </script>
 </body>
 </html>
