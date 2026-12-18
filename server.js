@@ -555,7 +555,7 @@ app.get('/api/dashboard', authRequired, (req, res) => {
       ssid24: r.ssid24 || 'Hotspot_2.4G', ssid5: r.ssid5 || 'Hotspot_5G', antiTether: !!r.antiTether, rebootSchedule: r.rebootSchedule || 'off',
       liveDownMbps: isOnline ? (r.liveDownMbps || '0.00') : '0.00', liveUpMbps: isOnline ? (r.liveUpMbps || '0.00') : '0.00',
       bwHistory: r.bwHistory || Array(12).fill({ down: 0, up: 0 }), totalDownGb: ((r.totalDownKb || 0) / (1024 * 1024)).toFixed(2), totalUpGb: ((r.totalUpKb || 0) / (1024 * 1024)).toFixed(2),
-      agentVersion: r.agentVersion, checklist, recentHeartbeats: r.recentHeartbeats || [], recentCommands: r.recentCommands || [], recentLogs: r.recentLogs || []
+      agentVersion: r.agentVersion, checklist, installLog: r.installLog || [], recentHeartbeats: r.recentHeartbeats || [], recentCommands: r.recentCommands || [], recentLogs: r.recentLogs || []
     },
     stats: { totalVouchers: myVouchers.length, activeUsed: myVouchers.filter(v => v.status === 'active').length, unused: myVouchers.filter(v => v.status === 'unused').length, onlineNow: isOnline ? devices.filter(d => d.online).length : 0 },
     devices, vouchers: vouchersEnriched
@@ -622,9 +622,9 @@ app.post('/api/routers', authRequired, ownerOnly, (req, res) => { const rid = (r
 app.put('/api/routers/:rid', authRequired, ownerOnly, (req, res) => { const r = req.tenant.routers[req.params.rid]; if (!r) return res.status(404).json({ error: 'Not found' }); if (req.body.name) r.name = req.body.name; if (req.body.location) r.location = req.body.location; if (req.body.heartbeatSec) r.heartbeatSec = Math.max(5, Math.min(120, Number(req.body.heartbeatSec) || 15)); if (req.body.enabled !== undefined) r.enabled = !!req.body.enabled; if (req.body.maintenanceMode !== undefined) r.maintenanceMode = !!req.body.maintenanceMode; saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.delete('/api/routers/:rid', authRequired, ownerOnly, (req, res) => { const rids = Object.keys(req.tenant.routers); if (rids.length <= 1) return res.status(400).json({ error: 'কমপক্ষে ১টি রাউটার থাকতে হবে' }); const idx = loadIndex(); delete idx.routerMap[req.params.rid]; delete req.tenant.routers[req.params.rid]; saveIndex(idx); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.post('/api/routers/:rid/rotate-key', authRequired, ownerOnly, (req, res) => { const r = req.tenant.routers[req.params.rid]; if (!r) return res.status(404).json({ error: 'Not found' }); r.secret = crypto.randomBytes(12).toString('hex'); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
-app.post('/api/routers/:rid/install-token', authRequired, ownerOnly, (req, res) => { const rid = req.params.rid; if (!req.tenant.routers[rid]) return res.status(404).json({ error: 'Not found' }); const idx = loadIndex(); const now = Date.now(); Object.keys(idx.installTokens).forEach(k => { if (idx.installTokens[k].exp < now) delete idx.installTokens[k]; }); const tok = crypto.randomBytes(16).toString('hex'); idx.installTokens[tok] = { uid: req.uid, rid, exp: now + 15 * 60000 }; saveIndex(idx); const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; const base = `${proto}://${req.get('host')}`; res.json({ ok: true, token: tok, wgetCmd: `wget -qO- "${base}/r/${tok}" | sh`, uclientCmd: `uclient-fetch -qO- "${base}/r/${tok}" | sh` }); });
+app.post('/api/routers/:rid/install-token', authRequired, ownerOnly, (req, res) => { const rid = req.params.rid; if (!req.tenant.routers[rid]) return res.status(404).json({ error: 'Not found' }); const idx = loadIndex(); const now = Date.now(); Object.keys(idx.installTokens).forEach(k => { if (idx.installTokens[k].exp < now) delete idx.installTokens[k]; }); const tok = crypto.randomBytes(16).toString('hex'); idx.installTokens[tok] = { uid: req.uid, rid, exp: now + 15 * 60000 }; saveIndex(idx); const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; const base = `${proto}://${req.get('host')}`; res.json({ ok: true, token: tok, wgetCmd: `wget -q -O /tmp/ah.sh "${base}/r/${tok}" && sh /tmp/ah.sh`, uclientCmd: `uclient-fetch -q -O /tmp/ah.sh "${base}/r/${tok}" && sh /tmp/ah.sh` }); });
 app.post('/api/routers/:rid/mac-lock', authRequired, ownerOnly, (req, res) => { const r = req.tenant.routers[req.params.rid]; if (!r) return res.status(404).json({ error: 'Not found' }); if (req.body.unlock) r.routerMac = ''; if (req.body.macLock !== undefined) r.macLock = !!req.body.macLock; saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
-app.get('/api/credentials/:rid', authRequired, ownerOnly, (req, res) => { const r = req.tenant.routers[req.params.rid]; if (!r) return res.status(404).send('Not found'); const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; res.setHeader('Content-Disposition', `attachment; filename="credentials-${r.id}.txt"`); res.type('text/plain').send(`Router ID: ${r.id}\nSecret: ${r.secret}\n\nwget -qO- "${proto}://${req.get('host')}/api/v1/install?rid=${r.id}" | sh\n`); });
+app.get('/api/credentials/:rid', authRequired, ownerOnly, (req, res) => { const r = req.tenant.routers[req.params.rid]; if (!r) return res.status(404).send('Not found'); const proto = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0]; res.setHeader('Content-Disposition', `attachment; filename="credentials-${r.id}.txt"`); res.type('text/plain').send(`Router ID: ${r.id}\nSecret: ${r.secret}\n\nইনস্টল কমান্ডের জন্য ড্যাশবোর্ড > Link Router > "ইনস্টল কমান্ড তৈরি" বাটন ব্যবহার করুন।\n`); });
 app.post('/api/settings/wifi', authRequired, ownerOnly, (req, res) => { const r = req.tenant.routers[req.body.rid]; if (!r) return res.status(404).json({ error: 'Not found' }); if (req.body.ssid24) { r.ssid24 = req.body.ssid24.trim(); r.pendingCommands.push(`SET_SSID_24 ${r.ssid24}`); } if (req.body.ssid5) { r.ssid5 = req.body.ssid5.trim(); r.pendingCommands.push(`SET_SSID_5G ${r.ssid5}`); } saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.post('/api/settings/tether', authRequired, ownerOnly, (req, res) => { const r = req.tenant.routers[req.body.rid]; if (!r) return res.status(404).json({ error: 'Not found' }); r.antiTether = !!req.body.antiTether; r.pendingCommands.push(`ANTI_TETHER ${r.antiTether ? 'ON' : 'OFF'}`); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
 app.post('/api/settings/reboot-schedule', authRequired, ownerOnly, (req, res) => { const r = req.tenant.routers[req.body.rid]; if (!r) return res.status(404).json({ error: 'Not found' }); r.rebootSchedule = req.body.schedule || 'off'; r.pendingCommands.push(`REBOOT_CRON ${r.rebootSchedule}`); saveTenant(req.uid, req.tenant); res.json({ ok: true }); });
@@ -931,10 +931,69 @@ function buildInstallScript(req, t, r) {
   const brandHost = brandHtml.replace(/[^a-zA-Z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || rid;
   const sleepSec = r.heartbeatSec || 15;
   return `#!/bin/sh
-echo "=== Installing ${brandHost} Agent v12 for: ${rid} ==="
-if ! command -v opennds >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! command -v uhttpd >/dev/null 2>&1; then
-  if command -v apk >/dev/null 2>&1; then apk update && apk add opennds curl uhttpd ca-bundle; else opkg update && opkg install opennds curl uhttpd ca-bundle; fi
+LOG=/tmp/ah-install.log
+: > "$LOG"
+SERVER="${serverUrl}"
+RID="${rid}"
+SECRET="${r.secret}"
+say() { echo "$1"; echo "$1" >> "$LOG"; }
+report() {
+  command -v curl >/dev/null 2>&1 || return 0
+  MSG=$(echo "$3" | tr -cd 'a-zA-Z0-9 .:_()-')
+  curl -sk -m 8 -X POST -H "Content-Type: application/json" -H "x-router-secret: $SECRET" -d "{\\"rid\\":\\"$RID\\",\\"step\\":\\"$1\\",\\"ok\\":$2,\\"msg\\":\\"$MSG\\"}" "$SERVER/api/router/install-status" >/dev/null 2>&1
+}
+say "=== ${brandHost} Agent installer v13 (RID: $RID) ==="
+D=$(curl -skI -m 8 "$SERVER/api/health" 2>/dev/null | tr -d '\\r' | sed -n 's/^[Dd]ate: //p')
+[ -z "$D" ] && D=$(wget -S -q -O /dev/null "$SERVER/api/health" 2>&1 | tr -d '\\r' | sed -n 's/^ *[Dd]ate: //p')
+if [ -n "$D" ]; then
+  DAY=$(echo "$D" | awk '{printf "%02d", $2}')
+  MON=$(echo "$D" | awk '{print $3}')
+  YR=$(echo "$D" | awk '{print $4}')
+  HMS=$(echo "$D" | awk '{print $5}')
+  MM=""
+  case "$MON" in Jan) MM=01;; Feb) MM=02;; Mar) MM=03;; Apr) MM=04;; May) MM=05;; Jun) MM=06;; Jul) MM=07;; Aug) MM=08;; Sep) MM=09;; Oct) MM=10;; Nov) MM=11;; Dec) MM=12;; esac
+  if [ -n "$MM" ] && date -u -s "$YR-$MM-$DAY $HMS" >/dev/null 2>&1; then say "✓ ঘড়ি ঠিক হয়েছে: $(date -u)"; else say "⚠ ঘড়ি ঠিক করা যায়নি, চালিয়ে যাচ্ছি"; fi
+else
+  say "⚠ সার্ভার থেকে সময় পাওয়া যায়নি, চালিয়ে যাচ্ছি"
 fi
+if command -v apk >/dev/null 2>&1; then PM=apk; else PM=opkg; fi
+say "প্যাকেজ ম্যানেজার: $PM"
+upd() {
+  i=1
+  while [ $i -le 3 ]; do
+    if [ "$PM" = apk ]; then apk update >> "$LOG" 2>&1 && return 0; else opkg update >> "$LOG" 2>&1 && return 0; fi
+    i=$((i+1)); sleep 3
+  done
+  return 1
+}
+upd || say "⚠ কিছু প্যাকেজ-ফিড আপডেট হয়নি (সম্ভবত একটি অপ্রয়োজনীয় ফিড), ইনস্টল চালিয়ে যাচ্ছি"
+is_installed() {
+  if [ "$PM" = apk ]; then apk info -e "$1" >/dev/null 2>&1; else opkg status "$1" 2>/dev/null | grep -q "ok installed"; fi
+}
+inst() {
+  if is_installed "$1"; then say "✓ $1 আগে থেকেই আছে"; return 0; fi
+  i=1
+  while [ $i -le 3 ]; do
+    if [ "$PM" = apk ]; then apk add "$1" >> "$LOG" 2>&1; else opkg install "$1" >> "$LOG" 2>&1; fi
+    if is_installed "$1"; then say "✓ $1 ইনস্টল হয়েছে"; return 0; fi
+    i=$((i+1)); sleep 4
+  done
+  say "✗ $1 ইনস্টল হয়নি (বিস্তারিত লগ: $LOG)"
+  return 1
+}
+FAIL=""
+inst ca-bundle || FAIL="$FAIL ca-bundle"
+inst uhttpd || FAIL="$FAIL uhttpd"
+inst opennds || FAIL="$FAIL opennds"
+inst curl || FAIL="$FAIL curl"
+[ -f /etc/config/opennds ] || FAIL="$FAIL opennds-config"
+if [ -n "$FAIL" ]; then say "✗ ইনস্টল থামানো হলো, ব্যর্থ:$FAIL"; report install false "failed:$FAIL"; exit 1; fi
+OPV=$(opkg status opennds 2>/dev/null | awk '/^Version:/{print $2}')
+[ -z "$OPV" ] && OPV=$(apk info -v opennds 2>/dev/null | head -n 1)
+say "openNDS ভার্সন: $OPV"
+FREE=$(df -k /overlay 2>/dev/null | awk 'NR==2{print $4}')
+[ -n "$FREE" ] && [ "$FREE" -lt 1024 ] 2>/dev/null && say "⚠ ফ্ল্যাশে জায়গা কম: $FREE KB"
+report pkgs true "core packages ok"
 mkdir -p /www_hotspot/cgi-bin
 cat << 'CGI' > /www_hotspot/cgi-bin/portal
 #!/bin/sh
@@ -969,6 +1028,7 @@ uci set uhttpd.hotspot=uhttpd; uci delete uhttpd.hotspot.listen_http 2>/dev/null
 uci set opennds.@opennds[0].enabled='1'; uci set opennds.@opennds[0].login_option_enabled='0'; uci set opennds.@opennds[0].checkinterval='20'; uci set opennds.@opennds[0].gatewayname='${brandHost}'; uci set opennds.@opennds[0].fasport='2080'; uci set opennds.@opennds[0].faspath='/cgi-bin/portal'; uci set opennds.@opennds[0].fas_secure_enabled='1'; uci set opennds.@opennds[0].faskey='${FAS_KEY}'; uci set opennds.@opennds[0].sessiontimeout='43200'; uci delete opennds.@opennds[0].fasremotefqdn 2>/dev/null; uci delete opennds.@opennds[0].fasremoteip 2>/dev/null
 uci show opennds | grep -q "allow tcp port 2080" || uci add_list opennds.@opennds[0].users_to_router='allow tcp port 2080'
 uci commit opennds && /etc/init.d/opennds restart
+[ "$(uci -q get opennds.@opennds[0].fasport)" = "2080" ] || FAIL="$FAIL opennds-config"
 uci set system.@system[0].hostname='${brandHost}'; uci set system.@system[0].zonename='Asia/Dhaka'; uci set system.@system[0].timezone='<+06>-6'; uci set system.ntp.enabled='1' 2>/dev/null; uci commit system && /etc/init.d/system reload >/dev/null 2>&1
 TDIR="/usr/share/ucode/luci/template/themes/bootstrap"; [ ! -d "$TDIR" ] && TDIR="/usr/lib/lua/luci/view/themes/bootstrap"
 if [ -d "$TDIR" ]; then
@@ -1002,7 +1062,7 @@ SECRET="${r.secret}"
 PONG=0
 while true; do
   HEALED=""
-  if ! pgrep -x opennds >/dev/null 2>&1; then /etc/init.d/opennds restart >/dev/null 2>&1; HEALED="openNDS restarted"; fi
+  if [ -x /etc/init.d/opennds ] && ! (pidof opennds >/dev/null 2>&1 || ps | grep -q '[o]pennds'); then /etc/init.d/opennds restart >/dev/null 2>&1; HEALED="openNDS restarted"; fi
   MEMPCT=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} /MemFree/{f=$2} END{avail=(a>0?a:f); if(t>0) printf "%.0f", (t-avail)*100/t; else print 0}' /proc/meminfo)
   if [ "$MEMPCT" -ge 90 ]; then sync && echo 1 > /proc/sys/vm/drop_caches 2>/dev/null; HEALED="\${HEALED:+\$HEALED, }RAM cleared (\${MEMPCT}%)"; fi
   RMAC=$(cat /sys/class/net/br-lan/address 2>/dev/null | tr 'A-Z' 'a-z')
@@ -1041,7 +1101,7 @@ while true; do
         WALLED_GARDEN) uci delete opennds.@opennds[0].walledgarden_fqdn_list 2>/dev/null; for d in $(echo "$arg" | tr ',' ' '); do [ -n "$d" ] && uci add_list opennds.@opennds[0].walledgarden_fqdn_list="$d"; done; uci commit opennds && /etc/init.d/opennds restart >/dev/null 2>&1 ;;
         REBOOT) reboot ;;
         FACTORY_RESET) firstboot -y && reboot ;;
-        UPDATE_AGENT) wget -qO- "$SERVER/api/v1/install?rid=$RID" | sh & exit 0 ;;
+        UPDATE_AGENT) curl -sk -H "x-router-secret: $SECRET" "$SERVER/api/v1/agent-script?rid=$RID" | sh & exit 0 ;;
       esac
     done
   fi
@@ -1057,10 +1117,12 @@ USE_PROCD=1
 start_service() { procd_open_instance; procd_set_param command /bin/sh /usr/bin/hotspot-agent.sh; procd_set_param respawn 3600 5 0; procd_close_instance; }
 INIT
 chmod +x /etc/init.d/amarhotspot && /etc/init.d/amarhotspot enable && /etc/init.d/amarhotspot restart
-echo "=== ${brandHost} Ready! ==="`;
+if [ -n "$FAIL" ]; then say "✗ ইনস্টল শেষ, তবে সমস্যা আছে:$FAIL"; report done false "incomplete:$FAIL"; else say "✓ ${brandHost} Ready! ইনস্টল সম্পূর্ণ হয়েছে"; report done true "install complete"; fi`;
 }
 
-app.get('/r/:tok', (req, res) => { const idx = loadIndex(); const tk = idx.installTokens[req.params.tok]; if (!tk || Date.now() > tk.exp) return res.status(404).send('echo "Error: 15-min Install Token expired or already used!"'); const t = loadTenant(tk.uid); const r = t ? t.routers[tk.rid] : null; if (!r) return res.status(404).send('echo "Error: Router not found."'); delete idx.installTokens[req.params.tok]; saveIndex(idx); res.type('text/plain').send(buildInstallScript(req, t, r)); });
-app.get('/api/v1/install', (req, res) => { const rid = (req.query.rid || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const r = t ? t.routers[rid] : null; if (!r) return res.status(404).send('echo "Error: Router ID not found."'); res.type('text/plain').send(buildInstallScript(req, t, r)); });
+app.get('/r/:tok', (req, res) => { const idx = loadIndex(); const tk = idx.installTokens[req.params.tok]; if (!tk || Date.now() > tk.exp) return res.status(404).send('echo "Error: 15-min Install Token expired or already used!"'); const t = loadTenant(tk.uid); const r = t ? t.routers[tk.rid] : null; if (!r) return res.status(404).send('echo "Error: Router not found."'); res.type('text/plain').send(buildInstallScript(req, t, r)); });
+app.get('/api/v1/install', (req, res) => res.type('text/plain').send('echo "Error: এই পুরনো কমান্ড আর কাজ করে না। ড্যাশবোর্ড > Link Router থেকে নতুন ইনস্টল কমান্ড তৈরি করুন।"'));
+app.get('/api/v1/agent-script', (req, res) => { const rid = (req.query.rid || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); const idx = loadIndex(); const uid = idx.routerMap[rid]; const t = uid ? loadTenant(uid) : null; const r = t ? t.routers[rid] : null; if (!r || r.secret !== req.headers['x-router-secret']) return res.status(403).send('echo "Error: unauthorized"'); res.type('text/plain').send(buildInstallScript(req, t, r)); });
+app.post('/api/router/install-status', (req, res) => { try { const { rid = '', step = '', ok = false, msg = '' } = req.body || {}; const cleanRid = String(rid).trim().toLowerCase(); const idx = loadIndex(); const uid = idx.routerMap[cleanRid]; const t = uid ? loadTenant(uid) : null; const r = t ? t.routers[cleanRid] : null; if (!r || r.secret !== req.headers['x-router-secret']) return res.status(403).json({ ok: false }); const good = ok === true || ok === 'true'; r.installLog = r.installLog || []; r.installLog.unshift({ time: bdTime(), step: String(step).slice(0, 20), ok: good, msg: String(msg).slice(0, 160) }); r.installLog = r.installLog.slice(0, 30); if (step === 'done' && good) { Object.keys(idx.installTokens || {}).forEach(k => { if (idx.installTokens[k].rid === cleanRid) delete idx.installTokens[k]; }); saveIndex(idx); } saveTenant(uid, t); res.json({ ok: true }); } catch (e) { res.status(500).json({ ok: false }); } });
 
 initStorage().then(() => { setInterval(() => { checkExpiredAll().catch(() => {}); checkOfflineRouters().catch(() => {}); }, 30000); setInterval(() => { pollAllTelegramBots().catch(() => {}); }, 4500); app.listen(PORT, () => console.log(`AmarHotspot SaaS running on port ${PORT}`)); });
