@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>AmarHotspot — লাইভ ডেমো</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F172A;
+      --teal: #0F766E;
+      --teal-2: #14B8A6;
+      --sky: #0284C7;
+      --bg: #EEF2F7;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --grad: linear-gradient(135deg, #0F766E, #0284C7);
+      --shadow-sm: 0 6px 18px -8px rgba(15, 23, 42, .14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+    /* ---------- Top bar ---------- */
+    .ribbon {
+      background: linear-gradient(90deg, #FACC15, #FDE047); color: #422006;
+      text-align: center; font-size: 12px; font-weight: 800; padding: 8px 12px;
+    }
+    .top {
+      position: sticky; top: 0; z-index: 20; color: #fff;
+      background: rgba(15, 23, 42, .95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .top-in { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .logo {
+      width: 30px; height: 30px; border-radius: 10px; padding: 2px; flex-shrink: 0;
+      background: linear-gradient(135deg, #2DD4BF, #22D3EE, #6366F1);
+    }
+    .logo-in { width: 100%; height: 100%; border-radius: 8px; background: var(--navy); display: grid; place-items: center; }
+    .tag { background: #FACC15; color: var(--navy); font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 6px; letter-spacing: .06em; }
+    .switch {
+      display: flex; gap: 4px; margin-left: auto; background: rgba(255, 255, 255, .08);
+      border-radius: 14px; padding: 4px;
+    }
+    .sw { padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #CBD5E1; transition: all .25s; white-space: nowrap; }
+    .sw.on { background: #fff; color: var(--navy); box-shadow: 0 4px 12px -6px rgba(0, 0, 0, .4); }
+    .back {
+      font-size: 12px; font-weight: 700; color: #67E8F9; padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, .15); border-radius: 12px; white-space: nowrap;
+    }
+
+    .view { padding: 22px 0 60px; min-height: calc(100vh - 110px); }
+
+    /* ---------- Shared bits ---------- */
+    .panel {
+      background: #fff; border-radius: 22px; padding: 18px; border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .panel h3 { font-size: 14px; font-weight: 800; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .btn-primary {
+      width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; color: #fff; font-weight: 800; font-size: 13px;
+      background: var(--grad); box-shadow: 0 12px 22px -12px rgba(15, 118, 110, .6); transition: transform .15s;
+    }
+    .btn-primary.sm { width: auto; margin-top: 0; padding: 10px 16px; font-size: 13px; }
+    .btn-primary:active { transform: scale(.97); }
+    .mini {
+      padding: 7px 12px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap;
+      transition: transform .15s, background .2s;
+    }
+    .mini:hover { background: #1E293B; }
+    .mini:active { transform: scale(.96); }
+    .row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
+      background: #F8FAFC; border: 1px solid #EEF2F7;
+    }
+    .row-main { flex: 1; min-width: 0; }
+    .row-main b { display: block; font-size: 13px; }
+    .row-main small { font-size: 11px; color: var(--muted); }
+    .list { display: grid; gap: 8px; }
+    .amt { font-size: 13px; font-weight: 800; color: var(--teal); }
+
+    /* ---------- Dashboard ---------- */
+    .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .eyebrow { font-size: 11px; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: .08em; }
+    .dash-head h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi {
+      background: #fff; border-radius: 20px; padding: 16px; border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+      transition: transform .25s;
+    }
+    .kpi:hover { transform: translateY(-2px); }
+    .k-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; margin-bottom: 10px; }
+    .kpi small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi b { display: block; font-size: 22px; font-weight: 800; margin-top: 2px; letter-spacing: -.01em; }
+    .kpi em { display: block; font-style: normal; font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+    .kpi em.up-t { color: #059669; }
+    .grid-main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin-top: 14px; }
+    .grid-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .live {
+      font-size: 10px; font-weight: 800; color: #DC2626; background: #FEF2F2; padding: 3px 9px; border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #DC2626; animation: blink 1.2s infinite; }
+    .chart { width: 100%; height: 210px; display: block; }
+    .legend { display: flex; gap: 14px; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .st { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .st.on { background: #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, .18); }
+    .st.off { background: #CBD5E1; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .pill-o {
+      padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line); font-size: 12px; font-weight: 700;
+      background: #fff; transition: all .2s;
+    }
+    .pill-o.on { border-color: var(--teal-2); background: #F0FDFA; color: var(--teal); }
+    .codes { display: grid; gap: 8px; margin-top: 12px; }
+    .code-row {
+      display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #F0FDFA;
+      border: 1px dashed #5EEAD4; border-radius: 14px;
+    }
+    .code-row code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: 1.5px; font-size: 14px; flex: 1; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 4px; }
+    .pk { border-radius: 18px; padding: 16px; background: #F8FAFC; border: 1px solid var(--line); position: relative; }
+    .pk.hot { background: var(--grad); color: #fff; border-color: transparent; }
+    .pk b { font-size: 15px; }
+    .pk .pr { font-size: 24px; font-weight: 800; margin-top: 6px; }
+    .pk small { display: block; font-size: 11px; opacity: .85; margin-top: 2px; }
+    .pk .tg {
+      position: absolute; top: 10px; right: 10px; font-size: 9px; font-weight: 800;
+      background: #FACC15; color: var(--navy); padding: 3px 7px; border-radius: 6px;
+    }
+
+    /* ---------- Customer portal (phone) ---------- */
+    .phone-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .stage-note { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .phone {
+      width: 390px; max-width: 100%; height: min(800px, calc(100vh - 150px)); position: relative;
+      background: #0B1220; border-radius: 46px; padding: 12px; box-shadow: 0 40px 60px -30px rgba(15, 23, 42, .6);
+    }
+    .notch { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 120px; height: 26px; background: #0B1220; border-radius: 20px; z-index: 3; }
+    .screen {
+      width: 100%; height: 100%; background: var(--bg); border-radius: 36px; overflow-y: auto; overflow-x: hidden;
+      padding: 46px 14px 22px; scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .notice { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; border-radius: 14px; padding: 8px 0; overflow: hidden; white-space: nowrap; font-size: 12px; font-weight: 700; }
+    .marquee { display: inline-block; padding-left: 100%; animation: marquee 16s linear infinite; }
+    .p-hero {
+      margin-top: 12px; background: linear-gradient(135deg, #0F172A 0%, #0F766E 58%, #0284C7 100%);
+      border-radius: 22px; padding: 16px; color: #fff; box-shadow: 0 12px 26px -8px rgba(15, 23, 42, .35);
+    }
+    .p-badge {
+      display: inline-block; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .28);
+      font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px;
+    }
+    .p-hero-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+    .p-tag { display: inline-block; background: #FACC15; color: var(--navy); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
+    .p-hero-t { font-size: 13px; font-weight: 700; line-height: 1.35; margin-top: 6px; }
+    .p-price {
+      background: rgba(255, 255, 255, .96); color: var(--ink); border-radius: 16px; padding: 10px 12px; text-align: center; min-width: 104px;
+    }
+    .p-price small { display: block; font-size: 10px; font-weight: 800; color: var(--teal); }
+    .p-price b { display: block; background: var(--grad); color: #fff; font-size: 15px; padding: 4px 6px; border-radius: 8px; margin: 4px 0; }
+    .p-price span { font-size: 10px; font-weight: 700; color: #475569; }
+    .p-card { margin-top: 12px; background: #fff; border-radius: 22px; padding: 18px 14px; box-shadow: 0 8px 24px -8px rgba(15, 23, 42, .08); border: 1px solid rgba(148, 163, 184, .16); }
+    .p-card h2 { font-size: 18px; font-weight: 800; text-align: center; }
+    .p-card .muted { text-align: center; margin: 4px 0 12px; }
+    .v-row { display: flex; gap: 8px; }
+    .v-inp {
+      flex: 1; min-width: 0; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px;
+      padding: 11px 12px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    .v-inp::placeholder { text-transform: none; letter-spacing: 0; font-weight: 600; color: #94A3B8; }
+    .v-inp:focus { border-color: var(--teal); background: #fff; }
+    .btn-connect {
+      background: var(--grad); color: #fff; border-radius: 14px; padding: 0 16px; font-size: 14px; font-weight: 800; white-space: nowrap;
+      transition: transform .15s;
+    }
+    .btn-connect:active { transform: scale(.96); }
+    .msg { padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-top: 10px; text-align: center; }
+    .msg.ok { background: #ECFDF5; color: #059669; }
+    .msg.err { background: #FFF1F2; color: #E11D42; }
+    .session {
+      margin-top: 12px; background: linear-gradient(135deg, #ECFDF5, #F0FDFA); border: 2px solid #6EE7B7;
+      border-radius: 20px; padding: 14px; text-align: center; animation: pop .35s ease;
+    }
+    .s-title { font-size: 13px; font-weight: 800; color: #047857; }
+    .s-code { font-size: 12px; font-weight: 700; color: #334155; margin-top: 4px; }
+    .s-code b { font-family: ui-monospace, monospace; letter-spacing: 1.5px; }
+    .s-timer { font-size: 26px; font-weight: 800; color: #047857; font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .s-lbl { font-size: 10px; color: #64748B; font-weight: 700; }
+    .trial {
+      width: 100%; margin-top: 12px; background: #fff; border: 2px solid var(--teal); border-radius: 20px; padding: 13px 14px;
+      display: flex; align-items: center; gap: 12px; text-align: left; transition: transform .15s;
+    }
+    .trial:active { transform: scale(.98); }
+    .t-ico { width: 42px; height: 42px; border-radius: 50%; background: #ECFDF5; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+    .t-txt { flex: 1; display: grid; }
+    .t-txt b { font-size: 14px; font-weight: 800; }
+    .t-txt small { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .t-arr { width: 32px; height: 32px; border-radius: 50%; background: #FACC15; display: grid; place-items: center; font-weight: 900; font-size: 18px; }
+    .p-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .act {
+      background: #fff; border-radius: 16px; padding: 10px 4px; text-align: center; font-size: 11px; font-weight: 700;
+      border: 1px solid rgba(148, 163, 184, .16); display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transition: transform .15s;
+    }
+    .act:active { transform: scale(.95); }
+    .act i { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-style: normal; font-size: 16px; }
+    .p-sec { font-size: 15px; font-weight: 800; margin: 16px 2px 10px; }
+    .p-pkg {
+      background: #fff; border-radius: 20px; padding: 14px; margin-bottom: 10px; border-left: 4px solid var(--teal);
+      box-shadow: 0 6px 20px -6px rgba(15, 23, 42, .07); position: relative;
+    }
+    .p-pkg.popular { border: 2px solid var(--sky); border-left-width: 2px; }
+    .p-pkg-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .p-pkg-h b { font-size: 16px; font-weight: 800; }
+    .p-pkg-h small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .p-pkg-p { font-size: 20px; font-weight: 800; color: var(--teal); }
+    .p-tag2 {
+      position: absolute; top: -9px; right: 12px; background: #FACC15; color: var(--navy);
+      font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+    }
+    .btn-pkg {
+      width: 100%; margin-top: 12px; background: var(--grad); color: #fff; border-radius: 14px; padding: 11px; font-size: 13px; font-weight: 800;
+      transition: transform .15s;
+    }
+    .btn-pkg:active { transform: scale(.98); }
+    .slider {
+      position: relative; margin-top: 8px; background: linear-gradient(135deg, #1E1B4B, #0284C7); color: #fff;
+      border-radius: 20px; padding: 18px; min-height: 96px;
+    }
+    .sl-slide { display: none; }
+    .sl-slide.on { display: block; animation: fadeIn .5s ease; }
+    .sl-slide b { font-size: 15px; font-weight: 800; display: block; }
+    .sl-slide small { font-size: 11px; opacity: .9; }
+    .dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+    .dot { width: 8px; height: 6px; border-radius: 99px; background: #CBD5E1; }
+    .dot.on { width: 22px; background: var(--teal); }
+    .p-foot { text-align: center; font-size: 11px; color: var(--muted); margin-top: 14px; }
+
+    /* ---------- Modals & toast ---------- */
+    .modal {
+      position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(15, 23, 42, .6); backdrop-filter: blur(4px);
+    }
+    .modal.open { display: flex; animation: fadeIn .25s ease; }
+    .m-card {
+      background: #fff; border-radius: 24px; padding: 20px; width: 100%; max-width: 380px; max-height: 90vh; overflow: auto;
+      animation: pop .3s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .4);
+    }
+    .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .m-head h3 { font-size: 16px; font-weight: 800; }
+    .x { width: 32px; height: 32px; border-radius: 10px; background: #F1F5F9; font-weight: 700; }
+    .m-inp {
+      width: 100%; background: #F8FAFC; border: 1.5px solid var(--line); border-radius: 14px; padding: 11px 12px;
+      font-size: 13px; font-weight: 700; outline: none; margin-bottom: 8px; transition: border-color .2s;
+    }
+    .m-inp:focus { border-color: var(--teal-2); background: #fff; }
+    .promo-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .promo-row .m-inp { margin: 0; }
+    .promo-row .mini { padding: 0 14px; }
+    .pay { width: 100%; padding: 12px; border-radius: 14px; color: #fff; font-size: 13px; font-weight: 800; margin-top: 8px; transition: transform .15s, opacity .2s; }
+    .pay:active { transform: scale(.98); }
+    .pay:disabled { opacity: .6; cursor: wait; }
+    .pay-bk { background: linear-gradient(135deg, #E2136E, #B50E57); }
+    .pay-ps { background: linear-gradient(135deg, #4F46E5, #2563EB); }
+    .pay-mn { background: linear-gradient(135deg, #0D9488, #0284C7); }
+    .m-result { text-align: center; font-size: 13px; font-weight: 700; padding: 6px 0; }
+    .code-box {
+      margin: 12px 0; background: #F0FDFA; border: 1.5px dashed #5EEAD4; border-radius: 14px; padding: 12px;
+      font-family: ui-monospace, monospace; font-size: 22px; font-weight: 800; letter-spacing: 3px;
+    }
+    .m-result small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .st-res { background: #F8FAFC; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 600; margin-top: 4px; }
+    .spin {
+      display: inline-block; width: 14px; height: 14px; border: 2px solid #CBD5E1; border-top-color: var(--teal);
+      border-radius: 50%; vertical-align: -2px; margin-right: 6px; animation: spin .8s linear infinite;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 60; max-width: 92vw; text-align: center;
+      background: var(--navy); color: #fff; padding: 11px 16px; border-radius: 14px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .4);
+      transform: translate(-50%, 140px); transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+    }
+    .toast.show { transform: translate(-50%, 0); }
+
+    /* ---------- Animations ---------- */
+    @keyframes blink { 50% { opacity: .35; } }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .up { animation: up .6s cubic-bezier(.2, .7, .2, 1) both; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .grid-main, .grid-sub { grid-template-columns: 1fr; }
+      .pkg-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      .switch { width: 100%; margin-left: 0; order: 3; }
+      .sw { flex: 1; text-align: center; padding: 8px 6px; font-size: 12px; }
+      .back { display: none; }
+      .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi b { font-size: 18px; }
+      .pkg-grid { grid-template-columns: 1fr 1fr; }
+      .phone { width: 100%; height: auto; min-height: 740px; border-radius: 0; padding: 0; background: transparent; box-shadow: none; }
+      .notch { display: none; }
+      .screen { border-radius: 0; padding: 14px 4px 22px; height: auto; min-height: 740px; }
+      .stage-note { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ribbon">🎬 লাইভ ডেমো — সব ডেটা নমুনা (sample)। কোনো আসল সার্ভার, ভাউচার বা পেমেন্ট নেই।</div>
+
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="/login.html">
+        <span class="logo"><span class="logo-in">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="12" cy="19.5" r="1.6" fill="#FACC15"/>
+          </svg>
+        </span></span>
+        <span>AmarHotspot</span>
+        <span class="tag">DEMO</span>
+      </a>
+      <div class="switch" role="tablist" aria-label="ডেমো ভিউ">
+        <button class="sw on" role="tab" data-view="dashboard" onclick="setView('dashboard')" aria-selected="true">📊 ওনার ড্যাশবোর্ড</button>
+        <button class="sw" role="tab" data-view="portal" onclick="setView('portal')" aria-selected="false">📱 কাস্টমার পোর্টাল</button>
+      </div>
+      <a class="back" href="/login.html">← লগইন পেজ</a>
+    </div>
+  </header>
+
+  <!-- ===================== OWNER DASHBOARD DEMO ===================== -->
+  <main id="view-dashboard" class="view">
+    <div class="wrap">
+
+      <div class="dash-head up">
+        <div>
+          <p class="eyebrow">ডেমো অ্যাকাউন্ট</p>
+          <h1>স্বাগতম, Demo Hotspot 👋</h1>
+          <p class="sub">আজকের হিসাব ও রাউটারের অবস্থা এক নজরে</p>
+        </div>
+        <button class="btn-primary sm" onclick="focusVoucher()">+ নতুন ভাউচার</button>
+      </div>
+
+      <div class="kpis up">
+        <div class="kpi">
+          <div class="k-ico" style="background:#ECFDF5;color:#059669">💰</div>
+          <small>আজকের বিক্রি</small>
+          <b class="count" data-to="4850" data-p="৳ ">৳ ০</b>
+          <em class="up-t">▲ ১২% গতকালের চেয়ে</em>
+        </div>
+        <div class="kpi">
+          <div class="k-ico" style="background:#EEF2FF;color:#4F46E5">📆</div>
+          <small>এই মাসে</small>
+          <b class="count" data-to="124300" data-p="৳ ">৳ ০</b>
+          <em>সর্বমোট আয়: ৳ ৩,৮০,৬০০</em>
+        </div>
+        <div class="kpi">
+          <div class="k-ico" style="background:#F0F9FF;color:#0284C7">📡</div>
+          <small>অনলাইন রাউটার</small>
+          <b id="kpi-routers">৩/৪</b>
+          <em>সব ঠিক আছে</em>
+        </div>
+        <div class="kpi">
+          <div class="k-ico" style="background:#FFF7ED;color:#EA580C">👥</div>
+          <small>এখন অনলাইন কাস্টমার</small>
+          <b id="kpi-users">০</b>
+          <em>লাইভ</em>
+        </div>
+      </div>
+
+      <div class="grid-main">
+        <section class="panel">
+          <div class="panel-head">
+            <h3>📈 লাইভ ব্যান্ডউইথ</h3>
+            <span class="live">LIVE</span>
+          </div>
+          <svg class="chart" viewBox="0 0 600 220" preserveAspectRatio="none" aria-label="ব্যান্ডউইথ গ্রাফ">
+            <defs>
+              <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#14B8A6" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#14B8A6" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="#E2E8F0" stroke-dasharray="4 6" stroke-width="1">
+              <line x1="0" y1="40" x2="600" y2="40"/>
+              <line x1="0" y1="100" x2="600" y2="100"/>
+              <line x1="0" y1="160" x2="600" y2="160"/>
+            </g>
+            <path id="ar-down" fill="url(#gArea)" d=""/>
+            <path id="ln-down" fill="none" stroke="#0F766E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d=""/>
+            <path id="ln-up" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" d=""/>
+          </svg>
+          <div class="legend">
+            <span><i style="background:#0F766E"></i>Download: <b id="live-down">—</b></span>
+            <span><i style="background:#F59E0B"></i>Upload: <b id="live-up">—</b></span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>🖧 রাউটার</h3>
+            <span class="muted">ক্লিক করে চালু/বন্ধ দেখুন</span>
+          </div>
+          <div id="routers" class="list"></div>
+        </section>
+      </div>
+
+      <div class="grid-sub">
+        <section id="voucher-panel" class="panel">
+          <div class="panel-head"><h3>🎟️ ভাউচার বানান</h3></div>
+          <div id="pills" class="pills"></div>
+          <button class="btn-primary" onclick="generateVoucher()">ভাউচার তৈরি করুন</button>
+          <p class="muted" style="margin-top:10px">এখানে বানানো কোড কাস্টমার পোর্টাল ডেমোতে কানেক্ট করতে ব্যবহার করা যাবে।</p>
+          <div id="gen-list" class="codes"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h3>🧾 সাম্প্রতিক বিক্রি</h3></div>
+          <div id="sales" class="list"></div>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top:14px">
+        <div class="panel-head"><h3>📦 প্যাকেজ</h3><span class="muted">নমুনা মূল্য তালিকা</span></div>
+        <div id="pkgs" class="pkg-grid"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================== CUSTOMER PORTAL DEMO ===================== -->
+  <main id="view-portal" class="view hidden">
+    <div class="phone-stage">
+      <p class="stage-note">📱 কাস্টমার মোবাইলে যা দেখে — এটি ডেমো</p>
+
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+
+          <div class="notice"><div class="marquee">সুপারফাস্ট ওয়াই-ফাই জোনে স্বাগতম! যেকোনো প্যাকেজে পাচ্ছেন হাই-স্পিড ইন্টারনেট ✨</div></div>
+
+          <section class="p-hero">
+            <span class="p-badge">Demo Hotspot • bKash</span>
+            <div class="p-hero-row">
+              <div>
+                <span class="p-tag">বিকাশ পেমেন্ট করলেই</span>
+                <p class="p-hero-t">হবে অটো প্যাকেজ এক্টিভ</p>
+              </div>
+              <div class="p-price">
+                <small>আনলিমিটেড</small>
+                <b>৫০০ ৳</b>
+                <span>মেয়াদ: ৩০ দিন</span>
+              </div>
+            </div>
+          </section>
+
+          <section id="session-card" class="session hidden">
+            <p class="s-title">✅ আপনি সংযুক্ত আছেন</p>
+            <p class="s-code">কোড: <b id="s-code"></b></p>
+            <div class="s-timer" id="s-timer">--:--:--</div>
+            <div class="s-lbl">বাকি সময়</div>
+          </section>
+
+          <section class="p-card">
+            <h2>ভাউচার কোড দিন</h2>
+            <p class="muted">আপনার ভাউচার কোড দিয়ে ইন্টারনেটে সংযুক্ত হন</p>
+            <div class="v-row">
+              <input id="p-code" class="v-inp" placeholder="ডেমো কোড: DEMO" autocomplete="off" />
+              <button class="btn-connect" onclick="connectWith($('p-code').value)">→ সংযোগ</button>
+            </div>
+            <div id="p-msg" class="msg hidden"></div>
+          </section>
+
+          <button class="trial" onclick="startSession('TRIAL', 5)">
+            <span class="t-ico">🎁</span>
+            <span class="t-txt"><b>৫ মিনিট ফ্রি ওয়াইফাই</b><small>প্রতিদিন ১ বার ফ্রি ইন্টারনেট ব্যবহার করুন</small></span>
+            <span class="t-arr">›</span>
+          </button>
+
+          <div class="p-actions">
+            <a href="#p-packages" class="act"><i style="background:#EEF2FF">🛒</i>কিনুন</a>
+            <button class="act" onclick="toast('ডেমোতে ক্যামেরা স্ক্যান নেই — কোড টাইপ করুন')"><i style="background:#ECFEFF">📷</i>স্ক্যান</button>
+            <button class="act" onclick="openStatus()"><i style="background:#FEF3C7">📊</i>স্ট্যাটাস</button>
+            <button class="act" onclick="toast('ডেমো ওনার নম্বর: 01700-000000')"><i style="background:#ECFDF5">📞</i>যোগাযোগ</button>
+          </div>
+
+          <h3 class="p-sec" id="p-packages">📦 প্যাকেজ বেছে নিন</h3>
+          <div id="p-pkg-list"></div>
+
+          <section class="slider" aria-live="polite">
+            <div class="sl-slide on" id="sl-0"><b>দ্রুত গতির ইন্টারনেট</b><small>ভিডিও কল, স্ট্রিমিং ও গেমিং — সব চলবে</small></div>
+            <div class="sl-slide" id="sl-1"><b>নেটওয়ার্ক ২৪/৭ সচল</b><small>অটো-হিলিং ও স্মার্ট মনিটরিং</small></div>
+            <div class="dots"><i class="dot on" id="dt-0"></i><i class="dot" id="dt-1"></i></div>
+          </section>
+
+          <footer class="p-foot">Powered by <b>Demo Hotspot</b></footer>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Buy modal -->
+  <div id="buy-modal" class="modal" onclick="if(event.target===this)closeModal('buy-modal')">
+    <div class="m-card">
+      <div class="m-head">
+        <h3 id="buy-title">প্যাকেজ কিনুন</h3>
+        <button class="x" onclick="closeModal('buy-modal')" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div id="buy-body">
+        <div class="promo-row">
+          <input id="promo" class="m-inp" placeholder="🎁 প্রোমো কোড (DEMO10)" autocomplete="off" />
+          <button class="mini" onclick="applyPromo()">Apply</button>
+        </div>
+        <div id="promo-msg" class="msg hidden"></div>
+        <input id="buy-phone" class="m-inp" placeholder="আপনার মোবাইল নম্বর (যেমন: 017...)" inputmode="tel" />
+        <button class="pay pay-bk" onclick="fakePay('bKash')">🌸 Pay with bKash</button>
+        <button class="pay pay-ps" onclick="fakePay('PayStation')">💎 PayStation (bKash / Nagad / Card)</button>
+        <button class="pay pay-mn" onclick="fakePay('ম্যানুয়াল')">📩 ম্যানুয়াল (Trx ID)</button>
+      </div>
+      <div id="buy-result" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Status modal -->
+  <div id="status-modal" class="modal" onclick="if(event.target===this)closeModal('status-modal')">
+    <div class="m-card">
+      <div class="m-head">
+        <h3>📊 ভাউচারের মেয়াদ</h3>
+        <button class="x" onclick="closeModal('status-modal')" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div class="promo-row">
+        <input id="st-code" class="m-inp" placeholder="ভাউচার কোড লিখুন" autocomplete="off" />
+        <button class="mini" onclick="checkStatus()">Check</button>
+      </div>
+      <div id="st-res" class="st-res">কোড দিয়ে বাকি সময় ও প্যাকেজ দেখুন</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    /* ---------- Helpers (Bangla digits, no storage, no network) ---------- */
+    const BN = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    const bn = v => String(v).replace(/\d/g, d => BN[d]);
+    const fmt = n => bn(Number(n).toLocaleString('en-IN'));
+    const money = n => '৳ ' + fmt(n);
+    const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const newCode = () => { let s = 'AH'; for (let i = 0; i < 6; i++) s += CH[Math.floor(Math.random() * CH.length)]; return s; };
+
+    let toastTimer;
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+    function copyCode(c) {
+      if (navigator.clipboard) navigator.clipboard.writeText(c).then(() => toast('কপি হয়েছে: ' + c)).catch(() => toast(c));
+      else toast(c);
+    }
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+    });
+
+    /* ---------- Sample data ---------- */
+    const PKG = [
+      { id: 'h1',  name: '১ ঘণ্টা',  mins: 60,    price: 10,  speed: '৫ Mbps',  data: 'আনলিমিটেড' },
+      { id: 'd1',  name: '১ দিন',    mins: 1440,  price: 30,  speed: '১০ Mbps', data: '২ GB' },
+      { id: 'w7',  name: '৭ দিন',    mins: 10080, price: 150, speed: '১৫ Mbps', data: 'আনলিমিটেড', tag: 'জনপ্রিয়' },
+      { id: 'm30', name: '৩০ দিন',   mins: 43200, price: 500, speed: '২০ Mbps', data: 'আনলিমিটেড', tag: 'সেরা ভ্যালু' }
+    ];
+    const ROUTERS = [
+      { name: 'মূল রাউটার',       online: true,  cpu: 23, users: 14 },
+      { name: 'দোকান শাখা ২',     online: true,  cpu: 37, users: 9 },
+      { name: 'দোকান শাখা ৩',     online: true,  cpu: 12, users: 4 },
+      { name: 'ব্যাকআপ রাউটার',   online: false, cpu: 0,  users: 0 }
+    ];
+    const SALES = [
+      ['১০:২৫', '১ দিন',    'bKash',      30],
+      ['১০:৩১', '৭ দিন',    'Voucher',    150],
+      ['১০:৪৮', '১ ঘণ্টা',  'PayStation', 10],
+      ['১১:০২', '৩০ দিন',   'bKash',      500],
+      ['১১:১৯', '১ দিন',    'Voucher',    30],
+      ['১১:৪০', '৭ দিন',    'PayStation', 150]
+    ];
+
+    // Codes created in the demo (dashboard generator or after a demo purchase)
+    const codes = new Map();
+    let session = null;
+    let promoPct = 0, buyPkg = null, pkgSel = 'd1', counted = false;
+
+    /* ---------- View switch ---------- */
+    function setView(v) {
+      const dash = v !== 'portal';
+      $('view-dashboard').classList.toggle('hidden', !dash);
+      $('view-portal').classList.toggle('hidden', dash);
+      document.querySelectorAll('.sw').forEach(b => {
+        const on = b.dataset.view === (dash ? 'dashboard' : 'portal');
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      try { history.replaceState(null, '', '?view=' + (dash ? 'dashboard' : 'portal')); } catch (e) {}
+      if (dash && !counted) { counted = true; runCounters(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function focusVoucher() {
+      setView('dashboard');
+      setTimeout(() => $('voucher-panel').scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    }
+
+    /* ---------- Count-up KPIs ---------- */
+    function runCounters() {
+      document.querySelectorAll('.count').forEach(el => {
+        const to = Number(el.dataset.to), pre = el.dataset.p || '';
+        const t0 = performance.now(), dur = 1100;
+        const step = t => {
+          const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = pre + fmt(Math.round(to * e));
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    /* ---------- Live chart ---------- */
+    const N = 24;
+    let down = Array.from({ length: N }, () => rnd(35, 70));
+    let up = Array.from({ length: N }, () => rnd(6, 22));
+    function linePath(arr) {
+      return arr.map((v, i) => `${i ? 'L' : 'M'}${(i * 600 / (N - 1)).toFixed(1)} ${(210 - v / 100 * 190).toFixed(1)}`).join(' ');
+    }
+    function drawChart() {
+      const d = linePath(down), u = linePath(up);
+      $('ln-down').setAttribute('d', d);
+      $('ln-up').setAttribute('d', u);
+      $('ar-down').setAttribute('d', d + ' L600 210 L0 210 Z');
+      $('live-down').textContent = bn(down[N - 1]) + ' Mbps';
+      $('live-up').textContent = bn(up[N - 1]) + ' Mbps';
+    }
+    setInterval(() => {
+      down.shift(); down.push(rnd(35, 75));
+      up.shift(); up.push(rnd(6, 25));
+      drawChart();
+    }, 1500);
+
+    /* ---------- Routers ---------- */
+    function renderRouters() {
+      $('routers').innerHTML = ROUTERS.map((r, i) => `
+        <div class="row">
+          <span class="st ${r.online ? 'on' : 'off'}"></span>
+          <div class="row-main">
+            <b>${r.name}</b>
+            <small>${r.online ? 'CPU ' + bn(r.cpu) + '% • কাস্টমার ' + bn(r.users) : 'অফলাইন (ডেমো)'}</small>
+          </div>
+          <button class="mini" onclick="toggleRouter(${i})">${r.online ? 'বন্ধ করুন' : 'চালু করুন'}</button>
+        </div>`).join('');
+      const on = ROUTERS.filter(r => r.online);
+      $('kpi-routers').textContent = bn(on.length) + '/' + bn(ROUTERS.length);
+      $('kpi-users').textContent = fmt(on.reduce((s, r) => s + r.users, 0));
+    }
+    function toggleRouter(i) {
+      const r = ROUTERS[i];
+      r.online = !r.online;
+      if (r.online) { r.cpu = rnd(10, 30); r.users = rnd(2, 10); }
+      renderRouters();
+      toast(r.name + (r.online ? ' চালু হয়েছে (ডেমো)' : ' বন্ধ হয়েছে (ডেমো)'));
+    }
+    setInterval(() => {
+      ROUTERS.forEach(r => {
+        if (!r.online) return;
+        r.cpu = Math.max(5, Math.min(70, r.cpu + rnd(-4, 4)));
+        r.users = Math.max(0, r.users + rnd(-1, 1));
+      });
+      renderRouters();
+    }, 3000);
+
+    /* ---------- Dashboard vouchers ---------- */
+    function renderPills() {
+      $('pills').innerHTML = PKG.map(p =>
+        `<button class="pill-o ${p.id === pkgSel ? 'on' : ''}" onclick="pickPkg('${p.id}')">${p.name} • ${money(p.price)}</button>`
+      ).join('');
+    }
+    function pickPkg(id) { pkgSel = id; renderPills(); }
+    function generateVoucher() {
+      const p = PKG.find(x => x.id === pkgSel);
+      const code = newCode();
+      codes.set(code, { mins: p.mins, name: p.name });
+      renderCodes();
+      toast('ভাউচার তৈরি হয়েছে: ' + code);
+    }
+    function renderCodes() {
+      const arr = [...codes.entries()].slice(-6).reverse();
+      $('gen-list').innerHTML = arr.length
+        ? arr.map(([c, v]) => `
+            <div class="code-row">
+              <code>${c}</code>
+              <span class="muted">${v.name}</span>
+              <button class="mini" onclick="copyCode('${c}')">কপি</button>
+            </div>`).join('')
+        : '<p class="muted">এখনো কোনো ভাউচার বানানো হয়নি</p>';
+    }
+
+    /* ---------- Sales & packages (dashboard) ---------- */
+    function renderStatic() {
+      $('sales').innerHTML = SALES.map(s => `
+        <div class="row">
+          <span style="font-size:16px">🧾</span>
+          <div class="row-main"><b>${s[1]}</b><small>${s[0]} • ${s[2]}</small></div>
+          <span class="amt">${money(s[3])}</span>
+        </div>`).join('');
+      $('pkgs').innerHTML = PKG.map(p => `
+        <div class="pk ${p.tag ? 'hot' : ''}">
+          ${p.tag ? `<span class="tg">${p.tag}</span>` : ''}
+          <b>${p.name}</b>
+          <div class="pr">${money(p.price)}</div>
+          <small>${p.speed} • ${p.data}</small>
+        </div>`).join('');
+    }
+
+    /* ---------- Customer portal ---------- */
+    function renderPortalPkgs() {
+      $('p-pkg-list').innerHTML = PKG.map(p => `
+        <div class="p-pkg ${p.tag ? 'popular' : ''}">
+          ${p.tag ? `<span class="p-tag2">${p.tag}</span>` : ''}
+          <div class="p-pkg-h">
+            <div><b>${p.name}</b><small>${p.speed} • ${p.data}</small></div>
+            <div class="p-pkg-p">${money(p.price)}</div>
+          </div>
+          <button class="btn-pkg" onclick="openBuy('${p.id}')">এখনই কিনুন</button>
+        </div>`).join('');
+    }
+    function pmsg(text, ok) {
+      const m = $('p-msg');
+      m.className = 'msg ' + (ok ? 'ok' : 'err');
+      m.textContent = text;
+    }
+    function connectWith(raw) {
+      const c = (raw || '').trim().toUpperCase();
+      if (!c) return pmsg('ভাউচার কোড লিখুন', false);
+      if (c === 'DEMO') return startSession(c, 60);
+      const v = codes.get(c);
+      if (!v) return pmsg('ভুল কোড! ডেমো কোড DEMO লিখুন, অথবা ড্যাশবোর্ডে বানানো কোড দিন', false);
+      codes.delete(c);
+      renderCodes();
+      startSession(c, v.mins);
+    }
+    function startSession(code, mins) {
+      session = { code, endAt: Date.now() + mins * 60000 };
+      $('s-code').textContent = code;
+      $('session-card').classList.remove('hidden');
+      $('p-code').value = '';
+      pmsg('✅ সংযোগ সফল (ডেমো)', true);
+      tick();
+    }
+    function fmtTime(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+      return [h, m, x].map(v => bn(String(v).padStart(2, '0'))).join(':');
+    }
+    function tick() {
+      if (!session) return;
+      const left = session.endAt - Date.now();
+      if (left <= 0) {
+        session = null;
+        $('session-card').classList.add('hidden');
+        pmsg('সময় শেষ! প্যাকেজ কিনে আবার কানেক্ট করুন', false);
+        return;
+      }
+      $('s-timer').textContent = fmtTime(left);
+    }
+    setInterval(tick, 1000);
+
+    /* ---------- Buy flow (demo: no real payment) ---------- */
+    function payPrice() { return Math.max(1, Math.round(buyPkg.price * (1 - promoPct / 100))); }
+    function updatePrice() {
+      $('buy-title').textContent = `${buyPkg.name} — ${money(payPrice())}` + (promoPct ? ` (-${promoPct}%)` : '');
+    }
+    function openBuy(id) {
+      buyPkg = PKG.find(p => p.id === id);
+      promoPct = 0;
+      $('promo').value = '';
+      $('promo-msg').className = 'msg hidden';
+      $('buy-body').classList.remove('hidden');
+      $('buy-result').className = 'hidden';
+      document.querySelectorAll('#buy-body .pay').forEach(b => { b.disabled = false; });
+      updatePrice();
+      openModal('buy-modal');
+    }
+    function applyPromo() {
+      const c = $('promo').value.trim().toUpperCase();
+      const m = $('promo-msg');
+      if (c === 'DEMO10') {
+        promoPct = 10;
+        m.className = 'msg ok';
+        m.textContent = '✅ DEMO10 যুক্ত হয়েছে — ১০% ছাড়';
+      } else {
+        promoPct = 0;
+        m.className = 'msg err';
+        m.textContent = c ? 'ভুল প্রোমো কোড (ডেমোতে DEMO10 দিন)' : 'প্রোমো কোড লিখুন';
+      }
+      updatePrice();
+    }
+    function fakePay(method) {
+      const phone = $('buy-phone').value.trim();
+      if (phone.length < 10) return toast('আগে মোবাইল নম্বর লিখুন (ডেমো)');
+      document.querySelectorAll('#buy-body .pay').forEach(b => { b.disabled = true; });
+      const res = $('buy-result');
+      res.className = 'm-result';
+      res.innerHTML = '<span class="spin"></span>ডেমো পেমেন্ট যাচাই হচ্ছে...';
+      setTimeout(() => {
+        const code = newCode();
+        codes.set(code, { mins: buyPkg.mins, name: buyPkg.name });
+        renderCodes();
+        $('buy-body').classList.add('hidden');
+        res.innerHTML = `
+          ✅ ডেমো পেমেন্ট সফল (${method})
+          <small>কোনো টাকা কাটা হয়নি — এটি শুধু দেখানোর জন্য</small>
+          <div class="code-box">${code}</div>
+          <button class="btn-primary" style="margin-top:0" onclick="useCode('${code}')">এখনই কানেক্ট করুন</button>`;
+      }, 1600);
+    }
+    function useCode(code) {
+      closeModal('buy-modal');
+      $('p-code').value = code;
+      connectWith(code);
+      $('p-code').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /* ---------- Status ---------- */
+    function openStatus() {
+      $('st-code').value = '';
+      $('st-res').textContent = 'কোড দিয়ে বাকি সময় ও প্যাকেজ দেখুন';
+      openModal('status-modal');
+    }
+    function checkStatus() {
+      const c = $('st-code').value.trim().toUpperCase();
+      const r = $('st-res');
+      if (!c) { r.textContent = 'কোড লিখুন'; return; }
+      if (session && session.code === c) { r.innerHTML = `✅ সক্রিয় • বাকি: <b>${fmtTime(session.endAt - Date.now())}</b>`; return; }
+      if (c === 'DEMO') { r.innerHTML = 'DEMO কোড • মেয়াদ ১ ঘণ্টা (ডেমো)'; return; }
+      const v = codes.get(c);
+      r.innerHTML = v ? `⏳ এখনো ব্যবহার হয়নি • প্যাকেজ: <b>${v.name}</b>` : '❌ এই কোড পাওয়া যায়নি';
+    }
+
+    /* ---------- Portal slider ---------- */
+    let sl = 0;
+    setInterval(() => {
+      sl = 1 - sl;
+      $('sl-0').classList.toggle('on', sl === 0);
+      $('sl-1').classList.toggle('on', sl === 1);
+      $('dt-0').classList.toggle('on', sl === 0);
+      $('dt-1').classList.toggle('on', sl === 1);
+    }, 4000);
+
+    /* ---------- Init ---------- */
+    renderStatic();
+    renderPills();
+    renderCodes();
+    renderPortalPkgs();
+    renderRouters();
+    drawChart();
+    setView(new URLSearchParams(location.search).get('view') === 'portal' ? 'portal' : 'dashboard');
+  </script>
+</body>
+</html>
