@@ -968,7 +968,11 @@ upd() {
 }
 upd || say "⚠ কিছু প্যাকেজ-ফিড আপডেট হয়নি (সম্ভবত একটি অপ্রয়োজনীয় ফিড), ইনস্টল চালিয়ে যাচ্ছি"
 is_installed() {
-  if [ "$PM" = apk ]; then apk info -e "$1" >/dev/null 2>&1; else opkg status "$1" 2>/dev/null | grep -q "ok installed"; fi
+  case "$1" in
+    uhttpd|opennds|curl) command -v "$1" >/dev/null 2>&1 && return 0 ;;
+    ca-bundle) [ -f /etc/ssl/certs/ca-certificates.crt ] && return 0 ;;
+  esac
+  if [ "$PM" = apk ]; then apk info -e "$1" >/dev/null 2>&1; else opkg status "$1" 2>/dev/null | grep -Eq "Status:.*(ok|user|hold) installed"; fi
 }
 inst() {
   if is_installed "$1"; then say "✓ $1 আগে থেকেই আছে"; return 0; fi
