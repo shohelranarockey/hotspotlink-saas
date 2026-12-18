@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>রাউটার কানেক্ট ও ব্যবহার গাইড — AmarHotspot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F172A;
+      --teal: #0F766E;
+      --teal-2: #14B8A6;
+      --sky: #0284C7;
+      --cyan: #22D3EE;
+      --emerald: #10B981;
+      --rose: #F43F5E;
+      --amber: #F59E0B;
+      --bg: #EEF2F7;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --grad: linear-gradient(135deg, #0F766E 0%, #0284C7 100%);
+      --shadow-sm: 0 6px 18px -8px rgba(15, 23, 42, .14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .hidden { display: none !important; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+
+    /* ---------- Top bar ---------- */
+    .top {
+      position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+    }
+    .top-in { max-width: 760px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center;
+      background: var(--grad); color: #fff; font-size: 15px; box-shadow: 0 4px 12px rgba(15, 118, 110, .3);
+    }
+    .navlinks { display: flex; gap: 6px; align-items: center; font-size: 11px; font-weight: 800; }
+    .navlinks a { padding: 6px 10px; border-radius: 999px; background: #F1F5F9; color: #334155; transition: background .2s; white-space: nowrap; }
+    .navlinks a:hover { background: #E2E8F0; }
+    .navlinks a.dash { background: var(--navy); color: var(--cyan); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      margin-top: 16px; position: relative; overflow: hidden; color: #fff; border-radius: 28px; padding: 22px 20px;
+      background: radial-gradient(600px 300px at 90% -10%, rgba(34, 211, 238, .3), transparent 60%), linear-gradient(135deg, #0F172A, #0F766E 60%, #0284C7);
+      box-shadow: 0 24px 40px -22px rgba(15, 23, 42, .5);
+    }
+    .hero::after {
+      content: ""; position: absolute; right: -40px; bottom: -40px; width: 180px; height: 180px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, .18), transparent 70%); animation: drift 10s ease-in-out infinite;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, .14); color: #A5F3FC; font-size: 11px; font-weight: 800;
+    }
+    .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); animation: ping 2s infinite; }
+    .hero h1 { margin-top: 12px; font-size: 26px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; }
+    .hero p.lead { margin-top: 8px; font-size: 13.5px; color: #E2E8F0; }
+    .needs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+    .need {
+      background: rgba(0, 0, 0, .22); border: 1px solid rgba(255, 255, 255, .1); border-radius: 16px; padding: 10px 8px;
+      text-align: center; font-size: 11.5px; font-weight: 700; color: #E0F2FE;
+    }
+    .need b { display: block; font-size: 20px; margin-bottom: 2px; }
+    .progress { margin-top: 16px; }
+    .bar { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+    .bar i {
+      display: block; height: 100%; width: 0%; border-radius: 99px;
+      background: linear-gradient(90deg, #5EEAD4, #22D3EE); transition: width .6s cubic-bezier(.2, .8, .2, 1);
+      box-shadow: 0 0 14px rgba(94, 234, 212, .6);
+    }
+    .pg-text { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; color: #CCFBF1; }
+    .device { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dev-btn {
+      padding: 12px; border-radius: 16px; font-size: 13px; font-weight: 800; background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .18); color: #E2E8F0; transition: all .25s;
+    }
+    .dev-btn.on { background: #fff; color: var(--navy); border-color: #fff; box-shadow: 0 10px 20px -10px rgba(0, 0, 0, .4); }
+    .dev-note { margin-top: 8px; font-size: 11px; color: #CCFBF1; text-align: center; }
+
+    /* ---------- Cards ---------- */
+    .section { margin-top: 18px; }
+    .card {
+      background: #fff; border-radius: 24px; padding: 20px; border: 1px solid rgba(148, 163, 184, .18); box-shadow: var(--shadow-sm);
+    }
+    .h2 { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .h2 small { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: auto; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    /* ---------- Roadmap ---------- */
+    .road { position: relative; margin-top: 16px; display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px 10px; scrollbar-width: none; }
+    .road::-webkit-scrollbar { display: none; }
+    .road::before {
+      content: ""; position: absolute; left: 22px; right: 22px; top: 34px; height: 3px; border-radius: 3px; background: #E2E8F0;
+    }
+    .road-fill {
+      position: absolute; left: 22px; top: 34px; height: 3px; border-radius: 3px; width: 0;
+      background: linear-gradient(90deg, #14B8A6, #0284C7); transition: width .6s ease;
+    }
+    .node {
+      position: relative; z-index: 1; flex: 0 0 74px; text-align: center; font-size: 10.5px; font-weight: 700; color: #475569;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .node .c {
+      width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; font-size: 18px;
+      background: #fff; border: 2px solid #CBD5E1; transition: all .35s;
+    }
+    .node.done .c { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 8px 16px -8px rgba(15, 118, 110, .6); }
+    .node:hover .c { transform: translateY(-2px); }
+    .node.done { color: var(--teal); }
+
+    /* ---------- Diagram ---------- */
+    .diagram { background: var(--navy); border-radius: 20px; padding: 12px; margin-top: 14px; }
+    .diagram svg { width: 100%; height: auto; display: block; }
+
+    /* ---------- Steps ---------- */
+    .step { scroll-margin-top: 90px; }
+    .step-head { display: flex; align-items: center; gap: 12px; }
+    .step-badge {
+      width: 38px; height: 38px; border-radius: 13px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--grad); color: #fff; font-weight: 800; font-size: 16px; box-shadow: 0 6px 14px -6px rgba(15, 118, 110, .6);
+    }
+    .step h3 { font-size: 16px; font-weight: 800; line-height: 1.35; }
+    .step-tag { font-size: 10.5px; font-weight: 800; color: var(--sky); text-transform: uppercase; letter-spacing: .06em; }
+    .sub-h { margin-top: 14px; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    ol.do { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 8px; }
+    ol.do li {
+      counter-increment: s; position: relative; padding: 10px 12px 10px 46px; border-radius: 14px; background: #F8FAFC;
+      border: 1px solid #EEF2F7; font-size: 13.5px; font-weight: 600; color: #1E293B;
+    }
+    ol.do li::before {
+      content: counter(s); position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px;
+      border-radius: 50%; background: #CCFBF1; color: var(--teal); font-size: 12px; font-weight: 800; display: grid; place-items: center;
+    }
+    .see {
+      margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46;
+      font-size: 13px; font-weight: 700;
+    }
+    .see::before { content: "✅ কী দেখবেন: "; font-weight: 800; }
+    .warn {
+      margin-top: 10px; padding: 11px 13px; border-radius: 16px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E;
+      font-size: 12.5px; font-weight: 600;
+    }
+    .warn b { color: #78350F; }
+    .tip {
+      margin-top: 10px; padding: 11px 13px; border-radius: 16px; background: #F0F9FF; border: 1px solid #BAE6FD; color: #075985;
+      font-size: 12.5px; font-weight: 600;
+    }
+    .picture { margin-top: 14px; border-radius: 20px; background: #F1F5F9; border: 1px solid var(--line); padding: 14px; overflow: hidden; }
+    .picture-cap { font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+    .code-box {
+      background: #0F172A; color: #67E8F9; border-radius: 14px; padding: 11px 13px; font-family: ui-monospace, monospace;
+      font-size: 12px; line-height: 1.5; overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+    }
+    .btn-copy {
+      width: 100%; margin-top: 8px; padding: 12px; border-radius: 14px; background: var(--grad); color: #fff; font-size: 13px;
+      font-weight: 800; box-shadow: 0 10px 18px -10px rgba(15, 118, 110, .6); transition: transform .15s;
+    }
+    .btn-copy:active { transform: scale(.97); }
+    .done-row {
+      margin-top: 14px; display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 16px;
+      background: #F8FAFC; border: 1.5px dashed #CBD5E1; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .done-row input { width: 20px; height: 20px; accent-color: var(--teal); flex-shrink: 0; }
+    .done-row:has(input:checked) { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+
+    /* ---------- Video slots ---------- */
+    .video { margin-top: 14px; }
+    .vlabel { font-size: 12px; font-weight: 800; color: var(--sky); margin-bottom: 6px; }
+    .vbox { position: relative; width: 100%; border-radius: 18px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+    .vbox iframe, .vbox video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { padding: 7px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); color: #fff; transition: background .2s; }
+    .chip:hover { background: rgba(255, 255, 255, .26); }
+
+    /* ---------- Animated pictures ---------- */
+    /* Step 1: browser address bar */
+    .browser { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #CBD5E1; box-shadow: 0 10px 22px -14px rgba(15, 23, 42, .35); }
+    .b-top { display: flex; gap: 5px; padding: 9px 10px; background: #F1F5F9; }
+    .b-top i { width: 9px; height: 9px; border-radius: 50%; background: #CBD5E1; }
+    .b-top i:first-child { background: #F87171; }
+    .b-top i:nth-child(2) { background: #FBBF24; }
+    .b-top i:nth-child(3) { background: #34D399; }
+    .addr { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid #E2E8F0; font-size: 13px; }
+    .typed {
+      display: inline-block; overflow: hidden; white-space: nowrap; width: 0; font-family: ui-monospace, monospace;
+      font-weight: 700; color: #0F766E; animation: typing 3.4s steps(18, end) infinite;
+    }
+    .go { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--teal); }
+    .page { padding: 14px; min-height: 84px; background: linear-gradient(180deg, #fff, #F8FAFC); }
+    .page .t { font-size: 13px; font-weight: 800; }
+    .page .ok {
+      margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; background: var(--emerald); color: #fff;
+      font-size: 11.5px; font-weight: 800; padding: 6px 11px; border-radius: 10px; opacity: 0; animation: showLate 3.4s infinite;
+    }
+    @keyframes typing { 0% { width: 0; } 55%, 100% { width: 18ch; } }
+    @keyframes showLate { 0%, 58% { opacity: 0; transform: translateY(6px); } 74%, 100% { opacity: 1; transform: none; } }
+
+    /* Step 2: LuCI settings */
+    .luci { background: #fff; border-radius: 16px; border: 1px solid #CBD5E1; padding: 12px; display: grid; gap: 10px; font-size: 12px; }
+    .luci .crumb { background: var(--navy); color: #fff; font-weight: 800; padding: 8px 10px; border-radius: 10px; font-size: 11.5px; }
+    .luci .box { border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px; display: grid; gap: 7px; }
+    .luci .fld { display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 9px; padding: 6px 9px; font-size: 11.5px; }
+    .luci .fld b { font-family: ui-monospace, monospace; color: var(--teal); }
+    .luci .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+    .btn-pulse {
+      display: inline-flex; align-items: center; gap: 5px; color: #fff; font-weight: 800; font-size: 11px; padding: 6px 11px; border-radius: 9px;
+      animation: pulseRing 1.8s ease-in-out infinite;
+    }
+    .btn-pulse.save { background: var(--teal); }
+    .btn-pulse.sync { background: var(--sky); animation-delay: .9s; }
+    .tap { display: inline-block; animation: tapBounce 1.2s ease-in-out infinite; }
+
+    /* Step 3: cable diagram */
+    .cable svg { width: 100%; height: auto; display: block; }
+    .dash-flow { stroke-dasharray: 6 6; animation: dashFlow 1.1s linear infinite; }
+
+    /* Step 4: dashboard mini */
+    .dash-mini { background: #fff; border-radius: 16px; border: 1px solid #CBD5E1; overflow: hidden; display: grid; grid-template-columns: 110px 1fr; }
+    .dm-side { background: var(--navy); padding: 10px 8px; display: grid; gap: 6px; align-content: start; }
+    .dm-side div { font-size: 10px; font-weight: 700; color: #94A3B8; padding: 6px 7px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dm-side div.hl { background: linear-gradient(135deg, #0891B2, #0284C7); color: #fff; animation: pulseRing 1.8s ease-in-out infinite; }
+    .dm-main { padding: 12px; display: grid; gap: 9px; align-content: start; }
+    .dm-input { border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; color: #0F766E; }
+    .dm-btn { background: #0891B2; color: #fff; font-size: 11px; font-weight: 800; padding: 8px; border-radius: 10px; text-align: center; }
+    .dm-btn.pulse { background: linear-gradient(135deg, #0891B2, #0284C7); animation: pulseRing 1.8s ease-in-out infinite; display: flex; justify-content: center; align-items: center; gap: 5px; }
+    .dm-code { opacity: 0; animation: popIn .6s 1.2s infinite alternate; }
+    .dm-code .code-box { font-size: 10.5px; padding: 9px 10px; }
+    @media (max-width: 480px) {
+      .dash-mini { grid-template-columns: 1fr; }
+      .dm-side { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
+    }
+
+    /* Step 5: SSH apps */
+    .termius { background: #0F172A; color: #fff; border-radius: 16px; padding: 12px; display: grid; gap: 8px; }
+    .termius .hd { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; color: #67E8F9; }
+    .termius .fields { background: #1E293B; border-radius: 12px; padding: 9px 11px; display: grid; gap: 6px; font-family: ui-monospace, monospace; font-size: 11.5px; }
+    .termius .fields div { display: flex; justify-content: space-between; gap: 8px; }
+    .termius .fields span:first-child { color: #94A3B8; }
+    .termius .fields span:last-child { font-weight: 700; color: #fff; }
+    .termius .connect { justify-self: end; background: var(--emerald); color: #0F172A; font-weight: 800; font-size: 11px; padding: 6px 12px; border-radius: 9px; animation: pulseRing 1.8s ease-in-out infinite; }
+    .term { background: #000; color: #34D399; border-radius: 16px; padding: 12px; font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.7; }
+    .term .hint { color: #94A3B8; font-size: 10.5px; }
+    .term .cyan { color: #67E8F9; font-weight: 700; }
+    .term .amber { color: #FCD34D; font-weight: 700; }
+    .cursor-blink { display: inline-block; width: 8px; height: 13px; background: #67E8F9; vertical-align: -2px; animation: blinkCur 1s steps(1) infinite; }
+
+    /* Step 6: install output */
+    .out { background: #000; color: #34D399; border-radius: 16px; padding: 12px; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.7; overflow-x: auto; }
+    .out .l { opacity: 0; white-space: pre-wrap; word-break: break-all; }
+    .out .sky { color: #67E8F9; font-weight: 800; }
+    .out .gray { color: #94A3B8; }
+    .play .out .l { animation: lineIn .45s var(--d, 0s) both; }
+
+    /* Step 7: checklist */
+    .checks { display: grid; gap: 8px; }
+    .ck {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #ECFDF5;
+      border: 1px solid #A7F3D0; font-size: 12.5px; font-weight: 700; color: #065F46; opacity: 0;
+    }
+    .ck .mk {
+      width: 22px; height: 22px; border-radius: 50%; background: var(--emerald); color: #fff; font-size: 12px; font-weight: 800;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .ck small { display: block; font-size: 10.5px; font-weight: 600; color: #047857; }
+    .play .ck { animation: tickIn .45s var(--d, 0s) both; }
+
+    /* Step 8: three phones */
+    .phones { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 4px; }
+    .ph {
+      background: #1E293B; border-radius: 18px; padding: 8px 4px; text-align: center; color: #fff; font-size: 10.5px; font-weight: 800;
+      border: 2px solid #334155; opacity: 0;
+    }
+    .ph .scr { height: 46px; border-radius: 10px; margin-bottom: 6px; display: grid; place-items: center; font-size: 18px; }
+    .ph:nth-child(1) .scr { background: #0E7490; }
+    .ph:nth-child(3) .scr { background: #4338CA; }
+    .ph:nth-child(5) .scr { background: #047857; }
+    .arr { color: var(--cyan); font-size: 16px; font-weight: 800; opacity: 0; }
+    .play .ph { animation: popIn .5s var(--d, 0s) both; }
+    .play .arr { animation: popIn .4s var(--d, 0s) both; }
+
+    /* ---------- Manual & troubleshooting (accordions) ---------- */
+    .acc { margin-top: 10px; display: grid; gap: 8px; }
+    .acc details { background: #F8FAFC; border: 1px solid #EEF2F7; border-radius: 16px; overflow: hidden; }
+    .acc summary {
+      list-style: none; cursor: pointer; padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 13.5px; font-weight: 800;
+    }
+    .acc summary::-webkit-details-marker { display: none; }
+    .acc summary .chev { color: var(--teal); transition: transform .25s; }
+    .acc details[open] summary .chev { transform: rotate(180deg); }
+    .acc .body { padding: 0 14px 14px; font-size: 13px; color: #334155; display: grid; gap: 8px; animation: fadeIn .3s ease; }
+    .acc .body p { line-height: 1.6; }
+    .acc .body code { background: #E2E8F0; padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+    .acc .body .code-box { font-size: 11.5px; }
+    .tag-r { display: inline-block; font-size: 10px; font-weight: 800; color: #BE123C; background: #FFF1F2; padding: 2px 8px; border-radius: 99px; margin-right: 6px; }
+
+    .toast {
+      position: fixed; top: 74px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #67E8F9;
+      font-size: 12px; font-weight: 800; padding: 10px 18px; border-radius: 999px; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .4);
+      z-index: 60; opacity: 0; transition: opacity .25s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+    footer { text-align: center; font-size: 12px; color: #94A3B8; padding: 24px 0 36px; }
+    footer strong { color: #475569; }
+
+    /* ---------- Device toggle visibility ---------- */
+    .is-pc .only-mob { display: none !important; }
+    .is-mob .only-pc { display: none !important; }
+
+    /* ---------- Motion ---------- */
+    @keyframes drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-20px, -14px); } }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .6); } 70%, 100% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); } }
+    @keyframes pulseRing { 0%, 100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, .45); transform: scale(1); } 50% { box-shadow: 0 0 0 7px rgba(20, 184, 166, 0); transform: scale(1.03); } }
+    @keyframes tapBounce { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-2px, -4px) scale(.9); } }
+    @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+    @keyframes blinkCur { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes popIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+    @keyframes lineIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+    @keyframes tickIn { from { opacity: 0; transform: translateX(-12px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .ck, .ph, .arr, .out .l { opacity: 1 !important; }
+    }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 560px) {
+      .navlinks a.hide-sm { display: none; }
+      .hero h1 { font-size: 22px; }
+      .phones { grid-template-columns: 1fr; }
+      .arr { transform: rotate(90deg); justify-self: center; }
+    }
+  </style>
+</head>
+<body class="is-mob">
+
+  <div id="toast" class="toast">কপি হয়েছে ✅</div>
+
+  <header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <span class="logo">📶</span>
+        <span id="g-brand">AmarHotspot</span>
+      </div>
+      <nav class="navlinks">
+        <a href="#overview">এক নজরে</a>
+        <a href="#steps">ধাপে ধাপে</a>
+        <a class="hide-sm" href="#manual">ব্যবহার</a>
+        <a class="hide-sm" href="#trouble">সমস্যা</a>
+        <a class="dash" href="/">← ড্যাশবোর্ড</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- HERO -->
+    <section class="hero">
+      <span class="badge"><span class="dot"></span>ছবি ও অ্যানিমেশনসহ সহজ বাংলা গাইড</span>
+      <h1>১০ মিনিটে আপনার রাউটার চালু করুন</h1>
+      <p class="lead">প্রথমে নিচের পুরো কাজটি এক নজরে দেখে নিন। তারপর ধাপে ধাপে এগোলেই কোনো কম্পিউটার ছাড়াই রাউটার চালু হয়ে যাবে।</p>
+
+      <div class="needs">
+        <div class="need"><b>🧭</b>OpenWrt রাউটার<br>(১৬MB+ Flash)</div>
+        <div class="need"><b>🔌</b>ইন্টারনেট<br>তার</div>
+        <div class="need"><b>📱</b>মোবাইল বা<br>💻 কম্পিউটার</div>
+      </div>
+
+      <div class="progress">
+        <div class="bar"><i id="bar"></i></div>
+        <span class="pg-text" id="pg-text">০/৮ ধাপ শেষ</span>
+      </div>
+
+      <div class="device" role="group" aria-label="আপনি কী দিয়ে সেটআপ করবেন">
+        <button class="dev-btn" id="btn-mob" onclick="setDev('mob')">📱 মোবাইল দিয়ে</button>
+        <button class="dev-btn" id="btn-pc" onclick="setDev('pc')">💻 কম্পিউটার দিয়ে</button>
+      </div>
+      <div class="dev-note">আপনার পছন্দ অনুযায়ী ধাপগুলো দেখাবে</div>
+
+      <div id="vid-intro" class="video hidden"></div>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="section card">
+      <div class="h2">🗺️ পুরো কাজ এক নজরে <small>ধাপে চাপলে সেখানে যাবে</small></div>
+      <p class="muted" style="margin-top:4px">মোট ৮টি ধাপ। প্রতিটি ধাপ শেষ করে নিচের বক্সে টিক দিলে এখানে সবুজ হবে।</p>
+
+      <div class="road" id="road">
+        <div class="road-fill" id="road-fill"></div>
+        <a class="node" href="#s1" data-n="1"><span class="c">🔍</span>OpenWrt<br>চেক</a>
+        <a class="node" href="#s2" data-n="2"><span class="c">🔐</span>পাসওয়ার্ড<br>ও সময়</a>
+        <a class="node" href="#s3" data-n="3"><span class="c">🔌</span>তার<br>লাগানো</a>
+        <a class="node" href="#s4" data-n="4"><span class="c">📋</span>ড্যাশবোর্ড<br>থেকে কমান্ড</a>
+        <a class="node" href="#s5" data-n="5"><span class="c">🖥️</span>রাউটারে<br>ঢুকুন</a>
+        <a class="node" href="#s6" data-n="6"><span class="c">⚡</span>কমান্ড<br>চালান</a>
+        <a class="node" href="#s7" data-n="7"><span class="c">✅</span>৬টি টিক<br>দেখুন</a>
+        <a class="node" href="#s8" data-n="8"><span class="c">📶</span>Wi-Fi<br>পরীক্ষা</a>
+      </div>
+    </section>
+
+    <!-- SYSTEM DIAGRAM -->
+    <section class="section card">
+      <div class="h2">🧠 পুরো সিস্টেম কীভাবে কাজ করে?</div>
+      <p class="muted" style="margin-top:6px">কাস্টমার Wi-Fi-তে যুক্ত হলেই পোর্টাল আসে। ভাউচার বা বিকাশ দিলে নেট চালু হয়।</p>
+      <div class="diagram">
+        <svg viewBox="0 0 360 125" aria-label="সিস্টেম ডায়াগ্রাম">
+          <rect x="8" y="18" width="68" height="74" rx="10" fill="#1E293B" stroke="#22D3EE" stroke-width="2"/>
+          <text x="42" y="47" text-anchor="middle" font-size="16">📱</text>
+          <text x="42" y="65" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">কাস্টমার</text>
+          <text x="42" y="79" text-anchor="middle" font-size="9" fill="#94A3B8">Wi-Fi যুক্ত</text>
+          <path d="M79 55 L112 55" stroke="#22D3EE" stroke-width="2.5" class="dash-flow"/>
+          <text x="95" y="45" text-anchor="middle" font-size="9" font-weight="bold" fill="#22D3EE">WiFi</text>
+          <rect x="115" y="16" width="104" height="78" rx="12" fill="#0F766E" stroke="#34D399" stroke-width="2"/>
+          <text x="167" y="45" text-anchor="middle" font-size="16">📡</text>
+          <text x="167" y="64" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">OpenWrt রাউটার</text>
+          <text x="167" y="79" text-anchor="middle" font-size="8.5" fill="#A7F3D0">পোর্টাল ও স্পিড কন্ট্রোল</text>
+          <path d="M222 38 L254 28" stroke="#38BDF8" stroke-width="2.2" class="dash-flow"/>
+          <rect x="256" y="10" width="95" height="34" rx="9" fill="#0284C7"/>
+          <text x="303" y="31" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">🌐 ISP ইন্টারনেট</text>
+          <path d="M222 68 L254 78" stroke="#34D399" stroke-width="2.2" class="dash-flow"/>
+          <rect x="256" y="54" width="95" height="40" rx="9" fill="#4338CA"/>
+          <text x="303" y="72" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">☁️ আপনার ড্যাশবোর্ড</text>
+          <text x="303" y="86" text-anchor="middle" font-size="8" fill="#C7D2FE">ভাউচার ও টাকা</text>
+          <rect x="8" y="102" width="343" height="18" rx="6" fill="#FACC15"/>
+          <text x="179" y="114" text-anchor="middle" font-size="9" font-weight="bold" fill="#0F172A">রাউটার নিজেই ক্লাউডে খোঁজ নেয় — কোনো পোর্ট খুলতে হয় না</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- STEPS -->
+    <section id="steps" class="section" style="display:grid;gap:14px">
+
+      <!-- STEP 1 -->
+      <article id="s1" class="card step">
+        <div class="step-head">
+          <span class="step-badge">১</span>
+          <div><div class="step-tag">ধাপ ১</div><h3>রাউটারে OpenWrt আছে কিনা দেখুন</h3></div>
+        </div>
+        <div class="sub-h">কী করবেন</div>
+        <ol class="do">
+          <li>রাউটারের Wi-Fi বা তারের মাধ্যমে মোবাইলটি যুক্ত করুন।</li>
+          <li>Chrome ব্রাউজারের ঠিকানার ঘরে <code>192.168.1.1</code> লিখে <b>Go</b> চাপুন।</li>
+        </ol>
+        <div class="picture">
+          <div class="picture-cap">ছবিতে দেখুন:</div>
+          <div class="browser">
+            <div class="b-top"><i></i><i></i><i></i></div>
+            <div class="addr">
+              <span>🔒</span>
+              <span class="typed">http://192.168.1.1</span>
+              <span class="go">Go ➔</span>
+            </div>
+            <div class="page">
+              <div class="t">OpenWrt / LuCI লগইন পেজ</div>
+              <span class="ok">✓ এটা দেখলে পরের ধাপে যান</span>
+            </div>
+          </div>
+        </div>
+        <div class="see">OpenWrt (LuCI) লগইন পেজ আসবে। Username হবে <b>root</b>। প্রথমবার Password ফাঁকা থাকতে পারে।</div>
+        <div class="warn"><b>নোট:</b> রাউটারে যদি TP-Link/Xiaomi-এর নিজের সফটওয়্যার থাকে, তাহলে আগে OpenWrt ইনস্টল করতে হবে। দেখুন <code>openwrt.org/toh/start</code>।</div>
+        <div id="vid-s1" class="video hidden"></div>
+        <label class="done-row"><input type="checkbox" data-step="1" /> এই ধাপ শেষ হয়েছে</label>
+      </article>
+
+      <!-- STEP 2 -->
+      <article id="s2" class="card step">
+        <div class="step-head">
+          <span class="step-badge">২</span>
+          <div><div class="step-tag">ধাপ ২</div><h3>রাউটারের পাসওয়ার্ড ও ঘড়ি ঠিক করুন</h3></div>
+        </div>
+        <div class="sub-h">কী করবেন</div>
+        <ol class="do">
+          <li><b>System → Administration → Router Password</b>-এ যান।</li>
+          <li>নতুন পাসওয়ার্ড <b>দুইবার</b> লিখুন (Password ও Confirmation)। এটি লিখে রাখুন, পরে SSH-তে লাগবে।</li>
+          <li><b>Save</b> চাপুন।</li>
+          <li><b>System → System → Time</b>-এ যান, <b>Sync with browser</b> চাপুন।</li>
+        </ol>
+        <div class="picture">
+          <div class="picture-cap">ছবিতে দেখুন:</div>
+          <div class="luci">
+            <div class="crumb">System › Administration › Router Password</div>
+            <div class="box">
+              <div class="fld"><span>Password:</span><b>আপনার_পাসওয়ার্ড</b></div>
+              <div class="fld"><span>Confirmation:</span><b>একই_পাসওয়ার্ড</b></div>
+              <div class="row"><span></span><span class="btn-pulse save">Save <span class="tap">👆</span></span></div>
+            </div>
+            <div class="box row">
+              <div><div style="font-weight:800">System › System › Time</div><div class="muted" style="font-size:11px">ঘড়ি ঠিক না থাকলে কমান্ড চলবে না</div></div>
+              <span class="btn-pulse sync">Sync with browser <span class="tap">👆</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="see">সময় বর্তমান সময়ের সাথে মিলবে। পাসওয়ার্ড সেভ হলে নতুন পাসওয়ার্ড দিয়েই রাউটারে ঢুকতে হবে।</div>
+        <div id="vid-s2" class="video hidden"></div>
+        <label class="done-row"><input type="checkbox" data-step="2" /> এই ধাপ শেষ হয়েছে</label>
+      </article>
+
+      <!-- STEP 3 -->
+      <article id="s3" class="card step">
+        <div class="step-head">
+          <span class="step-badge">৩</span>
+          <div><div class="step-tag">ধাপ ৩</div><h3>তারটি ঠিকমতো লাগান</h3></div>
+        </div>
+        <div class="sub-h">কী করবেন</div>
+        <ol class="do">
+          <li>ISP-র ইন্টারনেট তার রাউটারের <b>নীল WAN</b> পোর্টে লাগান।</li>
+          <li>মোবাইল বা কম্পিউটার রাউটারের Wi-Fi-তে যুক্ত রাখুন।</li>
+        </ol>
+        <div class="picture cable">
+          <div class="picture-cap">ছবিতে দেখুন (লাল রেখায় ইন্টারনেট চলছে):</div>
+          <svg viewBox="0 0 360 115" aria-label="তার লাগানোর ছবি">
+            <rect x="8" y="28" width="84" height="48" rx="10" fill="#1E293B" stroke="#94A3B8" stroke-width="1.8"/>
+            <text x="50" y="48" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">ISP মডেম</text>
+            <text x="50" y="63" text-anchor="middle" font-size="9" fill="#CBD5E1">ইন্টারনেট তার</text>
+            <path d="M94 52 L138 52" stroke="#F43F5E" stroke-width="3" class="dash-flow"/>
+            <circle r="4" fill="#FDA4AF"><animateMotion dur="1.6s" repeatCount="indefinite" path="M94 52 L138 52"/></circle>
+            <text x="116" y="42" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#FDA4AF">১. তার</text>
+            <rect x="140" y="18" width="122" height="72" rx="12" fill="#0F172A" stroke="#22D3EE" stroke-width="2"/>
+            <text x="201" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#67E8F9">OpenWrt রাউটার</text>
+            <rect x="148" y="46" width="38" height="28" rx="6" fill="#0284C7"/>
+            <text x="167" y="64" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">WAN</text>
+            <rect x="192" y="46" width="62" height="28" rx="6" fill="#334155"/>
+            <text x="223" y="64" text-anchor="middle" font-size="9" font-weight="bold" fill="#CBD5E1">LAN 1-4</text>
+            <path d="M265 52 L286 52" stroke="#34D399" stroke-width="2.5" class="dash-flow"/>
+            <circle r="3.5" fill="#6EE7B7"><animateMotion dur="1.2s" repeatCount="indefinite" path="M265 52 L286 52"/></circle>
+            <rect x="288" y="20" width="64" height="66" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+            <text x="320" y="46" text-anchor="middle" font-size="16">📱</text>
+            <text x="320" y="64" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#047857">২. ফোন</text>
+            <text x="320" y="77" text-anchor="middle" font-size="8" fill="#065F46">Wi-Fi যুক্ত</text>
+            <text x="180" y="106" text-anchor="middle" font-size="9" font-weight="bold" fill="#FACC15">টিপ: ফোনে YouTube চললে ইন্টারনেট ঠিক আছে!</text>
+          </svg>
+        </div>
+        <div class="see">ফোনে YouTube বা যেকোনো ওয়েবসাইট খুললে ইন্টারনেট চলবে। না চললে তার ও ISP মডেম আবার চেক করুন।</div>
+        <div id="vid-s3" class="video hidden"></div>
+        <label class="done-row"><input type="checkbox" data-step="3" /> এই ধাপ শেষ হয়েছে</label>
+      </article>
+
+      <!-- STEP 4 -->
+      <article id="s4" class="card step">
+        <div class="step-head">
+          <span class="step-badge">৪</span>
+          <div><div class="step-tag">ধাপ ৪</div><h3>ড্যাশবোর্ড থেকে ইনস্টল কমান্ড নিন</h3></div>
+        </div>
+        <div class="sub-h">কী করবেন</div>
+        <ol class="do">
+          <li>আপনার ড্যাশবোর্ডে লগইন করুন।</li>
+          <li>নিচের মেনু থেকে <b>Link Router</b> খুলুন।</li>
+          <li><b>Router ID</b> লিখুন (যেমন <code>rahim_wifi</code>) এবং <b>+ রাউটার যোগ করুন</b> চাপুন।</li>
+          <li><b>🔐 ইনস্টল কমান্ড তৈরি</b> চাপুন।</li>
+          <li>তৈরি হওয়া কমান্ডটি কপি করুন।</li>
+        </ol>
+        <div class="picture">
+          <div class="picture-cap">ছবিতে দেখুন:</div>
+          <div class="dash-mini">
+            <div class="dm-side">
+              <div>Dashboard</div>
+              <div class="hl">🔗 Link Router</div>
+              <div>Vouchers & QR</div>
+            </div>
+            <div class="dm-main">
+              <div class="dm-input">rahim_wifi</div>
+              <div class="dm-btn">+ রাউটার যোগ করুন</div>
+              <div class="dm-btn pulse">🔐 ইনস্টল কমান্ড তৈরি <span class="tap">👆</span></div>
+              <div class="dm-code">
+                <div class="code-box">wget -q -O /tmp/ah.sh "https://your-site/r/TOKEN" &amp;&amp; sh /tmp/ah.sh</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="warn"><b>গুরুত্বপূর্ণ:</b> এই কমান্ড <b>১৫ মিনিট</b> পর্যন্ত কাজ করে এবং একবারই চলে। সময় পার হয়ে গেলে ড্যাশবোর্ড থেকে নতুন কমান্ড বানান।</div>
+        <div class="tip">উপরের লিংকটি শুধু উদাহরণ। আপনার আসল কমান্ডটি সবসময় ড্যাশবোর্ড থেকেই নিন।</div>
+        <div id="vid-s4" class="video hidden"></div>
+        <label class="done-row"><input type="checkbox" data-step="4" /> এই ধাপ শেষ হয়েছে</label>
+      </article>
+
+      <!-- STEP 5 -->
+      <article id="s5" class="card step">
+        <div class="step-head">
+          <span class="step-badge">৫</span>
+          <div><div class="step-tag">ধাপ ৫</div><h3>রাউটারের ভেতরে ঢুকুন (SSH)</h3></div>
+        </div>
+
+        <div class="only-mob">
+          <div class="sub-h">📱 মোবাইলে — সবচেয়ে সহজ: Termius অ্যাপ (Play Store)</div>
+          <ol class="do">
+            <li>Termius খুলে নতুন Host যোগ করুন।</li>
+            <li>নিচের তথ্যগুলো বসান, তারপর <b>Connect</b> চাপুন।</li>
+          </ol>
+          <div class="picture">
+            <div class="picture-cap">ছবিতে দেখুন:</div>
+            <div class="termius">
+              <div class="hd"><span>Termius</span><span>সবচেয়ে সহজ</span></div>
+              <div class="fields">
+                <div style="--d:0s" class="tf"><span>Hostname / IP:</span><span>192.168.1.1</span></div>
+                <div><span>Port:</span><span>22</span></div>
+                <div><span>Username:</span><span style="color:#FCD34D">root</span></div>
+                <div><span>Password:</span><span style="color:#6EE7B7">ধাপ ২-এর পাসওয়ার্ড</span></div>
+              </div>
+              <span class="connect">Connect <span class="tap">👆</span></span>
+            </div>
+          </div>
+
+          <div class="sub-h" style="margin-top:14px">অথবা Termux অ্যাপ (f-droid.org থেকে নামান)</div>
+          <ol class="do">
+            <li>প্রথমবার এটি দিন। <code>[Y/n]</code> এলে <b>y</b> চাপুন:</li>
+          </ol>
+          <div id="cmd-termux" class="code-box" style="margin-top:8px">pkg update &amp;&amp; pkg install openssh</div>
+          <button class="btn-copy" onclick="copyEl('cmd-termux')">📋 Termux কমান্ড কপি করুন</button>
+          <ol class="do" style="margin-top:10px">
+            <li>এরপর রাউটারে ঢুকতে এটি দিন:</li>
+          </ol>
+          <div id="cmd-ssh-m" class="code-box" style="margin-top:8px">ssh root@192.168.1.1</div>
+          <button class="btn-copy" onclick="copyEl('cmd-ssh-m')">📋 SSH কমান্ড কপি করুন</button>
+        </div>
+
+        <div class="only-pc">
+          <div class="sub-h">💻 কম্পিউটারে — PowerShell বা Terminal খুলুন</div>
+          <ol class="do">
+            <li>নিচের কমান্ডটি লিখে Enter দিন:</li>
+          </ol>
+          <div id="cmd-ssh-p" class="code-box" style="margin-top:8px">ssh root@192.168.1.1</div>
+          <button class="btn-copy" onclick="copyEl('cmd-ssh-p')">📋 কপি করুন</button>
+        </div>
+
+        <div class="sub-h" style="margin-top:14px">কালো স্ক্রিনে এমন লেখা আসবে</div>
+        <div class="term" style="margin-top:8px">
+          <div class="hint">এই লেখাগুলো একের পর এক আসবে:</div>
+          <div>Are you sure you want to continue? <span class="amber">yes</span></div>
+          <div>root@192.168.1.1's password: <span class="hint">(অক্ষর দেখাবে না, লিখে Enter দিন)</span></div>
+          <div class="cyan">root@OpenWrt:~# <span class="cursor-blink"></span></div>
+        </div>
+        <div class="see">লাইনের শেষে <b>root@OpenWrt:~#</b> দেখলে রাউটারে ঢুকে গেছেন।</div>
+        <div id="vid-s5" class="video hidden"></div>
+        <label class="done-row"><input type="checkbox" data-step="5" /> এই ধাপ শেষ হয়েছে</label>
+      </article>
+
+      <!-- STEP 6 -->
+      <article id="s6" class="card step">
+        <div class="step-head">
+          <span class="step-badge">৬</span>
+          <div><div class="step-tag">ধাপ ৬</div><h3>কমান্ডটি Paste করে Enter দিন</h3></div>
+        </div>
+        <div class="sub-h">কী করবেন</div>
+        <ol class="do">
+          <li class="only-mob">কালো স্ক্রিনে আঙুল চেপে ধরে <b>Paste</b> দিন।</li>
+          <li class="only-pc">কালো স্ক্রিনে <b>Right-click</b> করে Paste দিন।</li>
+          <li><b>Enter</b> চাপুন এবং কয়েক মিনিট অপেক্ষা করুন।</li>
+          <li>শেষে <b>AmarHotspot Ready!</b> দেখলে কাজ শেষ।</li>
+        </ol>
+        <div class="picture" style="margin-top:14px">
+          <div class="picture-cap">ছবিতে দেখুন (একের পর এক আসবে):</div>
+          <div class="out">
+            <div class="l" style="--d:0s">root@OpenWrt:~# wget -q -O /tmp/ah.sh "https://your-site/r/TOKEN" &amp;&amp; sh /tmp/ah.sh</div>
+            <div class="l gray" style="--d:1.2s">=== Installing Agent ... ===</div>
+            <div class="l sky" style="--d:2.4s">=== AmarHotspot Ready! ===</div>
+          </div>
+        </div>
+        <div class="warn"><b>SSL / wget এরর এলে:</b> আগে নিচের লাইনটি চালান, তারপর আবার ধাপ ৬-এর কমান্ডটি দিন।</div>
+        <div class="code-box" id="cmd-ssl" style="margin-top:10px">opkg update &amp;&amp; opkg install libustream-mbedtls ca-bundle</div>
+        <button class="btn-copy" onclick="copyEl('cmd-ssl')">📋 SSL ঠিক করার কমান্ড কপি করুন</button>
+        <div id="vid-s6" class="video hidden"></div>
+        <label class="done-row"><input type="checkbox" data-step="6" /> এই ধাপ শেষ হয়েছে</label>
+      </article>
+
+      <!-- STEP 7 -->
+      <article id="s7" class="card step">
+        <div class="step-head">
+          <span class="step-badge">৭</span>
+          <div><div class="step-tag">ধাপ ৭</div><h3>ড্যাশবোর্ডে সবুজ টিকগুলো দেখুন</h3></div>
+        </div>
+        <div class="sub-h">কী করবেন</div>
+        <ol class="do">
+          <li>প্রায় ৩০ সেকেন্ড অপেক্ষা করুন।</li>
+          <li>ড্যাশবোর্ডের <b>Link Router</b> পেজে <b>Refresh</b> দিন।</li>
+        </ol>
+        <div class="picture">
+          <div class="picture-cap">ছবিতে দেখুন — ৬টি ধাপ একে একে সবুজ হবে:</div>
+          <div class="checks">
+            <div class="ck" style="--d:.2s"><span class="mk">✓</span><div>রাউটার যোগ করা হয়েছে</div></div>
+            <div class="ck" style="--d:.7s"><span class="mk">✓</span><div>এজেন্ট প্রথম যোগাযোগ করেছে</div></div>
+            <div class="ck" style="--d:1.2s"><span class="mk">✓</span><div>রাউটার এখন অনলাইন</div></div>
+            <div class="ck" style="--d:1.7s"><span class="mk">✓</span><div>ডায়াগনস্টিক ঠিক<small>openNDS ক্লায়েন্ট পড়া যাচ্ছে</small></div></div>
+            <div class="ck" style="--d:2.2s"><span class="mk">✓</span><div>অন্তত একটি কমান্ড / Authorize সফল<small>কমান্ড ঠিকমতো কাজ করেছে</small></div></div>
+            <div class="ck" style="--d:2.7s"><span class="mk">✓</span><div>এই রাউটারে অন্তত একটি ভাউচার সেশন<small>প্রথম কাস্টমার কানেক্ট হলে</small></div></div>
+          </div>
+        </div>
+        <div class="tip">শেষ দুটো টিক সাধারণত প্রথম কানেক্ট বা কমান্ড সফল হওয়ার পরে আসে। নিজে পরীক্ষা করতে একটি ভাউচার বানিয়ে কানেক্ট করে দেখতে পারেন।</div>
+        <div id="vid-s7" class="video hidden"></div>
+        <label class="done-row"><input type="checkbox" data-step="7" /> এই ধাপ শেষ হয়েছে</label>
+      </article>
+
+      <!-- STEP 8 -->
+      <article id="s8" class="card step">
+        <div class="step-head">
+          <span class="step-badge">৮</span>
+          <div><div class="step-tag">ধাপ ৮</div><h3>নিজের ফোনে Wi-Fi পরীক্ষা করুন</h3></div>
+        </div>
+        <div class="sub-h">কী করবেন</div>
+        <ol class="do">
+          <li>ফোনে রাউটারের খোলা Wi-Fi নামটি সিলেক্ট করুন।</li>
+          <li>পোর্টাল পেজ আসবে। ভাউচার, প্যাকেজ বা বিকাশ দিয়ে কানেক্ট করুন।</li>
+        </ol>
+        <div class="picture">
+          <div class="picture-cap">ছবিতে দেখুন:</div>
+          <div class="phones">
+            <div class="ph" style="--d:.1s"><div class="scr">📶</div>১. Wi-Fi যুক্ত</div>
+            <span class="arr" style="--d:.5s">➔</span>
+            <div class="ph" style="--d:.8s"><div class="scr">🎟️</div>২. পোর্টাল</div>
+            <span class="arr" style="--d:1.2s">➔</span>
+            <div class="ph" style="--d:1.5s"><div class="scr">✅</div>৩. নেট চালু!</div>
+          </div>
+        </div>
+        <div class="see">নেট চালু হলেই সেটআপ শেষ! 🎉 আর প্রয়োজন হলে ড্যাশবোর্ড থেকে প্যাকেজ ও ভাউচারের সেটিং বদলাতে পারবেন।</div>
+        <div id="vid-s8" class="video hidden"></div>
+        <label class="done-row"><input type="checkbox" data-step="8" /> এই ধাপ শেষ হয়েছে</label>
+      </article>
+    </section>
+
+    <!-- DASHBOARD MANUAL -->
+    <section id="manual" class="section card">
+      <div class="h2">📘 ড্যাশবোর্ডের কোন বাটনে কী হয়?</div>
+      <p class="muted" style="margin-top:4px">প্রতিটি অংশ খুলে দেখুন।</p>
+      <div id="vid-manual" class="video hidden"></div>
+      <div class="acc">
+        <details open>
+          <summary><span>🎟️ Vouchers & QR</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>একটি বা একসাথে ১০০টি ভাউচার বানাতে পারবেন।</p>
+            <p><b>🖨️ Print A4 (3-Col QR)</b> চাপলে এক পাতায় ৩ কলামে QR কার্ড প্রিন্ট হবে।</p>
+            <p><b>📤 WA</b> চাপলে PNG কার্ড WhatsApp-এ শেয়ার হবে।</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>💳 Pay & SMS</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>নিজের মার্চেন্ট অ্যাকাউন্ট না থাকলে <b>Use Central Auto Payment</b> চালু করুন। কাস্টমার অটো পেমেন্ট করবেন এবং টাকা আপনার Wallet-এ জমা হবে।</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>🎨 Portal Editor</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>পোর্টালের ছবি (প্রতিটি ১ MB-এর কম), রঙ ও নোটিশ বদলাতে পারবেন।</p>
+            <p><b>🌙 Night Happy Hour (2x Speed)</b> এবং <b>🎁 Viral Referral (+20% Time)</b> চালু বা বন্ধ করতে পারবেন।</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>🏠 Monthly Users</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>মাসিক হোম কাস্টমার যোগ করুন। মেয়াদ শেষ হলে অটো বন্ধ হবে।</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>🎛️ Settings & DNS</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p><b>TTL=1</b> চালু করলে হটস্পট শেয়ার বন্ধ থাকবে।</p>
+            <p><b>Safe DNS</b> চালু করলে অ্যাডাল্ট সাইট বন্ধ থাকবে।</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>🔗 Link Router</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>নতুন রাউটার যোগ করা এবং ইনস্টল কমান্ড তৈরি এখানেই হয়।</p>
+            <p>MAC Lock-এর পাশের <b>Reset</b> চাপলে রাউটার আনলক হয়। এটি লাগে যখন অন্য রাউটারে কমান্ড দিলে OFFLINE দেখায়।</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- TROUBLESHOOTING -->
+    <section id="trouble" class="section card">
+      <div class="h2">🛠️ সমস্যা ও সমাধান</div>
+      <p class="muted" style="margin-top:4px">আপনার সমস্যাটি খুঁজে নিন।</p>
+      <div id="vid-trouble" class="video hidden"></div>
+      <div class="acc">
+        <details>
+          <summary><span><span class="tag-r">ধাপ ৫</span>Host key verification failed</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>আগে অন্য রাউটারে ঢুকে থাকলে এই সমস্যা হয়।</p>
+            <div class="code-box">rm -f ~/.ssh/known_hosts</div>
+            <p>এটি চালিয়ে আবার <code>ssh root@192.168.1.1</code> দিন।</p>
+          </div>
+        </details>
+        <details>
+          <summary><span><span class="tag-r">ধাপ ৬</span>SSL বা wget এরর</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>নিচের কমান্ডটি চালান, তারপর আবার চেষ্টা করুন:</p>
+            <div class="code-box">opkg update &amp;&amp; opkg install libustream-mbedtls ca-bundle</div>
+          </div>
+        </details>
+        <details>
+          <summary><span><span class="tag-r">ধাপ ৪</span>কমান্ড "expired" বা "already used" দেখায়</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>কমান্ড ১৫ মিনিট পর্যন্ত কাজ করে এবং একবারই চলে। ড্যাশবোর্ড থেকে নতুন ইনস্টল কমান্ড বানিয়ে আবার দিন।</p>
+          </div>
+        </details>
+        <details>
+          <summary><span><span class="tag-r">ধাপ ৬</span>wget নেই বলে দেখায়</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>ড্যাশবোর্ডে ইনস্টল কমান্ড তৈরি হলে দুইটি কমান্ড আসে। দ্বিতীয়টি (<code>uclient-fetch</code> দিয়ে) ব্যবহার করুন।</p>
+          </div>
+        </details>
+        <details>
+          <summary><span><span class="tag-r">ধাপ ৮</span>পোর্টাল পপ-আপ আসে না</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>ব্রাউজারে <code>http://neverssl.com</code> খুলুন, অথবা <code>http://192.168.1.1:2080/cgi-bin/portal</code> খুলে দেখুন।</p>
+            <p>আগে থেকে Nodogsplash থাকলে এটি সরিয়ে রাউটার রিস্টার্ট দিন: <code>opkg remove nodogsplash</code></p>
+          </div>
+        </details>
+        <details>
+          <summary><span><span class="tag-r">ধাপ ৭</span>ড্যাশবোর্ডে রাউটার OFFLINE দেখায়</span><span class="chev">▾</span></summary>
+          <div class="body">
+            <p>সুরক্ষার জন্য প্রথম রাউটারের MAC লক থাকে। অন্য রাউটারে কমান্ড গেলে এমন হয়।</p>
+            <p>ড্যাশবোর্ডের <b>Link Router</b>-এ MAC Lock-এর পাশের <b>Reset</b> চাপুন।</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer>© 2026 <strong id="f-brand">AmarHotspot</strong> • OpenWrt Cloud SaaS</footer>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const BN = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    const bn = v => String(v).replace(/\d/g, d => BN[d]);
+    const STEPS = 8;
+    const DONE_KEY = 'hl_guide_done';
+    const DEV_KEY = 'hl_guide_dev';
+
+    /*
+      ভিডিও যোগ করার নিয়ম:
+      নিচের প্রতিটি জায়গায় ভিডিও লিংক বসান। দুই ধরনের লিংক চলবে:
+        • YouTube লিংক (যেমন https://youtu.be/xxxx) — ভিডিও নিজে থেকে দেখাবে
+        • mp4 / webm ফাইলের লিংক (যেমন /videos/install.mp4) — ফাইলটি public ফোল্ডারে রাখুন
+      খালি রাখলে ওই জায়গায় ভিডিও দেখাবে না।
+    */
+    const VIDEOS = {
+      intro: '/videos/router_install_bn.mp4',
+      s1: '', s2: '', s3: '', s4: '', s5: '', s6: '', s7: '', s8: '',
+      manual: '',
+      trouble: ''
+    };
+
+    // Bangla subtitles (WebVTT) for a video key. Empty = no subtitles.
+    const SUBS = {
+      intro: '/videos/router_install_bn.vtt'
+    };
+
+    // Jump-to buttons for the install walkthrough (seconds where each step starts)
+    const CHAPTER_JUMPS = [
+      ['১ ব্রাউজার', 0], ['২ পাসওয়ার্ড', 9], ['৩ তার', 18], ['৪ কমান্ড', 27],
+      ['৫ SSH', 36], ['৬ ইনস্টল', 45], ['৭ টিক', 54], ['৮ Wi-Fi', 63]
+    ];
+
+    function videoEmbed(url, subs) {
+      if (!url) return null;
+      const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+      if (yt) return `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="ভিডিও গাইড" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      if (/\.(mp4|webm)(\?|#|$)/i.test(url)) {
+        const track = subs ? `<track kind="subtitles" srclang="bn" label="বাংলা" src="${subs}" default>` : '';
+        return `<video src="${url}" controls playsinline preload="metadata">${track}</video>`;
+      }
+      return null;
+    }
+    function renderVideos() {
+      Object.keys(VIDEOS).forEach(key => {
+        const el = $('vid-' + key);
+        if (!el) return;
+        const html = videoEmbed(VIDEOS[key], SUBS[key]);
+        if (html) {
+          const jumps = key === 'intro'
+            ? `<div class="chips">${CHAPTER_JUMPS.map(([label, sec]) => `<button class="chip" data-seek="${sec}">${label}</button>`).join('')}</div>`
+            : '';
+          el.innerHTML = `<div class="vlabel">🎬 ইনস্টল ভিডিও — ধাপে ধাপে</div><div class="vbox">${html}</div>${jumps}`;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    // Toast + copy
+    let toastTimer;
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+    function fallbackCopy(txt, done) {
+      const el = document.createElement('textarea');
+      el.value = txt; el.style.position = 'fixed'; el.style.opacity = '0';
+      document.body.appendChild(el); el.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(el); done();
+    }
+    function copyEl(id) {
+      const txt = $(id).innerText.trim();
+      const done = () => showToast('কপি হয়েছে ✅');
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+      else fallbackCopy(txt, done);
+    }
+
+    // Jump to a step in the intro video
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-seek]');
+      if (!b) return;
+      const v = document.querySelector('#vid-intro video');
+      if (!v) return;
+      v.currentTime = Number(b.dataset.seek);
+      v.play().catch(() => {});
+    });
+
+    // Device toggle (mobile / PC)
+    function setDev(d) {
+      const pc = d === 'pc';
+      document.body.classList.toggle('is-pc', pc);
+      document.body.classList.toggle('is-mob', !pc);
+      $('btn-mob').classList.toggle('on', !pc);
+      $('btn-pc').classList.toggle('on', pc);
+      try { localStorage.setItem(DEV_KEY, pc ? 'pc' : 'mob'); } catch (e) {}
+    }
+
+    // Progress (saved on this device)
+    function getDone() {
+      try { return JSON.parse(localStorage.getItem(DONE_KEY)) || []; } catch (e) { return []; }
+    }
+    function saveDone(arr) {
+      try { localStorage.setItem(DONE_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+    function refreshProgress() {
+      const done = getDone();
+      document.querySelectorAll('input[data-step]').forEach(cb => {
+        cb.checked = done.includes(Number(cb.dataset.step));
+      });
+      document.querySelectorAll('.node').forEach(n => {
+        n.classList.toggle('done', done.includes(Number(n.dataset.n)));
+      });
+      const count = done.length;
+      $('bar').style.width = Math.round(count / STEPS * 100) + '%';
+      $('road-fill').style.width = (count === 0 ? 0 : (count / STEPS) * 100) + '%';
+      $('pg-text').textContent = bn(count) + '/' + bn(STEPS) + ' ধাপ শেষ' + (count === STEPS ? ' 🎉 সব শেষ!' : '');
+    }
+    document.addEventListener('change', e => {
+      const cb = e.target;
+      if (!cb.matches || !cb.matches('input[data-step]')) return;
+      const n = Number(cb.dataset.step);
+      let done = getDone();
+      done = cb.checked ? [...new Set([...done, n])] : done.filter(x => x !== n);
+      saveDone(done);
+      refreshProgress();
+    });
+
+    // Play step animations once when the step scrolls into view
+    const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) { en.target.classList.add('play'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.2 }) : null;
+    document.querySelectorAll('.step').forEach(el => (io ? io.observe(el) : el.classList.add('play')));
+
+    // Brand name from the owner's settings
+    async function loadBrand() {
+      const myRid = localStorage.getItem('hl_rid') || 'shohel';
+      try {
+        const r = await fetch('/api/portal/config?rid=' + encodeURIComponent(myRid), { cache: 'no-store' });
+        if (!r.ok) return;
+        const d = await r.json();
+        const name = d && d.theme && d.theme.brandName;
+        if (name) { $('g-brand').textContent = name; $('f-brand').textContent = name; }
+      } catch (e) {}
+    }
+
+    // Init
+    let dev = 'mob';
+    try { dev = localStorage.getItem(DEV_KEY) || 'mob'; } catch (e) {}
+    setDev(dev);
+    refreshProgress();
+    renderVideos();
+    loadBrand();
+  </script>
+</body>
+</html>
