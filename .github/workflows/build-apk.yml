@@ -217,14 +217,14 @@ jobs:
                   splashView.setGravity(Gravity.CENTER);
                   splashView.setBackgroundColor(0xFF0A1128);
                   TextView logoTxt = new TextView(this);
-                  logoTxt.setText("📶\nHotspot Link");
+                  logoTxt.setText("🛜\nHotspot Link");
                   logoTxt.setTextColor(0xFFFFFFFF);
                   logoTxt.setTextSize(26);
                   logoTxt.setGravity(Gravity.CENTER);
                   TextView subTxt = new TextView(this);
                   subTxt.setText("Connecting to Cloud Server...");
                   subTxt.setTextColor(0xFF67E8F9);
-                  subTxt.setTextSize(13);
+                  subTxt.setTextSize(0);
                   subTxt.setPadding(0, 12, 0, 28);
                   ProgressBar pb = new ProgressBar(this);
                   splashView.addView(logoTxt);
