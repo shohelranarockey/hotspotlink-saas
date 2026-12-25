@@ -1,0 +1,392 @@
+name: Build Hotspot Link APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle 8.10
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10'
+
+      - name: Generate Hotspot Link Android App
+        run: |
+          mkdir -p app-build/app/src/main/java/com/hotspotlink/saas
+          mkdir -p app-build/app/src/main/res/mipmap-xxxhdpi
+
+          cat << 'EOF' > app-build/settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "HotspotLink"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > app-build/build.gradle
+          plugins {
+              id 'com.android.application' version '8.6.1' apply false
+          }
+          EOF
+
+          cat << 'EOF' > app-build/app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.hotspotlink.saas'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.hotspotlink.saas"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "3.0"
+              }
+              buildTypes {
+                  release { minifyEnabled false }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app-build/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:label="Hotspot Link"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          python3 - << 'PYEOF'
+          import math, struct, zlib
+          w, h = 192, 192
+          rows = []
+          for y in range(h):
+              row = bytearray([0])
+              for x in range(w):
+                  dx, dy = x - 96, y - 114
+                  dist = math.hypot(dx, dy)
+                  ang = math.degrees(math.atan2(dy, dx))
+                  # Dark navy rounded square background with cyan-indigo Wi-Fi arcs
+                  r, g, b = 10, 17, 40
+                  if x < 24 and y < 24 and math.hypot(x-24, y-24) > 24: r,g,b = 79,70,229
+                  if dist <= 12:
+                      r, g, b = 250, 204, 21
+                  elif (-140 <= ang <= -40) and (26 <= dist <= 40 or 50 <= dist <= 64 or 74 <= dist <= 88):
+                      r, g, b = 34, 211, 238
+                  row.extend([r, g, b, 255])
+              rows.append(bytes(row))
+          raw = b"".join(rows)
+          def chunk(tag, data):
+              return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          with open("app-build/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "wb") as f:
+              f.write(png)
+          PYEOF
+
+          cat << 'EOF' > app-build/app/src/main/java/com/hotspotlink/saas/MainActivity.java
+          package com.hotspotlink.saas;
+
+          import android.app.Activity;
+          import android.content.ContentValues;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.print.PrintAttributes;
+          import android.print.PrintManager;
+          import android.provider.MediaStore;
+          import android.util.Base64;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.webkit.DownloadListener;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceError;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Button;
+          import android.widget.FrameLayout;
+          import android.widget.LinearLayout;
+          import android.widget.ProgressBar;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.OutputStream;
+
+          public class MainActivity extends Activity {
+              private static final String APP_URL = "https://hotspotlink-saas.onrender.com/login.html?app=1";
+              private static final int FILE_REQ = 1001;
+
+              private WebView webView;
+              private LinearLayout splashView;
+              private LinearLayout errorView;
+              private ValueCallback<Uri[]> fileCallback;
+              private long backPressedAt = 0;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  if (Build.VERSION.SDK_INT >= 21) {
+                      getWindow().setStatusBarColor(0xFF0A1128);
+                      getWindow().setNavigationBarColor(0xFF0A1128);
+                  }
+
+                  FrameLayout root = new FrameLayout(this);
+                  root.setBackgroundColor(0xFF0A1128);
+
+                  webView = new WebView(this);
+                  WebSettings ws = webView.getSettings();
+                  ws.setJavaScriptEnabled(true);
+                  ws.setDomStorageEnabled(true);
+                  ws.setDatabaseEnabled(true);
+                  ws.setAllowFileAccess(true);
+                  ws.setUserAgentString(ws.getUserAgentString() + " HotspotLinkApp/3.0");
+                  if (Build.VERSION.SDK_INT >= 21) {
+                      ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+                  }
+                  webView.addJavascriptInterface(new AppBridge(), "AndroidApp");
+
+                  // Splash Screen
+                  splashView = new LinearLayout(this);
+                  splashView.setOrientation(LinearLayout.VERTICAL);
+                  splashView.setGravity(Gravity.CENTER);
+                  splashView.setBackgroundColor(0xFF0A1128);
+                  TextView logoTxt = new TextView(this);
+                  logoTxt.setText("📶\nHotspot Link");
+                  logoTxt.setTextColor(0xFFFFFFFF);
+                  logoTxt.setTextSize(26);
+                  logoTxt.setGravity(Gravity.CENTER);
+                  TextView subTxt = new TextView(this);
+                  subTxt.setText("Connecting to Cloud Server...");
+                  subTxt.setTextColor(0xFF67E8F9);
+                  subTxt.setTextSize(13);
+                  subTxt.setPadding(0, 12, 0, 28);
+                  ProgressBar pb = new ProgressBar(this);
+                  splashView.addView(logoTxt);
+                  splashView.addView(subTxt);
+                  splashView.addView(pb);
+
+                  // Offline / Error Screen
+                  errorView = new LinearLayout(this);
+                  errorView.setOrientation(LinearLayout.VERTICAL);
+                  errorView.setGravity(Gravity.CENTER);
+                  errorView.setBackgroundColor(0xFF0A1128);
+                  errorView.setVisibility(View.GONE);
+                  TextView errTxt = new TextView(this);
+                  errTxt.setText("সংযোগ পাওয়া যায়নি!\nইন্টারনেট চেক করে আবার চেষ্টা করুন");
+                  errTxt.setTextColor(0xFFFCA5A5);
+                  errTxt.setTextSize(15);
+                  errTxt.setGravity(Gravity.CENTER);
+                  errTxt.setPadding(32, 0, 32, 24);
+                  Button retryBtn = new Button(this);
+                  retryBtn.setText("↻ আবার চেষ্টা করুন");
+                  retryBtn.setBackgroundColor(0xFF4F46E5);
+                  retryBtn.setTextColor(0xFFFFFFFF);
+                  retryBtn.setOnClickListener(v -> {
+                      errorView.setVisibility(View.GONE);
+                      splashView.setVisibility(View.VISIBLE);
+                      webView.loadUrl(APP_URL);
+                  });
+                  errorView.addView(errTxt);
+                  errorView.addView(retryBtn);
+
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                          String url = request.getUrl().toString();
+                          if (url.startsWith("tel:") || url.startsWith("whatsapp:") || url.startsWith("mailto:") || url.contains("wa.me/")) {
+                              try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                              return true;
+                          }
+                          if (!url.contains("hotspotlink-saas.onrender.com") && !url.startsWith("http://192.168.")) {
+                              try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                              return true;
+                          }
+                          return false;
+                      }
+
+                      @Override
+                      public void onPageFinished(WebView view, String url) {
+                          splashView.setVisibility(View.GONE);
+                          view.evaluateJavascript(
+                              "window.print=function(){AndroidApp.printPage();};" +
+                              "(function(){if(window._ahHooked)return;window._ahHooked=true;" +
+                              "var origClick=HTMLAnchorElement.prototype.click;" +
+                              "HTMLAnchorElement.prototype.click=function(){var h=this.getAttribute('href')||'';var d=this.getAttribute('download')||'hotspot-file';" +
+                              "if(h.startsWith('blob:')||h.startsWith('data:')){fetch(h).then(r=>r.blob()).then(b=>{var rd=new FileReader();rd.onloadend=function(){AndroidApp.saveBase64(rd.result,d);};rd.readAsDataURL(b);});return;}" +
+                              "return origClick.apply(this,arguments);};})();", null);
+                      }
+
+                      @Override
+                      public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
+                          if (req.isForMainFrame()) {
+                              splashView.setVisibility(View.GONE);
+                              errorView.setVisibility(View.VISIBLE);
+                          }
+                      }
+                  });
+
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                          if (fileCallback != null) fileCallback.onReceiveValue(null);
+                          fileCallback = cb;
+                          try { startActivityForResult(params.createIntent(), FILE_REQ); }
+                          catch (Exception e) { fileCallback = null; return false; }
+                          return true;
+                      }
+                  });
+
+                  webView.setDownloadListener((url, ua, cd, mime, len) -> {
+                      if (url.startsWith("data:") || url.startsWith("blob:")) return;
+                      try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                  });
+
+                  root.addView(webView);
+                  root.addView(splashView);
+                  root.addView(errorView);
+                  setContentView(root);
+                  webView.loadUrl(APP_URL);
+              }
+
+              @Override
+              protected void onActivityResult(int req, int res, Intent data) {
+                  if (req == FILE_REQ && fileCallback != null) {
+                      fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+                      fileCallback = null;
+                  }
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView.canGoBack()) { webView.goBack(); return; }
+                  if (System.currentTimeMillis() - backPressedAt < 2000) super.onBackPressed();
+                  else {
+                      backPressedAt = System.currentTimeMillis();
+                      Toast.makeText(this, "অ্যাপ থেকে বের হতে আবার Back চাপুন", Toast.LENGTH_SHORT).show();
+                  }
+              }
+
+              class AppBridge {
+                  @JavascriptInterface
+                  public void printPage() {
+                      runOnUiThread(() -> {
+                          PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                          if (pm != null) pm.print("HotspotLink-Vouchers", webView.createPrintDocumentAdapter("HotspotLink-Vouchers"), new PrintAttributes.Builder().build());
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void saveBase64(String dataUrl, String fileName) {
+                      try {
+                          int comma = dataUrl.indexOf(',');
+                          if (comma < 0) return;
+                          String meta = dataUrl.substring(0, comma);
+                          byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+                          String mime = "application/octet-stream";
+                          if (meta.contains("image/png")) { mime = "image/png"; if (!fileName.endsWith(".png")) fileName += ".png"; }
+                          else if (meta.contains("text/csv")) { mime = "text/csv"; if (!fileName.endsWith(".csv")) fileName += ".csv"; }
+                          else if (meta.contains("json")) { mime = "application/json"; if (!fileName.endsWith(".json")) fileName += ".json"; }
+
+                          if (Build.VERSION.SDK_INT >= 29) {
+                              ContentValues cv = new ContentValues();
+                              cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                              cv.put(MediaStore.Downloads.MIME_TYPE, mime);
+                              cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                              Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                              if (uri != null) {
+                                  try (OutputStream os = getContentResolver().openOutputStream(uri)) { os.write(bytes); }
+                              }
+                          } else {
+                              File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                              if (!dir.exists()) dir.mkdirs();
+                              try (FileOutputStream fos = new FileOutputStream(new File(dir, fileName))) { fos.write(bytes); }
+                          }
+                          String finalName = fileName;
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Saved to Downloads: " + finalName, Toast.LENGTH_LONG).show());
+                      } catch (Exception e) {
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Download Error", Toast.LENGTH_SHORT).show());
+                      }
+                  }
+              }
+          }
+          EOF
+
+      - name: Build Android APK
+        working-directory: app-build
+        run: |
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/HotspotLink.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HotspotLink-APK
+          path: app-build/app/build/outputs/apk/debug/HotspotLink.apk
+
+      - name: Publish Direct Download APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: Hotspot Link Android App
+          files: app-build/app/build/outputs/apk/debug/HotspotLink.apk
