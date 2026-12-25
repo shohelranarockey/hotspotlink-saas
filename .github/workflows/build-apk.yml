@@ -22,18 +22,27 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Setup Gradle 8.10
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10'
 
+      - name: Prepare Android SDK
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKM=$(command -v sdkmanager || ls "$SDK_DIR"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKM" ]; then
+            yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+            [ -d "$SDK_DIR/platforms/android-34" ] || "$SDKM" "platforms;android-34"
+            [ -d "$SDK_DIR/build-tools/34.0.0" ] || "$SDKM" "build-tools;34.0.0"
+          fi
+
       - name: Generate Hotspot Link Android App
         run: |
           mkdir -p app-build/app/src/main/java/com/hotspotlink/saas
           mkdir -p app-build/app/src/main/res/mipmap-xxxhdpi
+          echo "sdk.dir=${ANDROID_HOME}" > app-build/local.properties
 
           cat << 'EOF' > app-build/settings.gradle
           pluginManagement {
@@ -120,9 +129,7 @@ jobs:
                   dx, dy = x - 96, y - 114
                   dist = math.hypot(dx, dy)
                   ang = math.degrees(math.atan2(dy, dx))
-                  # Dark navy rounded square background with cyan-indigo Wi-Fi arcs
                   r, g, b = 10, 17, 40
-                  if x < 24 and y < 24 and math.hypot(x-24, y-24) > 24: r,g,b = 79,70,229
                   if dist <= 12:
                       r, g, b = 250, 204, 21
                   elif (-140 <= ang <= -40) and (26 <= dist <= 40 or 50 <= dist <= 64 or 74 <= dist <= 88):
@@ -153,7 +160,6 @@ jobs:
           import android.util.Base64;
           import android.view.Gravity;
           import android.view.View;
-          import android.webkit.DownloadListener;
           import android.webkit.JavascriptInterface;
           import android.webkit.ValueCallback;
           import android.webkit.WebChromeClient;
@@ -206,7 +212,6 @@ jobs:
                   }
                   webView.addJavascriptInterface(new AppBridge(), "AndroidApp");
 
-                  // Splash Screen
                   splashView = new LinearLayout(this);
                   splashView.setOrientation(LinearLayout.VERTICAL);
                   splashView.setGravity(Gravity.CENTER);
@@ -226,7 +231,6 @@ jobs:
                   splashView.addView(subTxt);
                   splashView.addView(pb);
 
-                  // Offline / Error Screen
                   errorView = new LinearLayout(this);
                   errorView.setOrientation(LinearLayout.VERTICAL);
                   errorView.setGravity(Gravity.CENTER);
@@ -355,7 +359,9 @@ jobs:
                               cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                               Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
                               if (uri != null) {
-                                  try (OutputStream os = getContentResolver().openOutputStream(uri)) { os.write(bytes); }
+                                  try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                                      if (os != null) os.write(bytes);
+                                  }
                               }
                           } else {
                               File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
