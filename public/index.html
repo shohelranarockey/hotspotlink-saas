@@ -18,22 +18,42 @@
     .ring-circle { transition: stroke-dashoffset .5s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
     .qr-wrap svg { width: 100%; height: auto; display: block; margin: 0 auto; }
     .sb-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 13px; border-radius: 13px; font-size: 12.5px; font-weight: 700; color: #94A3B8; transition: all .15s; text-align: left; }
-    .sb-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .sb-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
     .sb-item.active { background: linear-gradient(90deg, #5B21B6, #4F46E5); color: #fff; box-shadow: 0 8px 18px -6px rgba(79,70,229,0.65); }
-    .sb-sec { font-size: 9.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .07em; padding: 10px 12px 3px; }
-    .inp { width: 100%; background: #F1F5F9; border-radius: 13px; padding: 10px 13px; font-size: 13px; font-weight: 700; outline: none; border: 1.5px solid transparent; }
+    .sb-sec { font-size: 9.5px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: .07em; padding: 10px 12px 3px; }
+    .inp { width: 100%; background: #F1F5F9; color: #0F172A; border-radius: 13px; padding: 10px 13px; font-size: 13px; font-weight: 700; outline: none; border: 1.5px solid transparent; }
     .inp:focus { border-color: #4F46E5; background: #fff; }
     .cp-chip { display: inline-flex; align-items: center; gap: 4px; background: #F1F5F9; color: #334155; padding: 2px 7px; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700; cursor: pointer; }
     .cp-chip:active { transform: scale(.95); }
     #bc-banner, #owner-notice-card { transition: transform .22s ease, opacity .22s ease; touch-action: pan-y; }
 
-    body.dark { background: #090E1A; color: #E2E8F0; }
-    body.dark .crd { background: #111827; border-color: rgba(148,163,184,0.16); color: #E2E8F0; }
-    body.dark .inp, body.dark .cp-chip { background: #1E293B; color: #F1F5F9; }
-    body.dark .bg-slate-50, body.dark .bg-slate-100 { background: #1E293B !important; color: #E2E8F0; }
-    body.dark .text-slate-900, body.dark .text-slate-800, body.dark .text-slate-700 { color: #F1F5F9 !important; }
+    /* High-Contrast Dark Mode */
+    body.dark { background: #090E1A; color: #F1F5F9; color-scheme: dark; }
+    body.dark .crd { background: #111827; border-color: rgba(148,163,184,0.22); color: #F1F5F9; }
+    body.dark .inp, body.dark select.inp, body.dark input.inp { background: #1E293B !important; color: #F8FAFC !important; border-color: #334155 !important; }
+    body.dark .inp::placeholder { color: #94A3B8 !important; }
+    body.dark .cp-chip { background: #1E293B; color: #E2E8F0; border: 1px solid #334155; }
+    body.dark .bg-white:not(.v-ticket):not(.v-ticket *) { background-color: #1E293B !important; color: #F8FAFC !important; }
+    body.dark .bg-slate-50, body.dark .bg-slate-100 { background-color: #1E293B !important; color: #F1F5F9 !important; }
+    body.dark .bg-emerald-50, body.dark .bg-emerald-50\/60, body.dark .bg-green-50, body.dark .bg-teal-50 { background-color: rgba(16,185,129,0.16) !important; color: #A7F3D0 !important; border-color: rgba(16,185,129,0.3) !important; }
+    body.dark .bg-sky-50, body.dark .bg-blue-50, body.dark .bg-cyan-50 { background-color: rgba(14,165,233,0.16) !important; color: #BAE6FD !important; border-color: rgba(14,165,233,0.3) !important; }
+    body.dark .bg-indigo-50, body.dark .bg-purple-50, body.dark .bg-violet-50 { background-color: rgba(99,102,241,0.18) !important; color: #DDD6FE !important; border-color: rgba(139,92,246,0.3) !important; }
+    body.dark .bg-amber-50, body.dark .bg-orange-50 { background-color: rgba(245,158,11,0.18) !important; color: #FDE68A !important; border-color: rgba(245,158,11,0.35) !important; }
+    body.dark .bg-rose-50, body.dark .bg-pink-50 { background-color: rgba(244,63,94,0.18) !important; color: #FECDD3 !important; border-color: rgba(244,63,94,0.3) !important; }
+    body.dark .text-slate-950, body.dark .text-slate-900, body.dark .text-slate-800, body.dark .text-slate-700, body.dark .text-slate-600 { color: #F1F5F9 !important; }
     body.dark .text-slate-500, body.dark .text-slate-400 { color: #94A3B8 !important; }
-    body.dark .border-slate-100, body.dark .border-slate-200 { border-color: #1E293B !important; }
+    body.dark .text-indigo-700, body.dark .text-indigo-600 { color: #A5B4FC !important; }
+    body.dark .text-emerald-800, body.dark .text-emerald-700, body.dark .text-emerald-600 { color: #6EE7B7 !important; }
+    body.dark .text-teal-700, body.dark .text-teal-600 { color: #5EEAD4 !important; }
+    body.dark .text-amber-900, body.dark .text-amber-800, body.dark .text-amber-700, body.dark .text-orange-700, body.dark .text-orange-600, body.dark .text-orange-950 { color: #FCD34D !important; }
+    body.dark .text-blue-900, body.dark .text-blue-700, body.dark .text-blue-600, body.dark .text-sky-700 { color: #7DD3FC !important; }
+    body.dark .text-rose-700, body.dark .text-rose-600, body.dark .text-rose-500 { color: #FDA4AF !important; }
+    body.dark .text-purple-700, body.dark .text-pink-600 { color: #F0ABFC !important; }
+    body.dark .border-slate-100, body.dark .border-slate-200, body.dark .divide-slate-50 > * + *, body.dark .divide-y > * + * { border-color: #1E293B !important; }
+    body.dark .voucher-hero-card { background: linear-gradient(135deg, #1E1B4B, #312E81) !important; border-color: rgba(129,140,248,0.35) !important; }
+    body.dark .v-ticket, body.dark .v-ticket * { color: #0F172A !important; }
+    body.dark .v-ticket .vt-pkg-pill, body.dark .v-ticket .vt-right, body.dark .v-ticket .vt-right * { color: #ffffff !important; }
+    body.dark .v-ticket .vt-scan-pill { color: #0F172A !important; }
 
     .v-ticket { position: relative; display: flex; align-items: stretch; background: #fff; border: 2px solid var(--vt-border, #0EA5E9); border-radius: 16px; overflow: hidden; min-height: 104px; color: #0F172A; }
     .vt-brand { width: 21%; min-width: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 6px; text-align: center; position: relative; }
@@ -55,13 +75,13 @@
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .no-print { display: none !important; }
-      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      body, body.dark { background: #fff !important; color: #0F172A !important; padding: 0 !important; margin: 0 !important; }
       #print-modal { position: static !important; inset: auto !important; display: block !important; background: #fff !important; padding: 0 !important; overflow: visible !important; }
-      #print-modal-box { max-width: 100% !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important; padding: 4mm !important; }
+      #print-modal-box { max-width: 100% !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important; padding: 4mm !important; background: #fff !important; }
       #print-area { display: grid !important; gap: 7px !important; }
       #print-area.cols-1 { grid-template-columns: 1fr !important; }
       #print-area.cols-2 { grid-template-columns: repeat(2, 1fr) !important; }
-      .v-ticket { break-inside: avoid !important; page-break-inside: avoid !important; }
+      .v-ticket { break-inside: avoid !important; page-break-inside: avoid !important; background: #fff !important; }
     }
   </style>
 </head>
@@ -70,14 +90,14 @@
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-slate-900 text-cyan-300 text-xs font-bold px-5 py-2.5 rounded-full shadow-2xl z-[95] hidden border border-cyan-500/30"></div>
   <div id="sb-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-40 hidden lg:hidden no-print"></div>
 
-  <!-- Sidebar -->
+  <!-- Left Sidebar (☰ Three-Line Menu = ALL OpenWrt Router Control + System) -->
   <aside id="app-sidebar" class="fixed top-0 left-0 bottom-0 w-64 bg-gradient-to-b from-[#0A1128] via-[#0D1736] to-[#080E21] text-white z-50 flex flex-col p-3.5 transition-transform duration-200 -translate-x-full lg:translate-x-0 shadow-2xl no-print border-r border-white/10">
     <div class="flex items-center justify-between px-2 pt-1 pb-3 border-b border-white/10">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="sbGo('monitor')">
         <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 12.55a11 11 0 0 1 14.08 0" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0" stroke="#67E8F9" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.6" fill="#FACC15"/></svg>
         </div>
-        <div><div id="header-brand" class="text-[15px] font-extrabold leading-none">Hotspot Link</div><div class="text-[9px] font-semibold text-cyan-300 mt-1">Connect • Manage • Grow</div></div>
+        <div><div id="header-brand" class="text-[15px] font-extrabold leading-none">Hotspot Link</div><div class="text-[9px] font-semibold text-cyan-300 mt-1">OpenWrt Router Control</div></div>
       </div>
       <button onclick="toggleSidebar(false)" class="lg:hidden w-7 h-7 rounded-lg bg-white/10 text-xs font-bold">✕</button>
     </div>
@@ -85,28 +105,28 @@
     <div class="flex-1 overflow-y-auto py-2 space-y-0.5 pr-1">
       <button onclick="sbGo('monitor')" id="sb-monitor" class="sb-item active"><span>⊞</span><span>Dashboard</span></button>
       <button onclick="sbGo('admin-users')" id="sb-admin-users" class="sb-item hidden"><span>👑</span><span>Buyers</span></button>
-      <button onclick="sbGo('billing-hub')" id="sb-billing-hub" class="sb-item"><span>🎟️</span><span>Hotspot Billing</span></button>
 
-      <div class="sb-sec owner-only">Router Control</div>
+      <div class="sb-sec owner-only">OpenWrt Router Control</div>
       <button onclick="sbGo('rt-internet')" id="sb-rt-internet" class="sb-item owner-only"><span>🌐</span><span>Internet (ISP)</span></button>
-      <button onclick="sbGo('rt-wifi')" id="sb-rt-wifi" class="sb-item owner-only"><span>📶</span><span>Wi-Fi</span></button>
+      <button onclick="sbGo('rt-wifi')" id="sb-rt-wifi" class="sb-item owner-only"><span>📶</span><span>Wi-Fi Settings</span></button>
       <button onclick="sbGo('rt-guest')" id="sb-rt-guest" class="sb-item owner-only"><span>👥</span><span>Guest Wi-Fi</span></button>
       <button onclick="sbGo('rt-mode')" id="sb-rt-mode" class="sb-item owner-only"><span>🔀</span><span>Router Mode</span></button>
       <button onclick="sbGo('rt-backup-net')" id="sb-rt-backup-net" class="sb-item owner-only"><span>📡</span><span>Backup Internet</span></button>
       <button onclick="sbGo('devices')" id="sb-devices" class="sb-item owner-only"><span>📱</span><span>Devices</span></button>
+      <button onclick="sbGo('whitelist')" id="sb-whitelist" class="sb-item owner-only"><span>🛡️</span><span>MAC Filtering</span></button>
       <button onclick="sbGo('rt-network')" id="sb-rt-network" class="sb-item owner-only"><span>🖧</span><span>Network & Ports</span></button>
       <button onclick="sbGo('rt-dhcp')" id="sb-rt-dhcp" class="sb-item owner-only"><span>📋</span><span>DHCP Server</span></button>
-      <button onclick="sbGo('rt-firewall')" id="sb-rt-firewall" class="sb-item owner-only"><span>🛡️</span><span>Firewall & Ports</span></button>
+      <button onclick="sbGo('rt-firewall')" id="sb-rt-firewall" class="sb-item owner-only"><span>🔥</span><span>Firewall & Ports</span></button>
 
-      <div class="sb-sec owner-only">System & Portal</div>
-      <button onclick="sbGo('rt-time')" id="sb-rt-time" class="sb-item owner-only"><span>🕒</span><span>Name & Time</span></button>
+      <div class="sb-sec owner-only">Router System</div>
+      <button onclick="sbGo('rt-time')" id="sb-rt-time" class="sb-item owner-only"><span>🕒</span><span>Router Name & Time</span></button>
       <button onclick="sbGo('rt-led')" id="sb-rt-led" class="sb-item owner-only"><span>💡</span><span>LED Control</span></button>
       <button onclick="sbGo('rt-logs')" id="sb-rt-logs" class="sb-item owner-only"><span>📜</span><span>Logs & Shell</span></button>
       <button onclick="sbGo('rt-about')" id="sb-rt-about" class="sb-item owner-only"><span>ℹ️</span><span>About Router</span></button>
       <button onclick="sbGo('rt-pass')" id="sb-rt-pass" class="sb-item owner-only"><span>🔐</span><span>Admin Password</span></button>
+      <button onclick="sbGo('remote-access')" id="sb-remote-access" class="sb-item owner-only"><span>📡</span><span>Remote Access</span></button>
+      <button onclick="sbGo('update')" id="sb-update" class="sb-item owner-only"><span>☁️</span><span>Watchdog Agent</span></button>
       <button onclick="sbGo('rt-backup')" id="sb-rt-backup" class="sb-item owner-only"><span>💾</span><span>Backup & Restore</span></button>
-      <button onclick="sbGo('portal-theme')" id="sb-portal-theme" class="sb-item owner-only"><span>🎨</span><span>White Label</span></button>
-      <button onclick="sbGo('telegram')" id="sb-telegram" class="sb-item owner-only"><span>✈️</span><span>Telegram Bot</span></button>
       <button onclick="sbGo('account')" id="sb-account" class="sb-item owner-only"><span>👤</span><span>My Account</span></button>
     </div>
 
@@ -131,7 +151,7 @@
   <div class="lg:pl-64 min-h-screen no-print">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-3.5 space-y-3.5">
 
-      <!-- Top Header (With Clear 📖 গাইড & Original APK Download) -->
+      <!-- Top Header -->
       <header class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2.5">
           <button onclick="toggleSidebar(true)" class="lg:hidden w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-lg shadow-md">☰</button>
@@ -143,6 +163,7 @@
         <div class="flex items-center gap-1.5 flex-wrap">
           <a id="apk-dl-btn" href="https://github.com/shohelranarockey/hotspotlink-saas/releases/download/app-latest/HotspotLink.apk" target="_blank" rel="noopener" class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1">📲 App</a>
           <a href="/guide.html" class="bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1">📖 গাইড</a>
+          <button onclick="sbGo('billing-hub')" class="hidden lg:inline-flex items-center gap-1 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow-sm">🎛️ Modules</button>
           <div id="status-pill" class="crd px-2.5 py-1.5 text-[11px] font-extrabold flex items-center gap-1.5">Offline</div>
           <select id="router-switcher" onchange="switchRouter(this.value)" class="crd text-[11px] font-bold px-2.5 py-1.5 outline-none max-w-[90px] truncate"></select>
           <button onclick="toggleDarkMode()" id="dark-btn" class="crd w-9 h-9 flex items-center justify-center text-sm">🌙</button>
@@ -179,7 +200,7 @@
             <div class="flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">💳</div><div><div id="earnings-title" class="text-xs font-bold text-blue-100">Total Earnings</div><div id="earnings-val" class="text-4xl font-extrabold leading-none mt-1">৳0</div></div></div><span class="bg-emerald-400/25 border border-emerald-300/40 text-emerald-100 text-[11px] font-extrabold px-3 py-1 rounded-full">● Live</span></div>
             <div class="flex flex-wrap items-center gap-4 mt-4 pt-3 border-t border-white/15 text-xs font-bold text-blue-100"><span>📅 Today: <b id="today-rev-inline" class="text-white">৳0</b></span><span>📊 Yesterday: <b id="yest-rev-inline" class="text-white">৳0</b></span><span>🗓️ Month: <b id="month-rev-inline" class="text-white">৳0</b></span></div>
           </section>
-          <section class="lg:col-span-4 bg-gradient-to-br from-[#F5F3FF] to-[#E0E7FF] border border-indigo-200/60 rounded-[24px] p-5 shadow-md flex items-center justify-between gap-3 cursor-pointer active:scale-95 transition" onclick="sbGo('vouchers')">
+          <section class="lg:col-span-4 voucher-hero-card bg-gradient-to-br from-[#F5F3FF] to-[#E0E7FF] border border-indigo-200/60 rounded-[24px] p-5 shadow-md flex items-center justify-between gap-3 cursor-pointer active:scale-95 transition" onclick="sbGo('vouchers')">
             <div class="space-y-2"><div class="text-[11px] font-extrabold text-indigo-700 uppercase">Instant Sell</div><div class="bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white px-5 py-3 rounded-2xl text-sm font-extrabold shadow-lg inline-flex items-center gap-2"><span>🎁</span><span>+ Voucher</span></div></div>
             <div class="text-5xl drop-shadow-md">🎟️</div>
           </section>
@@ -234,9 +255,9 @@
           <section class="lg:col-span-6 crd bb-indigo p-5 space-y-3">
             <div class="flex items-center justify-between"><h3 class="font-extrabold text-[15px]">🎛️ Router Controller</h3><div class="flex items-center gap-2"><span id="rom-free-pill" class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">ROM: -</span><button onclick="fetchDashboard()" class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">↻</button></div></div>
             <div class="grid grid-cols-3 gap-2.5 text-center">
-              <div class="bg-rose-50/70 rounded-2xl py-2.5 flex flex-col items-center"><div class="relative w-14 h-14 flex items-center justify-center"><svg class="w-14 h-14"><circle cx="28" cy="28" r="22" stroke="#E2E8F0" stroke-width="4" fill="none"/><circle id="ring-cpu" class="ring-circle" cx="28" cy="28" r="22" stroke="#F43F5E" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="cpu-val" class="absolute text-[11px] font-extrabold">0%</span></div><span class="text-[11px] font-bold text-rose-600 mt-1">CPU</span></div>
-              <div class="bg-emerald-50/70 rounded-2xl py-2.5 flex flex-col items-center"><div class="relative w-14 h-14 flex items-center justify-center"><svg class="w-14 h-14"><circle cx="28" cy="28" r="22" stroke="#E2E8F0" stroke-width="4" fill="none"/><circle id="ring-ram" class="ring-circle" cx="28" cy="28" r="22" stroke="#0D9488" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="ram-val" class="absolute text-[11px] font-extrabold">0MB</span></div><span class="text-[11px] font-bold text-teal-600 mt-1">RAM</span></div>
-              <div class="bg-sky-50/70 rounded-2xl py-2.5 flex flex-col items-center"><div class="relative w-14 h-14 flex items-center justify-center"><svg class="w-14 h-14"><circle cx="28" cy="28" r="22" stroke="#E2E8F0" stroke-width="4" fill="none"/><circle id="ring-health" class="ring-circle" cx="28" cy="28" r="22" stroke="#0284C7" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="health-val" class="absolute text-[11px] font-extrabold">0%</span></div><span class="text-[11px] font-bold text-sky-600 mt-1">Health</span></div>
+              <div class="bg-rose-50 rounded-2xl py-2.5 flex flex-col items-center"><div class="relative w-14 h-14 flex items-center justify-center"><svg class="w-14 h-14"><circle cx="28" cy="28" r="22" stroke="#E2E8F0" stroke-width="4" fill="none"/><circle id="ring-cpu" class="ring-circle" cx="28" cy="28" r="22" stroke="#F43F5E" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="cpu-val" class="absolute text-[11px] font-extrabold">0%</span></div><span class="text-[11px] font-bold text-rose-600 mt-1">CPU</span></div>
+              <div class="bg-emerald-50 rounded-2xl py-2.5 flex flex-col items-center"><div class="relative w-14 h-14 flex items-center justify-center"><svg class="w-14 h-14"><circle cx="28" cy="28" r="22" stroke="#E2E8F0" stroke-width="4" fill="none"/><circle id="ring-ram" class="ring-circle" cx="28" cy="28" r="22" stroke="#0D9488" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="ram-val" class="absolute text-[11px] font-extrabold">0MB</span></div><span class="text-[11px] font-bold text-teal-600 mt-1">RAM</span></div>
+              <div class="bg-sky-50 rounded-2xl py-2.5 flex flex-col items-center"><div class="relative w-14 h-14 flex items-center justify-center"><svg class="w-14 h-14"><circle cx="28" cy="28" r="22" stroke="#E2E8F0" stroke-width="4" fill="none"/><circle id="ring-health" class="ring-circle" cx="28" cy="28" r="22" stroke="#0284C7" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><span id="health-val" class="absolute text-[11px] font-extrabold">0%</span></div><span class="text-[11px] font-bold text-sky-600 mt-1">Health</span></div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold"><div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400">WAN:</span> <b id="wan-speed-val">0 Mbps</b></div><div class="bg-slate-50 rounded-xl p-2"><span class="text-slate-400">Ping:</span> <b id="wan-ping-val">0 ms</b></div><button onclick="testWanSpeed()" class="bg-slate-900 text-cyan-300 rounded-xl p-2">⚡ Test WAN</button></div>
           </section>
@@ -265,14 +286,14 @@
         </div>
       </main>
 
-      <!-- HOTSPOT BILLING HUB -->
+      <!-- HOTSPOT SYSTEM MODULES HUB (Opened from Bottom-Right Button!) -->
       <main id="tab-billing-hub" class="tab-content space-y-4">
-        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-[24px] p-4 shadow-md"><h3 class="font-extrabold text-base">🎟️ Hotspot Billing Hub</h3><p class="text-[11px] text-indigo-100">ভাউচার, প্যাকেজ, প্রোমো, পেমেন্ট, সেলার ও রিপোর্ট</p></div>
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-[24px] p-4 shadow-md"><h3 class="font-extrabold text-base">🎛️ সব হটস্পট সিস্টেম মডিউল</h3><p class="text-[11px] text-indigo-100">ভাউচার, প্যাকেজ, প্রোমো, পেমেন্ট, সেলার, ওয়ালেট, হোয়াইট লেবেল ও রিপোর্ট</p></div>
         <div id="hub-modules-grid" class="space-y-4"></div>
       </main>
 
       <!-- ROUTER CONTROL TABS -->
-      <main id="tab-rt-internet" class="tab-content space-y-4"><div class="bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">🌐 Internet (ISP WAN Setup)</h3></div><section class="crd bb-blue p-5 space-y-3"><div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl"><div>Proto: <b id="wan-proto-v">-</b></div><div>IP: <b id="wan-ip-v" class="font-mono">-</b></div><div>GW: <b id="wan-gw-v" class="font-mono">-</b></div><div>DNS: <b id="wan-dns-v" class="font-mono">-</b></div></div><select id="rt-wan-proto" onchange="toggleWifiSec('dummy');toggleWanFields()" class="inp"><option value="dhcp">Dynamic IP (DHCP)</option><option value="pppoe">PPPoE (ISP ID/Pass)</option><option value="static">Static IP</option></select><div id="wan-pppoe-box" class="hidden space-y-2"><input id="rt-wan-user" placeholder="PPPoE Username" class="inp"/><input id="rt-wan-pass" type="password" placeholder="PPPoE Password" class="inp"/></div><div id="wan-static-box" class="hidden space-y-2"><input id="rt-wan-ip" placeholder="IP Address" class="inp"/><input id="rt-wan-mask" value="255.255.255.0" class="inp"/><input id="rt-wan-gw" placeholder="Gateway" class="inp"/><input id="rt-wan-dns" value="1.1.1.1" class="inp"/></div><button onclick="saveWanConfig()" class="w-full bg-blue-600 text-white py-3 rounded-2xl text-xs font-extrabold">💾 Apply WAN (60s Rollback)</button></section></main>
+      <main id="tab-rt-internet" class="tab-content space-y-4"><div class="bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">🌐 Internet (ISP WAN Setup)</h3></div><section class="crd bb-blue p-5 space-y-3"><div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl"><div>Proto: <b id="wan-proto-v">-</b></div><div>IP: <b id="wan-ip-v" class="font-mono">-</b></div><div>GW: <b id="wan-gw-v" class="font-mono">-</b></div><div>DNS: <b id="wan-dns-v" class="font-mono">-</b></div></div><select id="rt-wan-proto" onchange="toggleWanFields()" class="inp"><option value="dhcp">Dynamic IP (DHCP)</option><option value="pppoe">PPPoE (ISP ID/Pass)</option><option value="static">Static IP</option></select><div id="wan-pppoe-box" class="hidden space-y-2"><input id="rt-wan-user" placeholder="PPPoE Username" class="inp"/><input id="rt-wan-pass" type="password" placeholder="PPPoE Password" class="inp"/></div><div id="wan-static-box" class="hidden space-y-2"><input id="rt-wan-ip" placeholder="IP Address" class="inp"/><input id="rt-wan-mask" value="255.255.255.0" class="inp"/><input id="rt-wan-gw" placeholder="Gateway" class="inp"/><input id="rt-wan-dns" value="1.1.1.1" class="inp"/></div><button onclick="saveWanConfig()" class="w-full bg-blue-600 text-white py-3 rounded-2xl text-xs font-extrabold">💾 Apply WAN (60s Rollback)</button></section></main>
 
       <main id="tab-rt-wifi" class="tab-content space-y-4">
         <div class="bg-gradient-to-r from-teal-500 to-emerald-600 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">📶 Wi-Fi Settings (Open / WPA2)</h3></div>
@@ -297,7 +318,7 @@
       <main id="tab-rt-backup-net" class="tab-content space-y-4"><div class="bg-gradient-to-r from-cyan-500 to-teal-600 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">📡 Backup Internet</h3></div><section class="crd bb-cyan p-5 space-y-3"><select id="rt-bn-mode" class="inp"><option value="off">Disabled</option><option value="wwan">Wi-Fi Repeater (WISP)</option><option value="usb">USB Phone Tethering</option></select><div class="flex gap-2"><input id="rt-bn-ssid" placeholder="Upstream Wi-Fi" class="inp flex-1"/><button onclick="scanBackupWifi()" class="bg-slate-900 text-white px-3 rounded-xl text-xs font-bold">🔍</button></div><div id="rt-wscan-box" class="bg-slate-50 rounded-xl p-2 text-[11px]"></div><input id="rt-bn-pass" placeholder="Password" class="inp"/><button onclick="saveBackupNet()" class="w-full bg-cyan-600 text-white py-3 rounded-2xl text-xs font-extrabold">Save Backup</button></section></main>
       <main id="tab-rt-network" class="tab-content space-y-4"><div class="bg-gradient-to-r from-sky-500 to-blue-600 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">🖧 LAN & Ports</h3></div><section class="crd bb-blue p-5 space-y-3"><input id="rt-lan-ip" value="192.168.1.1" class="inp font-mono"/><input id="rt-lan-mask" value="255.255.255.0" class="inp font-mono"/><button onclick="saveLanConfig()" class="w-full bg-blue-600 text-white py-3 rounded-2xl text-xs font-extrabold">Apply LAN IP</button></section><section class="crd p-4"><h4 class="font-extrabold text-xs mb-2">Ethernet Ports</h4><div id="rt-ports-box" class="grid grid-cols-2 gap-2 text-xs"></div></section></main>
       <main id="tab-rt-dhcp" class="tab-content space-y-4"><div class="bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">📋 DHCP & Static IP</h3></div><section class="crd bb-emerald p-5 space-y-3"><label class="flex justify-between bg-slate-50 p-3 rounded-xl text-xs font-bold"><span>DHCP Server</span><input id="rt-dhcp-en" type="checkbox" class="w-4 h-4 accent-emerald-600"/></label><div class="grid grid-cols-3 gap-2"><input id="rt-dhcp-st" type="number" value="100" class="inp"/><input id="rt-dhcp-lm" type="number" value="150" class="inp"/><input id="rt-dhcp-ls" value="12h" class="inp"/></div><button onclick="saveDhcpConfig()" class="w-full bg-emerald-600 text-white py-3 rounded-2xl text-xs font-extrabold">Save DHCP</button></section><section class="crd p-5 space-y-2"><h4 class="font-extrabold text-xs">Static IP Binding</h4><div class="grid grid-cols-3 gap-1.5"><input id="st-name" placeholder="Name" class="inp text-xs"/><input id="st-mac" placeholder="MAC" class="inp text-xs font-mono"/><input id="st-ip" placeholder="IP" class="inp text-xs font-mono"/></div><button onclick="addStaticLease()" class="w-full bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">+ Bind</button><div id="rt-static-list" class="divide-y text-xs"></div></section><section class="crd p-4"><h4 class="font-extrabold text-xs mb-2">DHCP Leases</h4><div id="rt-leases-list" class="divide-y text-[11px]"></div></section></main>
-      <main id="tab-rt-firewall" class="tab-content space-y-4"><div class="bg-gradient-to-r from-rose-500 to-orange-600 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">🛡️ Firewall & Port Forwarding</h3></div><section class="crd bb-rose p-5 space-y-3"><div class="grid grid-cols-2 gap-2"><input id="pf-name" placeholder="Rule Name" class="inp"/><select id="pf-proto" class="inp"><option value="tcp">TCP</option><option value="udp">UDP</option><option value="tcp udp">Both</option></select></div><div class="grid grid-cols-3 gap-2"><input id="pf-ext" type="number" placeholder="Ext Port" class="inp"/><input id="pf-ip" placeholder="Local IP" class="inp font-mono"/><input id="pf-int" type="number" placeholder="Int Port" class="inp"/></div><button onclick="addPortForward()" class="w-full bg-rose-600 text-white py-3 rounded-2xl text-xs font-extrabold">+ Add Port Forward</button><div id="rt-pf-list" class="divide-y text-xs"></div></section><section class="crd p-4"><label class="flex justify-between text-xs font-bold"><span>Allow WAN Ping</span><input id="rt-wan-ping" type="checkbox" onchange="saveWanPing(this.checked)" class="w-4 h-4"/></label></section></main>
+      <main id="tab-rt-firewall" class="tab-content space-y-4"><div class="bg-gradient-to-r from-rose-500 to-orange-600 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">🔥 Firewall & Port Forwarding</h3></div><section class="crd bb-rose p-5 space-y-3"><div class="grid grid-cols-2 gap-2"><input id="pf-name" placeholder="Rule Name" class="inp"/><select id="pf-proto" class="inp"><option value="tcp">TCP</option><option value="udp">UDP</option><option value="tcp udp">Both</option></select></div><div class="grid grid-cols-3 gap-2"><input id="pf-ext" type="number" placeholder="Ext Port" class="inp"/><input id="pf-ip" placeholder="Local IP" class="inp font-mono"/><input id="pf-int" type="number" placeholder="Int Port" class="inp"/></div><button onclick="addPortForward()" class="w-full bg-rose-600 text-white py-3 rounded-2xl text-xs font-extrabold">+ Add Port Forward</button><div id="rt-pf-list" class="divide-y text-xs"></div></section><section class="crd p-4"><label class="flex justify-between text-xs font-bold"><span>Allow WAN Ping</span><input id="rt-wan-ping" type="checkbox" onchange="saveWanPing(this.checked)" class="w-4 h-4"/></label></section></main>
       <main id="tab-rt-time" class="tab-content space-y-4"><div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">🕒 Router Name & Time</h3></div><section class="crd bb-amber p-5 space-y-3"><input id="rt-sys-name" placeholder="Hostname" class="inp"/><select id="rt-sys-tz" class="inp"><option value="Asia/Dhaka">Asia/Dhaka (+06)</option></select><button onclick="saveNameTime()" class="w-full bg-amber-500 text-slate-950 py-3 rounded-2xl text-xs font-extrabold">Save</button></section></main>
       <main id="tab-rt-led" class="tab-content space-y-4"><div class="bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 rounded-[24px] p-4"><h3 class="font-extrabold text-base">💡 LED Control</h3></div><section class="crd bb-amber p-5 grid grid-cols-2 gap-3"><button onclick="setRouterLed(true)" class="bg-emerald-600 text-white py-4 rounded-2xl text-xs font-extrabold">💡 LEDs ON</button><button onclick="setRouterLed(false)" class="bg-slate-900 text-white py-4 rounded-2xl text-xs font-extrabold">🌙 LEDs OFF</button></section></main>
       <main id="tab-rt-logs" class="tab-content space-y-4"><div class="bg-gradient-to-r from-slate-700 to-slate-900 text-white rounded-[24px] p-4"><h3 class="font-extrabold text-base">📜 Logs & Shell</h3></div><section class="crd p-4 space-y-2"><div id="rt-logs-box" class="bg-slate-950 text-emerald-300 rounded-2xl p-3 font-mono text-[10px] max-h-56 overflow-y-auto space-y-1">Waiting...</div></section><section class="crd p-4 space-y-2"><div class="flex gap-2"><input id="rt-shell-in" placeholder="uptime" class="inp flex-1 font-mono text-xs"/><button onclick="runShellCmd()" class="bg-indigo-600 text-white px-4 rounded-xl text-xs font-bold">Run</button></div><pre id="rt-shell-out" class="bg-slate-950 text-cyan-300 rounded-xl p-3 text-[10px] font-mono overflow-x-auto"></pre></section></main>
@@ -407,13 +428,13 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Nav -->
+  <!-- Mobile Bottom Nav (Rightmost Button = ALL Hotspot System Modules!) -->
   <nav class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[92%] max-w-[400px] bg-[#0A1128]/95 backdrop-blur-md text-slate-400 rounded-[26px] px-4 py-2 flex items-center justify-between shadow-2xl z-30 no-print border border-white/10">
     <button onclick="sbGo('monitor')" id="nav-monitor" class="flex flex-col items-center px-3 py-1.5 rounded-2xl bg-indigo-500/20 text-cyan-300 text-[11px] font-bold"><span class="text-base">⊞</span>Home</button>
     <button onclick="sbGo('devices')" id="nav-devices" class="owner-only flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]"><span class="text-base">📱</span>Devices</button>
-    <button onclick="sbGo('vouchers')" class="-mt-7 flex flex-col items-center"><div class="w-13 h-13 w-12 h-12 rounded-[18px] bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center text-lg shadow-lg ring-4 ring-[#EEF2FA]">🎟️</div><span class="text-[10px] text-white font-bold mt-0.5">Voucher</span></button>
+    <button onclick="sbGo('vouchers')" class="-mt-7 flex flex-col items-center"><div class="w-12 h-12 rounded-[18px] bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center text-lg shadow-lg ring-4 ring-[#EEF2FA]">🎟️</div><span class="text-[10px] text-white font-bold mt-0.5">Voucher</span></button>
     <button onclick="sbGo('rt-internet')" id="nav-rt-internet" class="owner-only flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]"><span class="text-base">🌐</span>Router</button>
-    <button onclick="toggleSidebar(true)" class="flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]"><span class="text-base">☰</span>Menu</button>
+    <button onclick="sbGo('billing-hub')" id="nav-billing-hub" class="flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]"><span class="text-base">🎛️</span>Modules</button>
   </nav>
 
   <!-- Modals -->
@@ -424,7 +445,6 @@
   <div id="edit-router-modal" style="display:none" class="fixed inset-0 bg-slate-900/55 z-[88] items-center justify-center p-4 no-print"><div class="crd w-full max-w-xs p-5 space-y-3 shadow-2xl"><h3 class="font-extrabold text-base text-center">✏️ Edit Router</h3><input id="er-name" placeholder="Name" class="inp"/><input id="er-loc" placeholder="Location" class="inp"/><input id="er-hb" type="number" placeholder="Heartbeat" class="inp"/><div class="grid grid-cols-2 gap-2"><button onclick="$('edit-router-modal').style.display='none'" class="bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button><button onclick="saveRouterEdit()" class="bg-cyan-600 text-white py-2.5 rounded-xl text-xs font-bold">Save</button></div></div></div>
   <div id="billing-modal" style="display:none" class="fixed inset-0 bg-slate-900/55 z-[88] items-center justify-center p-4 no-print"><div class="crd w-full max-w-sm p-5 space-y-2.5 shadow-2xl"><div class="flex justify-between"><h3 id="bm-title" class="font-extrabold text-base">🧾 Billing</h3><button onclick="$('billing-modal').style.display='none'" class="w-8 h-8 rounded-full bg-slate-100 text-xs font-bold">✕</button></div><div class="grid grid-cols-2 gap-2"><input id="bm-plan" placeholder="Plan" class="inp"/><input id="bm-fee" type="number" placeholder="Fee" class="inp"/></div><div class="grid grid-cols-2 gap-2"><input id="bm-until" placeholder="Paid Until" class="inp"/><input id="bm-paid" type="number" placeholder="Record (৳)" class="inp"/></div><input id="bm-note" placeholder="Note" class="inp"/><div class="grid grid-cols-2 gap-2"><button onclick="saveBuyerBilling()" class="bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">💾 Save</button><button id="bm-wa-btn" class="bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold">💬 WA</button></div><div id="bm-history" class="max-h-24 overflow-y-auto divide-y text-[11px]"></div></div></div>
 
-  <!-- Direct Chat Modal (With Admin WhatsApp Button & Number!) -->
   <div id="direct-chat-modal" style="display:none" class="fixed inset-0 bg-slate-900/55 z-[85] items-center justify-center p-4 no-print">
     <div class="crd w-full max-w-sm p-5 space-y-2.5 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -463,11 +483,16 @@
     const fmtSpd = kbps => kbps >= 1024 ? (kbps/1024).toFixed(2)+' Mbps' : (kbps||0)+' Kbps';
     const waFmt = ph => { const c = (ph || '').replace(/[^0-9]/g, ''); return c ? (c.startsWith('88') ? c : (c.startsWith('0') ? '88' + c : '880' + c)) : ''; };
 
-    function toggleDarkMode() { const isDark = document.body.classList.toggle('dark'); localStorage.setItem('hl_dark', isDark ? '1' : '0'); setTxt('dark-btn', isDark ? '☀️' : '🌙'); }
-    if (localStorage.getItem('hl_dark') === '1') { document.body.classList.add('dark'); setTxt('dark-btn', '☀️'); }
+    function applyChatTheme() {
+      const dk = document.body.classList.contains('dark');
+      ['dc-messages', 'chat-messages'].forEach(id => { if ($(id)) $(id).style.background = dk ? '#090E1A' : ''; });
+      if (cachedRouter && cachedRouter.bwHistory) renderBwGraph(cachedRouter.bwHistory);
+    }
+    function toggleDarkMode() { const isDark = document.body.classList.toggle('dark'); localStorage.setItem('hl_dark', isDark ? '1' : '0'); setTxt('dark-btn', isDark ? '☀️' : '🌙'); applyChatTheme(); }
+    if (localStorage.getItem('hl_dark') === '1') { document.body.classList.add('dark'); setTxt('dark-btn', '☀️'); applyChatTheme(); }
     function toggleSidebar(show) { $('app-sidebar').classList.toggle('-translate-x-full', !show); $('sb-backdrop').classList.toggle('hidden', !show); }
 
-    const TAB_TITLES = { monitor: 'Dashboard', 'billing-hub': 'Hotspot Billing', 'rt-internet': 'Internet (ISP)', 'rt-wifi': 'Wi-Fi', 'rt-guest': 'Guest Wi-Fi', 'rt-mode': 'Router Mode', 'rt-backup-net': 'Backup Internet', 'rt-network': 'Network & Ports', 'rt-dhcp': 'DHCP Server', 'rt-firewall': 'Firewall & Ports', 'rt-time': 'Name & Time', 'rt-led': 'LED Control', 'rt-logs': 'Logs', 'rt-about': 'About Router', 'rt-pass': 'Admin Password', 'rt-backup': 'Backup & Restore', devices: 'Devices', vouchers: 'Vouchers & QR', wallet: 'Wallet & Plan', monthly: 'Monthly Users', 'link-router': 'Link Router', packages: 'Packages', promos: 'Promo Codes', requests: 'Buy Requests', chat: 'Live Chat', whitelist: 'MAC Filtering', 'reset-mac': 'Reset MAC', leaderboard: 'Leaderboard', insights: 'Reports & CSV', 'remote-access': 'Remote Access', update: 'Watchdog', 'portal-theme': 'White Label UI', telegram: 'Telegram Bot', payment: 'Payments & SMS', account: 'My Account', settings: 'Hotspot Security', sellers: 'Sub-Sellers', 'admin-users': 'Buyers Center' };
+    const TAB_TITLES = { monitor: 'Dashboard', 'billing-hub': 'Hotspot Modules', 'rt-internet': 'Internet (ISP)', 'rt-wifi': 'Wi-Fi', 'rt-guest': 'Guest Wi-Fi', 'rt-mode': 'Router Mode', 'rt-backup-net': 'Backup Internet', 'rt-network': 'Network & Ports', 'rt-dhcp': 'DHCP Server', 'rt-firewall': 'Firewall & Ports', 'rt-time': 'Name & Time', 'rt-led': 'LED Control', 'rt-logs': 'Logs', 'rt-about': 'About Router', 'rt-pass': 'Admin Password', 'rt-backup': 'Backup & Restore', devices: 'Devices', vouchers: 'Vouchers & QR', wallet: 'Wallet & Plan', monthly: 'Monthly Users', 'link-router': 'Link Router', packages: 'Packages', promos: 'Promo Codes', requests: 'Buy Requests', chat: 'Live Chat', whitelist: 'MAC Filtering', 'reset-mac': 'Reset MAC', leaderboard: 'Leaderboard', insights: 'Reports & CSV', 'remote-access': 'Remote Access', update: 'Watchdog', 'portal-theme': 'White Label UI', telegram: 'Telegram Bot', payment: 'Payments & SMS', account: 'My Account', settings: 'Hotspot Security', sellers: 'Sub-Sellers', 'admin-users': 'Buyers Center' };
     function sbGo(tab) { toggleSidebar(false); switchTab(tab); if (tab === 'admin-users') loadAdminUsers(); }
 
     function attachSwipeDismiss(el, onDismiss) {
@@ -520,6 +545,8 @@
 
     function renderBwGraph(hist) {
       const svg = $('bw-svg'); if (!svg || !hist || !hist.length) return;
+      const dk = document.body.classList.contains('dark');
+      const lblClr = dk ? '#CBD5E1' : '#64748B', gridClr = dk ? '#334155' : '#CBD5E1', baseClr = dk ? '#475569' : '#94A3B8', dlClr = dk ? '#60A5FA' : '#2563EB';
       const rawMax = Math.max(0.5, ...hist.map(h => Math.max(h.down || 0, h.up || 0)));
       const max = rawMax < 1 ? 1 : (rawMax < 5 ? Math.ceil(rawMax) : Math.ceil(rawMax * 1.15));
       const padL = 34, padR = 10, padT = 12, padB = 22, w = 420 - padL - padR, h = 128 - padT - padB;
@@ -527,20 +554,20 @@
       const dArr = xy('down'), uArr = xy('up');
       const dStr = dArr.map(p => p.join(',')).join(' '), uStr = uArr.map(p => p.join(',')).join(' ');
       const firstT = hist[0] && hist[0].t ? hist[0].t : '-3m', lastT = (hist[hist.length - 1] && hist[hist.length - 1].t) || 'Now';
-      const dDots = dArr.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#2563EB"/>`).join('');
+      const dDots = dArr.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${dlClr}"/>`).join('');
       const uDots = uArr.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#F97316"/>`).join('');
-      svg.innerHTML = `<defs><linearGradient id="dlArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563EB" stop-opacity="0.25"/><stop offset="100%" stop-color="#2563EB" stop-opacity="0"/></linearGradient></defs>` +
-        `<text x="2" y="${padT + 4}" font-size="9" font-weight="700" fill="#64748B">${max}M</text><text x="2" y="${padT + h/2 + 3}" font-size="9" font-weight="700" fill="#64748B">${(max/2).toFixed(1)}M</text><text x="2" y="${padT + h}" font-size="9" font-weight="700" fill="#64748B">0M</text>` +
-        `<line x1="${padL}" y1="${padT}" x2="${padL+w}" y2="${padT}" stroke="#CBD5E1" stroke-dasharray="3 4"/><line x1="${padL}" y1="${padT+h/2}" x2="${padL+w}" y2="${padT+h/2}" stroke="#CBD5E1" stroke-dasharray="3 4"/><line x1="${padL}" y1="${padT+h}" x2="${padL+w}" y2="${padT+h}" stroke="#94A3B8"/>` +
-        `<polygon fill="url(#dlArea)" points="${padL},${padT+h} ${dStr} ${padL+w},${padT+h}"/><polyline fill="none" stroke="#2563EB" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${dStr}"/><polyline fill="none" stroke="#F97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${uStr}"/>${dDots}${uDots}` +
-        `<text x="${padL}" y="123" font-size="9" font-weight="700" fill="#64748B">${firstT}</text><text x="${padL+w-28}" y="123" font-size="9" font-weight="700" fill="#2563EB">${lastT}</text>`;
+      svg.innerHTML = `<defs><linearGradient id="dlArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${dlClr}" stop-opacity="0.28"/><stop offset="100%" stop-color="${dlClr}" stop-opacity="0"/></linearGradient></defs>` +
+        `<text x="2" y="${padT + 4}" font-size="9" font-weight="700" fill="${lblClr}">${max}M</text><text x="2" y="${padT + h/2 + 3}" font-size="9" font-weight="700" fill="${lblClr}">${(max/2).toFixed(1)}M</text><text x="2" y="${padT + h}" font-size="9" font-weight="700" fill="${lblClr}">0M</text>` +
+        `<line x1="${padL}" y1="${padT}" x2="${padL+w}" y2="${padT}" stroke="${gridClr}" stroke-dasharray="3 4"/><line x1="${padL}" y1="${padT+h/2}" x2="${padL+w}" y2="${padT+h/2}" stroke="${gridClr}" stroke-dasharray="3 4"/><line x1="${padL}" y1="${padT+h}" x2="${padL+w}" y2="${padT+h}" stroke="${baseClr}"/>` +
+        `<polygon fill="url(#dlArea)" points="${padL},${padT+h} ${dStr} ${padL+w},${padT+h}"/><polyline fill="none" stroke="${dlClr}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${dStr}"/><polyline fill="none" stroke="#F97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${uStr}"/>${dDots}${uDots}` +
+        `<text x="${padL}" y="123" font-size="9" font-weight="700" fill="${lblClr}">${firstT}</text><text x="${padL+w-28}" y="123" font-size="9" font-weight="700" fill="${dlClr}">${lastT}</text>`;
     }
 
     function renderHubModules() {
       if (isSeller) { $('hub-modules-grid').innerHTML = `<div class="grid grid-cols-2 gap-2.5"><button onclick="sbGo('vouchers')" class="bg-gradient-to-br from-orange-500 to-rose-500 text-white rounded-2xl p-4 shadow-md flex items-center gap-2.5 text-xs font-extrabold"><span>🎟️</span>Vouchers & QR</button><button onclick="sbGo('monitor')" class="bg-gradient-to-br from-indigo-600 to-blue-700 text-white rounded-2xl p-4 shadow-md flex items-center gap-2.5 text-xs font-extrabold"><span>⊞</span>Dashboard</button></div>`; return; }
       const cats = [
         { title: 'Hotspot Billing & Packages', items: [['vouchers','🎟️','Vouchers & QR','from-orange-500 to-rose-600 text-white'],['packages','📦','Packages','from-violet-600 to-purple-700 text-white'],['promos','🏷️','Promo Codes','from-pink-500 to-rose-600 text-white'],['monthly','🏠','Monthly Users','from-teal-500 to-cyan-600 text-white'],['wallet','💼','Wallet & Plan','from-lime-400 to-emerald-500 text-slate-950'],['sellers','🏪','Sub-Sellers','from-indigo-500 to-blue-600 text-white'],['leaderboard','🏆','Leaderboard','from-amber-300 to-yellow-500 text-slate-950'],['insights','📈','Reports & CSV','from-blue-600 to-indigo-700 text-white']] },
-        { title: 'Payments, Portal & Care', items: [['payment','💳','Pay & SMS','from-green-500 to-emerald-700 text-white'],['requests','🔔','Buy Requests','from-rose-500 to-red-600 text-white'],['portal-theme','🎨','White Label UI','from-fuchsia-500 to-pink-600 text-white'],['chat','💬','Live Chat','from-sky-400 to-blue-500 text-white'],['telegram','✈️','Telegram Bot','from-sky-500 to-cyan-500 text-white'],['reset-mac','🔄','Reset MAC','from-orange-400 to-red-500 text-white'],['settings','🎛️','TTL & Safe DNS','from-slate-700 to-blue-800 text-white'],['link-router','🔗','Link Router','from-cyan-500 to-sky-600 text-white']] }
+        { title: 'Payments, White Label & Hotspot Tools', items: [['payment','💳','Pay & SMS','from-green-500 to-emerald-700 text-white'],['requests','🔔','Buy Requests','from-rose-500 to-red-600 text-white'],['portal-theme','🎨','White Label UI','from-fuchsia-500 to-pink-600 text-white'],['chat','💬','Live Chat','from-sky-400 to-blue-500 text-white'],['telegram','✈️','Telegram Bot','from-sky-500 to-cyan-500 text-white'],['reset-mac','🔄','Reset MAC','from-orange-400 to-red-500 text-white'],['settings','🎛️','TTL & Safe DNS','from-slate-700 to-blue-800 text-white'],['link-router','🔗','Link Router','from-cyan-500 to-sky-600 text-white']] }
       ];
       if (isSuperAdmin) cats.unshift({ title: 'Platform Owner', items: [['admin-users','👑','Buyers Center','from-amber-500 to-orange-600 text-white']] });
       else cats.push({ title: 'Support', items: [['owner-support','📩','Owner Support','from-indigo-600 to-violet-700 text-white']] });
@@ -553,7 +580,17 @@
     function showToast(msg) { const t = $('toast'); t.innerText = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2600); }
     function copyText(txt) { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => showToast('Copied: ' + txt)); else { const el = document.createElement('textarea'); el.value = txt; el.style.position = 'fixed'; el.style.opacity = '0'; document.body.appendChild(el); el.focus(); el.select(); document.execCommand('copy'); document.body.removeChild(el); showToast('Copied: ' + txt); } }
     function switchRouter(r) { RID = r; localStorage.setItem('hl_rid', r); formsPopulated = false; oneTimeWget = ''; oneTimeUc = ''; fetchDashboard(); }
-    function switchTab(tab) { document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); if ($('tab-' + tab)) $('tab-' + tab).classList.add('active'); setTxt('page-title', TAB_TITLES[tab] || 'Dashboard'); document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active')); if ($('sb-' + tab)) $('sb-' + tab).classList.add('active'); ['monitor', 'devices', 'rt-internet'].forEach(t => { const nav = $('nav-' + t); if (nav) nav.className = t === tab ? 'flex flex-col items-center px-3 py-1.5 rounded-2xl bg-indigo-500/20 text-cyan-300 text-[11px] font-bold' : 'flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]'; }); }
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      if ($('tab-' + tab)) $('tab-' + tab).classList.add('active');
+      setTxt('page-title', TAB_TITLES[tab] || 'Dashboard');
+      document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+      if ($('sb-' + tab)) $('sb-' + tab).classList.add('active');
+      ['monitor', 'devices', 'rt-internet', 'billing-hub'].forEach(t => {
+        const nav = $('nav-' + t);
+        if (nav) nav.className = t === tab ? 'flex flex-col items-center px-3 py-1.5 rounded-2xl bg-indigo-500/20 text-cyan-300 text-[11px] font-bold' : 'flex flex-col items-center px-2 py-1.5 rounded-2xl text-[11px]';
+      });
+    }
     function setRing(id, pct) { if ($(id)) $(id).style.strokeDashoffset = 163.36 * (1 - Math.max(0, Math.min(100, pct)) / 100); }
     function setFilter(f) { currentFilter = f; ['all','online','offline','blocked'].forEach(k => { if ($('flt-'+k)) $('flt-'+k).className = k===f ? 'flex-1 py-2 rounded-full bg-slate-900 text-white shadow-sm' : 'flex-1 py-2 rounded-full text-slate-500'; }); renderDevices(); }
     function setVFilter(f) { vFilter = f; ['all','active','unused','expired'].forEach(k => { if ($('vf-'+k)) $('vf-'+k).className = k===f ? 'flex-1 py-2 rounded-xl bg-white shadow-sm' : 'flex-1 py-2 rounded-xl text-slate-500'; }); $('btn-clr-exp').classList.toggle('hidden', f !== 'expired'); renderVouchers(); }
@@ -629,9 +666,9 @@
         const modeOn = !modePause && !modeFree;
         $('ov-hotspot-pill').innerText = modePause ? '🔴 Net Paused' : (modeFree ? '🟡 Free Wi-Fi' : '🟢 Hotspot ON');
         $('ov-hotspot-pill').className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full ${modePause ? 'bg-rose-500/20 text-rose-300' : (modeFree ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300')}`;
-        $('hm-on').className = `py-2 rounded-xl ${modeOn ? 'bg-emerald-600 text-white shadow' : 'bg-white/10 text-emerald-200'}`;
-        $('hm-free').className = `py-2 rounded-xl ${modeFree ? 'bg-amber-500 text-slate-950 shadow' : 'bg-white/10 text-amber-200'}`;
-        $('hm-lock').className = `py-2 rounded-xl ${modePause ? 'bg-rose-600 text-white shadow' : 'bg-white/10 text-rose-200'}`;
+        $('hm-on').className = `py-2 rounded-xl ${modeOn ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-emerald-700'}`;
+        $('hm-free').className = `py-2 rounded-xl ${modeFree ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-100 text-amber-700'}`;
+        $('hm-lock').className = `py-2 rounded-xl ${modePause ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 text-rose-700'}`;
 
         setTxt('wan-proto-v', cachedRouter.wanProto || 'dhcp'); setTxt('wan-ip-v', cachedRouter.wanIp || '-'); setTxt('wan-gw-v', cachedRouter.wanGw || '-'); setTxt('wan-dns-v', cachedRouter.wanDns || '-');
         const portsRaw = (cachedRouter.portsInfo || '').split(';').filter(Boolean);
@@ -684,7 +721,7 @@
         $('central-req-section').innerHTML = (isSuperAdmin && cReqs.length) ? cReqs.map(cr => `<div class="crd bb-emerald p-4 flex justify-between items-center"><div><div class="font-bold text-sm">${cr.pkgName} (৳${cr.price})</div><div class="text-xs text-slate-500">${cr.buyerName} • ${cr.trxId}</div></div><div class="flex gap-1"><button onclick="centralReqAction('${cr.buyerUid}','${cr.id}','approve')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✓</button><button onclick="centralReqAction('${cr.buyerUid}','${cr.id}','reject')" class="bg-rose-50 text-rose-600 px-2.5 py-1.5 rounded-xl text-xs font-bold">✕</button></div></div>`).join('') : '';
         $('requests-list').innerHTML = data.requests.length ? data.requests.map(r => `<div class="crd bb-rose p-4 flex justify-between items-center"><div><div class="font-bold text-sm">${r.pkgName} (৳${r.price})</div><div class="text-xs text-slate-500">${r.phone} • <b>${r.trxId}</b></div>${r.voucherCode?`<div class="text-xs text-emerald-600 font-bold">Sent: ${r.voucherCode}</div>`:''}</div>${r.status==='Pending' ? (r.isCentral && !isSuperAdmin ? '<span class="text-[10px] font-bold text-amber-600">Auto</span>' : `<div class="flex gap-1.5"><button onclick="reqAction(${r.id},'approve')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✓</button><button onclick="reqAction(${r.id},'reject')" class="bg-rose-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold">✕</button></div>`) : `<span class="text-xs font-bold text-slate-400">${r.status}</span>`}</div>`).join('') : `<div class="crd p-6 text-center text-xs text-slate-400">রিকোয়েস্ট নেই</div>`;
 
-        $('chat-messages').innerHTML = data.chat.map(c => `<div class="${c.sender==='Admin'?'text-right':''}"><span class="inline-block px-3 py-2 rounded-2xl ${c.sender==='Admin'?'bg-sky-600 text-white':'bg-white'}"><b>${c.sender}:</b> ${c.text}</span></div>`).join('') || '<div class="text-center text-slate-400 py-10">No messages</div>';
+        $('chat-messages').innerHTML = data.chat.map(c => `<div class="${c.sender==='Admin'?'text-right':''}"><span class="inline-block px-3 py-2 rounded-2xl ${c.sender==='Admin'?'bg-sky-600 text-white':'bg-white shadow-sm'}"><b>${c.sender}:</b> ${c.text}</span></div>`).join('') || '<div class="text-center text-slate-400 py-10">No messages</div>';
         $('whitelist-list').innerHTML = data.whitelist.map(w => `<div class="crd bb-violet p-3.5 flex justify-between items-center"><div><button onclick="copyText('${w.mac}')" class="cp-chip">🛡️ ${w.mac} ❐</button><div class="text-[11px] text-slate-400 mt-0.5">${w.note}</div></div><button onclick="delWhitelist('${w.mac}')" class="text-rose-500 font-bold text-xs">Remove</button></div>`).join('');
 
         const bound = data.vouchers.filter(v => v.status !== 'unused');
@@ -707,7 +744,7 @@
 
         const ck = cachedRouter.checklist || {}; const steps = [[ck.added,'রাউটার যোগ'],[ck.firstSeen,'এজেন্ট কানেক্ট'],[ck.online,'অনলাইন'],[ck.ndsOk,'openNDS OK'],[ck.authOk,'Authorize OK'],[ck.sessionOk,'ভাউচার সেশন']];
         const doneCnt = steps.filter(x => x[0]).length; setTxt('ck-progress-txt', `${doneCnt}/6`); $('ck-bar').style.width = `${Math.round((doneCnt/6)*100)}%`;
-        $('lr-checklist').innerHTML = steps.map(([ok, lbl], idx) => `<div class="flex items-center gap-2 p-2 rounded-xl ${ok?'bg-emerald-50 text-emerald-900 font-bold':'bg-slate-50 text-slate-500'}"><span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold ${ok?'bg-emerald-500 text-white':'bg-slate-200'}">${ok?'✓':idx+1}</span><span>${lbl}</span></div>`).join('');
+        $('lr-checklist').innerHTML = steps.map(([ok, lbl], idx) => `<div class="flex items-center gap-2 p-2 rounded-xl ${ok?'bg-emerald-50 text-emerald-900 font-bold':'bg-slate-50 text-slate-500'}"><span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold ${ok?'bg-emerald-500 text-white':'bg-slate-200 text-slate-700'}">${ok?'✓':idx+1}</span><span>${lbl}</span></div>`).join('');
         $('lr-install-log').innerHTML = (cachedRouter.installLog || []).map(l => `<div>${l.ok?'✓':'✗'} <b>${l.step}</b> ${l.time} ${l.msg}</div>`).join('') || 'লগ নেই';
         $('lr-help-tip').classList.toggle('hidden', !!ck.firstSeen); if (!ck.firstSeen) $('lr-help-tip').innerText = 'SSH-এ কমান্ডটি চালান।';
         $('lr-heartbeats').innerHTML = (cachedRouter.recentHeartbeats || []).map(h => `<div class="py-1 flex justify-between"><span>${h.time} • ${h.ip}</span><b>${h.clients} users</b></div>`).join('') || 'নেই';
@@ -735,7 +772,7 @@
           setValOnce('rt-lan-ip', cachedRouter.lanIp); setValOnce('rt-lan-mask', cachedRouter.lanMask); $('rt-dhcp-en').checked = cachedRouter.dhcpEnabled !== false; setValOnce('rt-dhcp-st', cachedRouter.dhcpStart); setValOnce('rt-dhcp-lm', cachedRouter.dhcpLimit); setValOnce('rt-dhcp-ls', cachedRouter.dhcpLease); setValOnce('rt-sys-name', cachedRouter.name);
           formsPopulated = true;
         }
-        cachedDevices = data.devices; cachedVouchers = data.vouchers; renderDevices(); renderVouchers();
+        cachedDevices = data.devices; cachedVouchers = data.vouchers; renderDevices(); renderVouchers(); applyChatTheme();
       } catch (e) { console.error(e); }
     }
 
@@ -747,7 +784,7 @@
         const sigNum = d.signal ? parseInt(d.signal) : null;
         const sigCls = sigNum === null ? 'text-slate-400' : (sigNum >= -65 ? 'text-emerald-600' : sigNum >= -75 ? 'text-amber-600' : 'text-rose-600');
         const bb = d.blocked ? 'bb-rose' : (d.online ? 'bb-emerald' : 'bb-amber');
-        return `<div class="crd ${bb} p-4 space-y-2"><div class="flex justify-between items-start gap-2"><div class="min-w-0 space-y-1"><div class="font-bold text-sm flex items-center flex-wrap gap-1"><span>${d.name}</span>${d.voucherCode ? `<button onclick="copyText('${d.voucherCode}')" class="bg-orange-50 text-orange-700 font-mono text-[10px] px-1.5 rounded">${d.voucherCode}</button>` : ''}${d.blocked ? '<span class="bg-rose-100 text-rose-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">BLOCKED</span>' : (d.online ? '<span class="bg-emerald-100 text-emerald-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">● ONLINE</span>' : '<span class="bg-slate-100 text-slate-500 text-[9px] font-bold px-2 py-0.5 rounded-full">○ OFFLINE</span>')}</div><div class="flex flex-wrap gap-1"><button onclick="copyText('${d.mac}')" class="cp-chip">${d.mac} ❐</button><button onclick="copyText('${d.ip}')" class="cp-chip">${d.ip} ❐</button></div></div><div class="flex gap-1 shrink-0"><button onclick="openRenameDevice('${d.mac}','${d.name.replace(/'/g,'')}')" class="px-2 py-1 bg-slate-100 rounded-lg text-xs">✏️</button><button onclick="deviceAction('${d.mac}','trust')" class="px-2 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-bold">✓</button><button onclick="deviceAction('${d.mac}','kick')" class="px-2 py-1 bg-amber-50 text-amber-600 rounded-lg text-xs font-bold">⚡</button><button onclick="deviceAction('${d.mac}','${d.blocked ? 'unblock' : 'block'}')" class="px-2 py-1 rounded-lg text-xs font-extrabold ${d.blocked ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${d.blocked ? '🔓' : '🚫'}</button></div></div><div class="grid grid-cols-3 bg-emerald-50/60 rounded-xl py-2 text-center text-[11px] font-bold"><div><div class="text-blue-700">↓ ${fmtKb(d.downloadedKb||0)}</div><div class="text-[9px] text-slate-500">${fmtSpd(d.downKbps)}</div></div><div><div class="text-orange-600">↑ ${fmtKb(d.uploadedKb||0)}</div><div class="text-[9px] text-slate-500">${fmtSpd(d.upKbps)}</div></div><div class="flex items-center justify-center ${sigCls}">${sigNum!==null?`📶 ${sigNum} dBm`:'WiFi/LAN'}</div></div></div>`;
+        return `<div class="crd ${bb} p-4 space-y-2"><div class="flex justify-between items-start gap-2"><div class="min-w-0 space-y-1"><div class="font-bold text-sm flex items-center flex-wrap gap-1"><span>${d.name}</span>${d.voucherCode ? `<button onclick="copyText('${d.voucherCode}')" class="bg-orange-50 text-orange-700 font-mono text-[10px] px-1.5 rounded">${d.voucherCode}</button>` : ''}${d.blocked ? '<span class="bg-rose-100 text-rose-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">BLOCKED</span>' : (d.online ? '<span class="bg-emerald-100 text-emerald-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">● ONLINE</span>' : '<span class="bg-slate-100 text-slate-500 text-[9px] font-bold px-2 py-0.5 rounded-full">○ OFFLINE</span>')}</div><div class="flex flex-wrap gap-1"><button onclick="copyText('${d.mac}')" class="cp-chip">${d.mac} ❐</button><button onclick="copyText('${d.ip}')" class="cp-chip">${d.ip} ❐</button></div></div><div class="flex gap-1 shrink-0"><button onclick="openRenameDevice('${d.mac}','${d.name.replace(/'/g,'')}')" class="px-2 py-1 bg-slate-100 rounded-lg text-xs">✏️</button><button onclick="deviceAction('${d.mac}','trust')" class="px-2 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-bold">✓</button><button onclick="deviceAction('${d.mac}','kick')" class="px-2 py-1 bg-amber-50 text-amber-600 rounded-lg text-xs font-bold">⚡</button><button onclick="deviceAction('${d.mac}','${d.blocked ? 'unblock' : 'block'}')" class="px-2 py-1 rounded-lg text-xs font-extrabold ${d.blocked ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${d.blocked ? '🔓' : '🚫'}</button></div></div><div class="grid grid-cols-3 bg-emerald-50 rounded-xl py-2 text-center text-[11px] font-bold"><div><div class="text-blue-700">↓ ${fmtKb(d.downloadedKb||0)}</div><div class="text-[9px] text-slate-500">${fmtSpd(d.downKbps)}</div></div><div><div class="text-orange-600">↑ ${fmtKb(d.uploadedKb||0)}</div><div class="text-[9px] text-slate-500">${fmtSpd(d.upKbps)}</div></div><div class="flex items-center justify-center ${sigCls}">${sigNum!==null?`📶 ${sigNum} dBm`:'WiFi/LAN'}</div></div></div>`;
       }).join('') : `<div class="crd p-8 text-center text-xs text-slate-400">No Devices</div>`;
     }
     function openRenameDevice(mac, oldName) { $('im-title').innerText = 'নাম লিখুন'; $('im-val').type = 'text'; $('im-val').value = oldName; modalActionCb = async (val) => { await api('/api/devices/rename', { method: 'POST', body: JSON.stringify({ rid: RID, mac, alias: val }) }); showToast('Saved!'); fetchDashboard(); }; $('input-modal').style.display = 'flex'; }
@@ -926,7 +963,7 @@
     function purgeBuyer(uid, name) { setTxt('cm-title', 'Delete Forever?'); setTxt('cm-text', name); confirmCb = async () => { await api(`/api/admin/trash/${uid}`, { method: 'DELETE' }); loadAdminUsers(); }; $('confirm-modal').style.display = 'flex'; }
     async function executeConfirm() { $('confirm-modal').style.display = 'none'; if (confirmCb) await confirmCb(); confirmCb = null; }
 
-    function renderDirectChatMsgs(msgs) { const box = $('dc-messages'); box.innerHTML = msgs.length ? msgs.map(m => { const isMe = (activeChatMode === 'buyer' && m.sender === 'Owner') || (activeChatMode === 'owner' && m.sender === 'Buyer'); return `<div class="${isMe?'text-right':''}"><span class="inline-block px-3 py-2 rounded-2xl ${isMe?'bg-indigo-600 text-white':'bg-white'}"><b>${m.sender}:</b> ${m.text} <span class="text-[9px] opacity-60 ml-1">${m.time||''}</span></span></div>`; }).join('') : '<div class="text-center text-slate-400 py-8">এখানে মেসেজ লিখুন—২৪/৭ অটোমেটিক উত্তর পাবেন!</div>'; box.scrollTop = box.scrollHeight; }
+    function renderDirectChatMsgs(msgs) { const box = $('dc-messages'); box.innerHTML = msgs.length ? msgs.map(m => { const isMe = (activeChatMode === 'buyer' && m.sender === 'Owner') || (activeChatMode === 'owner' && m.sender === 'Buyer'); return `<div class="${isMe?'text-right':''}"><span class="inline-block px-3 py-2 rounded-2xl ${isMe?'bg-indigo-600 text-white':'bg-white shadow-sm'}"><b>${m.sender}:</b> ${m.text} <span class="text-[9px] opacity-60 ml-1">${m.time||''}</span></span></div>`; }).join('') : '<div class="text-center text-slate-400 py-8">এখানে মেসেজ লিখুন—২৪/৭ অটোমেটিক উত্তর পাবেন!</div>'; box.scrollTop = box.scrollHeight; }
     async function openBuyerMsgModal(uid, name) {
       activeChatMode = 'buyer'; activeChatUid = uid; setTxt('dc-title', name);
       $('dc-wa-bar').classList.add('hidden'); $('dc-wa-bar').innerHTML = '';
